@@ -1,0 +1,177 @@
+{%- comment -%}
+  Bag page (part 3): always neutral (Paper). Serif "Bag" + count, the free-shipping bar
+  (10 segments, ticks from settings.free_shipping_threshold), ruled lines with world label
+  and 44px stepper, the one-world nudge, and a sticky summary with the 56px Ink CHECKOUT.
+  'cart-items' is re-rendered by s-cart.js after every change, so nothing inside it carries
+  data-reveal: <s-cart> itself fades in once and its rows (.gk-in) and rules enter keyed to
+  it; re-rendered rows land inside an already revealed ancestor and do not replay.
+{%- endcomment -%}
+{% block 'container', class: 'px-margin pb-24 pt-8 lg:pb-32 lg:pt-12' %}
+<s-cart class="block" id="cart" data-partials="cart-items,cart-count" data-reveal="fade">
+{% partial 'cart-items' %}
+{%- comment -%} standard_event_data encodes the less-than character, so a closing-script in line attributes cannot end this tag. {%- endcomment -%}
+<script type="application/json" data-view-event-payload>{{ cart | standard_event_data: 'view', context: 'page' }}</script>
+<header class="gk-in flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border pb-8 lg:pb-12" style="--r: 0">
+  <h1 class="font-heading text-[clamp(3.5rem,9vw,7.5rem)] leading-[0.9]">{{ 'cart.title' | t }}</h1>
+  {%- if cart.item_count > 0 -%}
+    <p class="type-label pb-2 text-on-surface-secondary">{{ 'cart.item_count' | t: count: cart.item_count }}</p>
+  {%- endif -%}
+</header>
+
+{% if cart.item_count > 0 %}
+  {%- liquid
+    assign ship_threshold = settings.free_shipping_threshold | default: 50 | times: 100
+    assign ship_remaining = ship_threshold | minus: cart.total_price
+    assign ship_divisor = ship_threshold | at_least: 1
+    assign ship_filled = cart.total_price | times: 10 | divided_by: ship_divisor
+    if ship_filled > 10
+      assign ship_filled = 10
+    endif
+    assign has_fashion = false
+    assign has_brushes = false
+    for item in cart.items
+      capture item_world
+        render 'world-of', of_product: item.product
+      endcapture
+      assign item_world = item_world | strip
+      if item_world == 'fashion'
+        assign has_fashion = true
+      elsif item_world == 'brushes'
+        assign has_brushes = true
+      endif
+    endfor
+  -%}
+
+  {%- if settings.show_prices -%}
+    <div class="gk-in gk-ship-page grid gap-3 border-b border-border py-5 lg:grid-cols-12 lg:items-center lg:gap-x-12" style="--r: 1">
+      <p class="text-base lg:col-span-5" aria-live="polite">
+        {%- if ship_remaining > 0 -%}
+          {%- assign ship_remaining_money = ship_remaining | money -%}
+          {{ 'cart.free_shipping.away' | t: amount: ship_remaining_money }}
+        {%- else -%}
+          <span class="gk-ship-unlocked inline-block font-semibold" data-ship-unlocked>{{ 'cart.free_shipping.unlocked' | t }}</span>
+        {%- endif -%}
+      </p>
+      <div class="flex flex-col gap-2 lg:col-span-7">
+        <div class="grid grid-cols-10 gap-0.5" role="img" aria-label="{{ 'cart.free_shipping.progress_label' | t | escape }}: {{ ship_filled | times: 10 }}%">
+          {%- for segment in (1..10) -%}
+            <span class="gk-seg{% if segment <= ship_filled %} is-filled{% endif %}" style="--i: {{ forloop.index0 }}"></span>
+          {%- endfor -%}
+        </div>
+        <div class="type-label flex justify-between text-on-surface-secondary" aria-hidden="true">
+          <span>{{ 0 | money_without_trailing_zeros }}</span>
+          <span>{{ ship_threshold | money_without_trailing_zeros }}</span>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {% form 'cart', cart %}
+    <div class="lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-12">
+      <div class="lg:col-span-8">
+        <h2 class="sr-only">{{ 'cart.lines_heading' | t }}</h2>
+        <div class="flex flex-col divide-y divide-border border-b border-border">
+          {% for item in cart.items %}
+            {%- if forloop.index <= 3 -%}{%- assign line_image_attributes = 'loading="eager"' -%}{%- else -%}{%- assign line_image_attributes = 'loading="lazy"' -%}{%- endif -%}
+            {%- capture line_media -%}
+              {% if item.image %}{% block 'image', fallback_image: item.image, sizes: '(min-width: 640px) 160px, 112px', widths: '120,160,240,320', alt: item.product.title, class: 'size-full object-cover', attributes: line_image_attributes %}{% endblock %}{% endif %}
+            {%- endcapture -%}
+            {%- capture line_unit_price -%}
+              {%- assign unit_price_money = item.original_price | money -%}
+              <p class="type-price text-sm text-on-surface-secondary">{{ 'cart.unit_price' | t: price: unit_price_money }}</p>
+            {%- endcapture -%}
+            {%- assign remove_label = 'cart.remove' | t: title: item.product.title -%}
+            {%- capture line_remove_attributes -%}aria-label="{{ remove_label | escape }}" data-variant-id="{{ item.variant_id }}" data-line-key="{{ item.key | escape }}"{%- endcapture -%}
+            {%- capture line_remove_button -%}
+              {% block 'button', commandfor: 'cart', command: '--remove', variant: 'button-ghost', class: 'h-11 rounded-none bg-transparent px-1 text-sm font-normal underline decoration-1 underline-offset-4 hover:bg-transparent hover:opacity-70', attributes: line_remove_attributes %}{{ 'cart.remove_text' | t }}{% endblock %}
+            {%- endcapture -%}
+            {%- assign line_r = forloop.index | plus: 1 -%}
+            {%- assign line_style = line_r | prepend: '--r: ' -%}
+            {% render 'cart-line-item', item: item, cart_id: 'cart', compact: false, index: forloop.index0, media: line_media, unit_price: line_unit_price, remove_button: line_remove_button, class: 'gk-in', style: line_style %}
+          {% endfor %}
+        </div>
+
+        {%- if has_fashion != has_brushes -%}
+          {%- liquid
+            if has_fashion
+              assign other_world = 'brushes'
+              assign other_collection = settings.collection_brushes
+            else
+              assign other_world = 'fashion'
+              assign other_collection = settings.collection_fashion
+            endif
+            assign other_url = other_collection.url | default: routes.collections_url
+            assign nudge_r = cart.items.size | plus: 2
+          -%}
+          <a href="{{ other_url }}" data-world="{{ other_world }}" class="gk-in group mt-6 flex min-h-20 items-center justify-between gap-4 bg-surface px-5 py-5 text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:px-8" style="--r: {{ nudge_r }}">
+            <span class="flex flex-col gap-1">
+              <span class="type-label text-on-surface-secondary">{% if other_world == 'brushes' %}02 / {{ 'world.brushes' | t }}{% else %}01 / {{ 'world.fashion' | t }}{% endif %}</span>
+              <span class="font-heading text-2xl leading-tight lg:text-3xl"><span class="gk-underline">{{ 'cart.other_world' | t }}</span></span>
+            </span>
+            <span class="gk-arrow text-2xl" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+          </a>
+        {%- endif -%}
+      </div>
+
+      <aside class="gk-in mt-10 lg:sticky lg:top-[calc(3.5rem+1.5rem)] lg:col-span-4 lg:mt-8" style="--r: 2" aria-labelledby="cart-summary-heading">
+        <div class="flex flex-col gap-4 border border-border p-5 lg:p-6 [view-transition-name:cart-page-total]">
+          <h2 id="cart-summary-heading" class="type-label text-on-surface-secondary">{{ 'cart.summary_heading' | t }}</h2>
+          {%- if settings.show_prices -%}
+            {% render 'cart-discount-list', cart: cart %}
+            <div class="flex items-baseline justify-between gap-4 border-t border-border pt-4">
+              <span class="text-[13px] font-semibold uppercase tracking-[0.06em]">{{ 'cart.subtotal' | t }}</span>
+              <span class="type-price text-2xl" data-cart-total><bdi>{{ cart.total_price | money }}</bdi></span>
+            </div>
+          {%- endif -%}
+          <p class="text-sm text-on-surface-secondary">{{ 'cart.taxes_and_shipping_at_checkout' | t }}</p>
+          <span id="checkout-description" class="sr-only">{{ 'cart.checkout_description' | t }}</span>
+          {% block 'button', type: 'submit', name: 'checkout', variant: 'button-primary', class: 'gk-fill type-cta font-semibold! h-14 w-full rounded-none px-4', attributes: 'aria-describedby="checkout-description"' %}{{- 'cart.checkout' | t -}}{% endblock %}
+
+          {%- comment -%} Additional checkout buttons are server-rendered by Shopify; the platform class is required by its injected markup. {%- endcomment -%}
+          {% if additional_checkout_buttons %}
+            <div class="additional-checkout-buttons border-t border-border pt-3 [--shopify-accelerated-checkout-button-block-size:3.5rem] [--shopify-accelerated-checkout-button-border-radius:0px] [--shopify-accelerated-checkout-button-box-shadow:none] [--shopify-accelerated-checkout-skeleton-background-color:var(--color-surface-secondary)]">
+              {{ content_for_additional_checkout_buttons }}
+            </div>
+          {% endif %}
+
+          {% render 'cart-discount-code', cart_id: 'cart', input_id: 'cart-discount-input', class: 'border-t border-border pt-4' %}
+
+          <details class="gk-acc group border-t border-border">
+            <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-[13px] font-semibold uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+              {{ 'cart.note_accordion_label' | t }}
+              <span class="relative size-3 shrink-0" aria-hidden="true"><span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current"></span><span class="absolute inset-y-0 start-1/2 w-px -translate-x-1/2 bg-current motion-safe:transition-[scale] motion-safe:duration-300 group-open:scale-y-0"></span></span>
+            </summary>
+            <div class="gk-acc-body pb-2">
+              <label for="cart-note" class="sr-only">{{ 'cart.note_label' | t }}</label>
+              <textarea name="note" id="cart-note" rows="3" class="w-full rounded-none! border border-border bg-transparent! text-base!" placeholder="{{ 'cart.note_placeholder' | t }}">{{ cart.note | escape }}</textarea>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  {% endform %}
+{% else %}
+  {%- assign empty_fashion_url = settings.collection_fashion.url | default: routes.collections_url -%}
+  {%- assign empty_brushes_url = settings.collection_brushes.url | default: routes.collections_url -%}
+  <div class="gk-in flex flex-col gap-4 py-14 lg:py-20" style="--r: 1">
+    <p class="font-heading text-4xl leading-none lg:text-6xl">{{ 'cart.empty' | t }}</p>
+    <p class="text-lg text-on-surface-secondary">{{ 'cart.empty_description' | t }}</p>
+  </div>
+  <ul role="list" class="gk-in m-0 grid list-none grid-cols-1 border border-border p-0 sm:grid-cols-2" style="--r: 2">
+    <li data-world="fashion" class="bg-surface text-on-surface">
+      <a href="{{ empty_fashion_url }}" class="group flex min-h-40 flex-col justify-between gap-6 p-5 no-underline text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:min-h-56 lg:p-8">
+        <span class="type-label text-on-surface-secondary">01</span>
+        <span class="type-cta flex items-center justify-between gap-4 text-[15px]"><span class="gk-underline">{{ 'cart.shop_fashion' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></span>
+      </a>
+    </li>
+    <li data-world="brushes" class="bg-surface text-on-surface">
+      <a href="{{ empty_brushes_url }}" class="group flex min-h-40 flex-col justify-between gap-6 p-5 no-underline text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:min-h-56 lg:p-8">
+        <span class="type-label text-on-surface-secondary">02</span>
+        <span class="type-cta flex items-center justify-between gap-4 text-[15px]"><span class="gk-underline">{{ 'cart.shop_brushes' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></span>
+      </a>
+    </li>
+  </ul>
+{% endif %}
+{% endpartial %}
+</s-cart>
+{% endblock %}

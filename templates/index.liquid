@@ -1,0 +1,277 @@
+{%- comment -%}
+  Home: Cover, The Fold, marquee, the Wardrobe ring, Fashion feature, the Kit
+  ring (the §7 colour shift happens as it enters), Brushes feature, category
+  Index. Every region has an empty-catalogue fallback: placeholder cards and
+  silhouettes, and the cover / fold images fall back to the files in
+  Settings > Files (gk-cover.jpg, gk-story.jpg).
+{%- endcomment -%}
+{%- liquid
+  assign fashion_collection = settings.collection_fashion
+  assign brushes_collection = settings.collection_brushes
+  assign fashion_url = fashion_collection.url | default: routes.collections_url
+  assign brushes_url = brushes_collection.url | default: routes.collections_url
+
+  # Mirrored by the index branch of snippets/lcp-preload.liquid (same file and sizes).
+  assign cover_image = images['gk-cover.jpg']
+  if cover_image == blank
+    assign cover_image = fashion_collection.products.first.featured_image
+  endif
+  assign cover_alt = 'home.cover.image_alt' | t
+  assign cover_overline = 'home.cover.overline' | t
+  assign cover_letters = cover_overline | split: ''
+
+  assign fold_fashion_image = all_products['concrete-cape-coat'].featured_image
+  if fold_fashion_image == blank
+    assign fold_fashion_image = fashion_collection.products.first.featured_image
+  endif
+  if fold_fashion_image == blank
+    assign fold_fashion_image = images['gk-cover.jpg']
+  endif
+  assign fold_brushes_image = all_products['e01-blending-brush'].featured_image
+  if fold_brushes_image == blank
+    assign fold_brushes_image = brushes_collection.products.first.featured_image
+  endif
+  if fold_brushes_image == blank
+    assign fold_brushes_image = images['gk-story.jpg']
+  endif
+  assign fold_fashion_alt = 'home.fold.fashion_image_alt' | t
+  assign fold_brushes_alt = 'home.fold.brushes_image_alt' | t
+  assign enter_fashion_attr = 'home.fold.enter_fashion_label' | t | escape | prepend: 'aria-label="' | append: '"'
+  assign enter_brushes_attr = 'home.fold.enter_brushes_label' | t | escape | prepend: 'aria-label="' | append: '"'
+
+  # Feature picks: products tagged "featured" first, then the rest, as index lists.
+  assign fashion_picks = ''
+  assign pick_count = 0
+  for pass in (1..2)
+    for p in fashion_collection.products limit: 24
+      if pick_count >= 3
+        break
+      endif
+      assign is_featured = false
+      if p.tags contains 'featured'
+        assign is_featured = true
+      endif
+      assign take = false
+      if pass == 1 and is_featured
+        assign take = true
+      endif
+      if pass == 2 and is_featured == false
+        assign take = true
+      endif
+      if take
+        assign fashion_picks = fashion_picks | append: forloop.index0 | append: ','
+        assign pick_count = pick_count | plus: 1
+      endif
+    endfor
+  endfor
+  assign fashion_picks = fashion_picks | split: ','
+
+  assign brushes_picks = ''
+  assign pick_count = 0
+  for pass in (1..2)
+    for p in brushes_collection.products limit: 24
+      if pick_count >= 4
+        break
+      endif
+      assign is_featured = false
+      if p.tags contains 'featured'
+        assign is_featured = true
+      endif
+      assign take = false
+      if pass == 1 and is_featured
+        assign take = true
+      endif
+      if pass == 2 and is_featured == false
+        assign take = true
+      endif
+      if take
+        assign brushes_picks = brushes_picks | append: forloop.index0 | append: ','
+        assign pick_count = pick_count | plus: 1
+      endif
+    endfor
+  endfor
+  assign brushes_picks = brushes_picks | split: ','
+
+  assign cta_class = 'gk-fill type-cta font-semibold! h-14 rounded-none px-7'
+-%}
+
+{%- comment -%} 1. COVER. The headline lines rise once the preloader parts (reveals start at gk:intro-done). {%- endcomment -%}
+{% block 'container', class: 'relative overflow-x-clip bg-surface text-on-surface', attributes: 'data-world="fashion" aria-labelledby="cover-heading"' %}
+  <div class="grid pb-16 lg:h-[clamp(40rem,calc(100svh-6.5rem),60rem)] lg:grid-cols-12 lg:pb-0">
+    <div class="relative z-10 flex flex-col justify-end gap-6 px-margin pt-12 pb-10 lg:col-span-5 lg:gap-8 lg:pt-16 lg:pb-16 lg:pe-0">
+      {% block 'overline', class: 'font-mono! font-normal! tracking-[0.08em]!' %}
+        <span class="sr-only">{{ cover_overline }}</span>
+        <span class="gk-letters" aria-hidden="true">
+          {%- for letter in cover_letters -%}<span style="--l: {{ forloop.index0 }}">{{ letter }}</span>{%- endfor -%}
+        </span>
+      {% endblock %}
+      {% block 'heading', tag: 'h1', class: 'text-[clamp(3rem,13.5vw,5.5rem)]! lg:text-[min(5.5vw,7rem)]! leading-[0.95]! tracking-[-0.01em] text-balance', attributes: 'id="cover-heading"' %}
+        <span class="block" data-reveal="line"><span class="block">{{ 'home.cover.title_line_1' | t }}</span></span>
+        <span class="block italic" data-reveal="line" style="--d: .12s"><span class="block">{{ 'home.cover.title_line_2' | t }}</span></span>
+      {% endblock %}
+      {% block 'text', variant: 'lg', class: 'max-w-[30ch] text-on-surface-secondary', attributes: 'data-reveal="up" style="--d: .5s"' %}
+        {{- 'home.cover.body' | t -}}
+      {% endblock %}
+      <div class="flex flex-wrap gap-3" data-reveal="up" style="--d: .6s">
+        {% block 'button', url: fashion_url, variant: 'button-primary', class: cta_class, attributes: 'data-magnetic' %}
+          <span>{{ 'home.cover.shop_fashion' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+        {% endblock %}
+        {% block 'button', url: brushes_url, variant: 'button-surface', class: 'gk-fill gk-fill-invert type-cta font-semibold! h-14 rounded-none border border-blush px-7 focus-visible:outline-chalk!', attributes: 'data-magnetic data-world="brushes"' %}
+          <span>{{ 'home.cover.shop_brushes' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+        {% endblock %}
+      </div>
+    </div>
+    <div class="relative lg:col-span-7">
+      <div class="relative aspect-[4/5] overflow-hidden bg-plate md:aspect-[16/11] lg:aspect-auto lg:h-full" data-reveal="plate" data-parallax style="--d: .2s">
+        {% block 'image', fallback_image: cover_image, sizes: '(min-width: 1024px) 58vw, 100vw', loading: 'eager', attributes: 'fetchpriority="high"', alt: cover_alt, class: 'object-[65%_50%]' %}{% endblock %}
+      </div>
+      {% render 'gk-seal', id: 'cover-seal', class: 'absolute z-10 -bottom-12 end-5 bg-blush text-ink [--seal:6.5rem] lg:top-10 lg:bottom-auto lg:end-auto lg:-start-[4.125rem] lg:[--seal:8.25rem]', attributes: 'data-reveal="fade" style="--d: 1s"' %}
+    </div>
+  </div>
+{% endblock %}
+
+{%- comment -%} 2. THE FOLD. One signature written across the seam between the two worlds (§6). {%- endcomment -%}
+{% block 'container', class: 'gk-fold', attributes: 'aria-labelledby="fold-heading"' %}
+  {% block 'heading', class: 'sr-only', attributes: 'id="fold-heading"' %}{{ 'home.fold.label' | t }}{% endblock %}
+
+  <div class="gk-fold-half gk-fold-fashion bg-surface px-margin text-on-surface" data-world="fashion">
+    <div class="gk-fold-body">
+      <p class="gk-fold-num type-numeral text-[clamp(6rem,30vw,9rem)]! lg:text-[clamp(8rem,11vw,12rem)]!" aria-hidden="true">
+        <span data-reveal="line" style="--d: var(--fold-d-num)"><span>01</span></span>
+      </p>
+      <a href="{{ fashion_url }}" class="gk-fold-img block aspect-[4/5] overflow-hidden bg-plate" tabindex="-1" aria-hidden="true" data-reveal="plate" style="--d: var(--fold-d-img)">
+        {% block 'image', fallback_image: fold_fashion_image, sizes: '(min-width: 1024px) 24vw, 52vw', alt: fold_fashion_alt %}{% endblock %}
+      </a>
+      <div class="gk-fold-text flex flex-col items-start gap-4">
+        {% block 'heading', tag: 'h3', variant: 'xl', class: 'leading-none!' %}
+          <span class="block" data-reveal="line" style="--d: var(--fold-d-head)"><span class="block">{{ 'home.fold.fashion_heading' | t }}</span></span>
+        {% endblock %}
+        <div class="flex flex-col items-start gap-4" data-reveal="left" style="--d: var(--fold-d-copy)">
+          {% block 'text', class: 'max-w-[34ch] text-on-surface-secondary' %}{{ 'home.fold.fashion_body' | t }}{% endblock %}
+          {% block 'link', url: fashion_url, class: 'type-cta font-semibold! no-underline! gap-2', attributes: enter_fashion_attr %}
+            <span class="gk-underline">{{ 'home.fold.enter' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+          {% endblock %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <span class="gk-fold-seam" data-reveal="seam" style="--d: .1s" aria-hidden="true"></span>
+
+  <div class="gk-fold-half gk-fold-brushes bg-surface px-margin text-on-surface" data-world="brushes">
+    <div class="gk-fold-body">
+      <p class="gk-fold-num type-numeral text-[clamp(6rem,30vw,9rem)]! lg:text-[clamp(8rem,11vw,12rem)]! text-end lg:text-start" aria-hidden="true">
+        <span data-reveal="line" style="--d: var(--fold-d-num)"><span>02</span></span>
+      </p>
+      <a href="{{ brushes_url }}" class="gk-fold-img block aspect-[4/5] overflow-hidden bg-plate" tabindex="-1" aria-hidden="true" data-reveal="plate" style="--d: var(--fold-d-img)">
+        {% block 'image', fallback_image: fold_brushes_image, sizes: '(min-width: 1024px) 24vw, 52vw', alt: fold_brushes_alt %}{% endblock %}
+      </a>
+      <div class="gk-fold-text flex flex-col items-start gap-4">
+        {% block 'heading', tag: 'h3', variant: 'xl', class: 'leading-none! italic' %}
+          <span class="block" data-reveal="line" style="--d: var(--fold-d-head)"><span class="block">{{ 'home.fold.brushes_heading' | t }}</span></span>
+        {% endblock %}
+        <div class="flex flex-col items-start gap-4" data-reveal="right" style="--d: var(--fold-d-copy)">
+          {% block 'text', class: 'max-w-[34ch] text-on-surface-secondary' %}{{ 'home.fold.brushes_body' | t }}{% endblock %}
+          {% block 'link', url: brushes_url, class: 'type-cta font-semibold! no-underline! gap-2', attributes: enter_brushes_attr %}
+            <span class="gk-underline">{{ 'home.fold.enter' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+          {% endblock %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gk-fold-sign" data-reveal="sign" style="--d: var(--fold-d-sign)" aria-hidden="true">
+    {% render 'signature', class: 'gk-fold-sign-a h-auto w-full', decorative: true %}
+    {% render 'signature', class: 'gk-fold-sign-b h-auto w-full', decorative: true %}
+  </div>
+{% endblock %}
+
+{%- comment -%} Marquee band on Ink (§5). {%- endcomment -%}
+{% block 'container', tag: 'div', class: 'bg-surface text-on-surface', attributes: 'data-world="fashion"' %}
+  {% render 'marquee', id: 'home-marquee' %}
+{% endblock %}
+
+{%- comment -%} 3. THE WARDROBE: rotating ring of the fashion looks (§17). {%- endcomment -%}
+{% block 'looks-ring', world: 'fashion', collection: fashion_collection, auto_rotate: true %}
+  <div data-reveal="left">{% block 'overline', class: 'mb-3 font-mono! font-normal! tracking-[0.08em]!' %}{{ 'home.looks.fashion_overline' | t }}{% endblock %}</div>
+  <div data-reveal="up">{% block 'heading', variant: 'xl', class: 'text-[clamp(2.5rem,9vw,4.5rem)]! leading-none!', attributes: 'id="looks-fashion-heading"' %}{{ 'home.looks.fashion_heading' | t }}{% endblock %}</div>
+  <div data-reveal="up" style="--d: .15s">{% block 'text', class: 'mt-2 italic font-heading! text-xl!' %}{{ 'home.looks.fashion_standfirst' | t }}{% endblock %}</div>
+{% endblock %}
+
+{%- comment -%} 4. FASHION FEATURE: one big card from the inline start, copy from the end, two small cards. {%- endcomment -%}
+{% block 'container', class: 'overflow-x-clip bg-surface px-margin py-20 text-on-surface lg:py-32', attributes: 'data-world="fashion" aria-labelledby="fashion-feature-heading"' %}
+  <div class="grid gap-y-10 lg:grid-cols-[6fr_3fr_3fr] lg:gap-x-6 lg:gap-y-14">
+    <div class="flex flex-col items-start gap-6 lg:col-span-2 lg:col-start-2 lg:row-start-1 lg:self-end" data-reveal="right">
+      {% block 'heading', variant: 'xl', class: 'text-[clamp(2.5rem,9vw,4.5rem)]! leading-none!', attributes: 'id="fashion-feature-heading"' %}{{ 'home.fashion_feature.heading' | t }}{% endblock %}
+      {% block 'text', class: 'max-w-[40ch] text-on-surface-secondary' %}{{ 'home.fashion_feature.body' | t }}{% endblock %}
+      {% block 'button', url: fashion_url, variant: 'button-primary', class: cta_class, attributes: 'data-magnetic' %}
+        <span>{{ 'home.fashion_feature.view_all' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+      {% endblock %}
+    </div>
+    <div class="-mx-margin flex snap-x snap-mandatory gap-4 overflow-x-auto px-margin pb-2 [scroll-padding-inline:var(--spacing-margin)] lg:contents">
+      {%- for k in (0..2) -%}
+        {%- liquid
+          assign card_p = nil
+          assign pick = fashion_picks[k]
+          if pick != blank
+            assign pick_i = pick | plus: 0
+            assign card_p = fashion_collection.products[pick_i]
+          endif
+        -%}
+        {%- if k == 0 -%}
+          {% block 'product-card', card_product: card_p, world: 'fashion', index: k, sizes: '(min-width: 1024px) 48vw, 78vw', class: 'w-[78vw] shrink-0 snap-start lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:w-auto', attributes: 'data-reveal="left"' %}{% endblock %}
+        {%- else -%}
+          {%- assign card_col = k | plus: 1 | prepend: 'lg:col-start-' -%}
+          {%- assign card_attr = k | prepend: 'data-reveal="card" style="--i: ' | append: '; --d: .15s"' -%}
+          {%- assign card_class = 'w-[78vw] shrink-0 snap-start lg:row-start-2 lg:w-auto ' | append: card_col -%}
+          {% block 'product-card', card_product: card_p, world: 'fashion', index: k, sizes: '(min-width: 1024px) 24vw, 78vw', class: card_class, attributes: card_attr %}{% endblock %}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+{% endblock %}
+
+{%- comment -%} 5. THE KIT: rotating ring of the brushes; the page turns from Ink to Blush as it enters (§7). {%- endcomment -%}
+{% block 'looks-ring', world: 'brushes', collection: brushes_collection, auto_rotate: true, class: 'gk-shift' %}
+  {% block 'overline', class: 'mb-3 font-mono! font-normal! tracking-[0.08em]!' %}{{ 'home.looks.brushes_overline' | t }}{% endblock %}
+  {% block 'heading', variant: 'xl', class: 'text-[clamp(2.5rem,9vw,4.5rem)]! leading-none!', attributes: 'id="looks-brushes-heading"' %}{{ 'home.looks.brushes_heading' | t }}{% endblock %}
+  {% block 'text', class: 'mt-2 italic font-heading! text-xl!' %}{{ 'home.looks.brushes_standfirst' | t }}{% endblock %}
+{% endblock %}
+
+{%- comment -%} 6. BRUSHES FEATURE, mirrored: copy from the inline start, four cards from the end. {%- endcomment -%}
+{% block 'container', class: 'overflow-x-clip bg-surface px-margin py-20 text-on-surface lg:py-32', attributes: 'data-world="brushes" aria-labelledby="brushes-feature-heading"' %}
+  <div class="grid gap-y-10 lg:grid-cols-12 lg:gap-x-6">
+    <div class="lg:col-span-5">
+      <div class="flex flex-col items-start gap-6 lg:sticky lg:top-32" data-reveal="left">
+        {% block 'heading', variant: 'xl', class: 'text-[clamp(2.5rem,9vw,4.5rem)]! leading-none! italic', attributes: 'id="brushes-feature-heading"' %}{{ 'home.brushes_feature.heading' | t }}{% endblock %}
+        {% block 'text', class: 'max-w-[40ch] text-on-surface-secondary' %}{{ 'home.brushes_feature.body' | t }}{% endblock %}
+        {% block 'button', url: brushes_url, variant: 'button-primary', class: cta_class, attributes: 'data-magnetic' %}
+          <span>{{ 'home.brushes_feature.view_all' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+        {% endblock %}
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-8 lg:col-span-7 lg:gap-x-6 lg:gap-y-12" data-reveal-group="right">
+      {%- for k in (0..3) -%}
+        {%- liquid
+          assign card_p = nil
+          assign pick = brushes_picks[k]
+          if pick != blank
+            assign pick_i = pick | plus: 0
+            assign card_p = brushes_collection.products[pick_i]
+          endif
+        -%}
+        {% block 'product-card', card_product: card_p, world: 'brushes', index: k, sizes: '(min-width: 1024px) 26vw, 46vw' %}{% endblock %}
+      {%- endfor -%}
+    </div>
+  </div>
+{% endblock %}
+
+{%- comment -%} 7. INDEX: ruled list of every category with live counts. {%- endcomment -%}
+{% block 'container', class: 'overflow-x-clip bg-surface px-margin py-20 text-on-surface lg:py-32', attributes: 'data-world="neutral" aria-labelledby="index-heading"' %}
+  <div>
+    {% block 'heading', variant: 'xl', class: 'mb-10 text-[clamp(2.5rem,9vw,4.5rem)]! leading-none! lg:mb-14', attributes: 'id="index-heading"' %}
+      <span class="block" data-reveal="line"><span class="block">{{ 'home.index.heading' | t }}</span></span>
+    {% endblock %}
+    {% block 'menu-index' %}{% endblock %}
+  </div>
+{% endblock %}

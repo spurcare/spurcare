@@ -1,0 +1,2610 @@
+@import "tailwindcss" source(none);
+@source "../assets/*.js";
+@source "../blocks/**/*.liquid";
+@source "../snippets/**/*.liquid";
+@source "../templates/**/*.liquid";
+@source "../layout/**/*.liquid";
+
+/* =============================================================================
+   DESIGN TOKENS
+   Custom properties registered with Tailwind v4's `@theme` directive.
+   These generate utility classes like bg-surface, text-on-surface,
+   border-border, text-sale, rounded-lg, etc.
+   ============================================================================= */
+
+@theme {
+  /* Surfaces */
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f5f5f5;
+  --color-on-surface: #171717;
+  --color-on-surface-secondary: #61697a; /* AA contrast ≥4.5:1 on surface-secondary */
+  --color-border: #e5e7eb;
+
+  /* Brand & Accent */
+  --color-accent: #2563eb;
+
+  /* Interactive */
+  --color-interactive: #171717;
+  --color-interactive-text: #ffffff;
+
+  /* Button variants — defaults mirror the built-in variant styling below. */
+  --color-button-primary: var(--color-interactive);
+  --color-button-primary-text: var(--color-interactive-text);
+  --color-button-secondary: var(--color-border);
+  --color-button-secondary-text: var(--color-on-surface);
+  --color-button-outline-border: var(--color-interactive);
+  --color-button-outline-text: var(--color-interactive);
+
+  /* Commerce */
+  --color-sale: #dc2626;
+  --color-compare: #6b7280;
+
+  /* Semantic States */
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-warning-text: #171717;
+  --color-critical: #dc2626;
+  --color-info: #2563eb;
+
+  /* Overlay */
+  --color-overlay: rgb(0 0 0 / 0.95);
+  --color-overlay-strong: rgb(0 0 0 / 0.7);
+  --color-overlay-subtle: rgb(0 0 0 / 0.5);
+
+  /* Radius */
+  --radius-sm: 0.25rem;
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-button: 0.5rem;
+  --radius-card: 0;
+  --radius-input: 0.5rem;
+
+  /* Typography */
+  --font-body: system-ui, -apple-system, sans-serif;
+  --font-heading: system-ui, -apple-system, sans-serif;
+
+  /* Easing */
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Markup transition utilities inherit the theme's snappy UI curve without per-call-site ease-ui classes. */
+  --default-transition-timing-function: var(--ease-ui);
+
+  /* Layout spacing */
+  --spacing-page: 80rem;
+  --spacing-margin: max(1rem, var(--safe-area-inset-inline));
+  --spacing-touch-target: 2.75rem;
+  --spacing-dialog-max-height: 85dvh;
+  --spacing-hero: 60dvh;
+  --spacing-drawer-width: 480px;
+  --spacing-notification-width: min(
+    400px,
+    calc(100vw - max(1.5rem, var(--safe-area-inset-inline)) - max(1.5rem, var(--safe-area-inset-inline)))
+  );
+
+  /* Shadows */
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  /* Aspect ratios */
+  --aspect-landscape: 16/9;
+}
+:root {
+  /* `viewport-fit=cover` lets backgrounds fill the physical viewport. These zero-fallback
+     variables keep content and controls inside the usable viewport on notched devices. */
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+  --safe-area-inset-inline: max(var(--safe-area-inset-left), var(--safe-area-inset-right));
+  --safe-area-inset-inline-start: var(--safe-area-inset-left);
+  --safe-area-inset-inline-end: var(--safe-area-inset-right);
+
+}
+
+[dir="rtl"] {
+  --safe-area-inset-inline-start: var(--safe-area-inset-right);
+  --safe-area-inset-inline-end: var(--safe-area-inset-left);
+}
+
+/* =============================================================================
+   UTILITIES (@utility)
+   Tailwind v4 custom utilities for patterns requiring nested selectors,
+   pseudo-elements, or @starting-style that cannot be expressed inline.
+   ============================================================================= */
+
+/* Shared missing-media treatment, not a generic utility: repeated image/card/hero
+   consumers share gradients while Liquid supplies positions and runtime tokens supply colors. */
+@layer components {
+  .placeholder-texture {
+    background-color: var(--color-surface-secondary);
+    background-image:
+      radial-gradient(
+        ellipse 90% 82% at var(--placeholder-accent-x) var(--placeholder-accent-y),
+        color-mix(in oklab, var(--color-accent) 44%, var(--color-surface)) 0%,
+        transparent 76%
+      ),
+      linear-gradient(
+        var(--placeholder-angle),
+        color-mix(in oklab, var(--color-accent) 10%, var(--color-surface)) 0%,
+        color-mix(in oklab, var(--color-on-surface) 22%, var(--color-surface)) 100%
+      );
+    background-position: center, center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%, 140% 140%;
+  }
+}
+
+/* Fallback intrinsic ratio so a placeholder without a sized parent doesn't collapse to zero
+   height (the former SVG carried width/height). In @layer base so explicit aspect-ratio and
+   height utilities win; full-bleed positioned callers pair their insets with aspect-auto. */
+@layer base {
+  .placeholder-texture { aspect-ratio: 1; }
+}
+
+/* ---------------------------------------------------------------------------
+   COMPONENT VARIANT TOKENS
+   Defined in @layer components so that Tailwind utility classes passed via
+   the `class` parameter can reliably override variant styles.
+   Cascade priority: base < components < utilities.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+  /* Collection-card overlay intensity variants — applied to an absolute inset-0 div over the card image.
+     Gradient runs from bottom (opaque) to top (transparent) so text at the bottom stays legible. */
+
+  /* Swatch size presets — map to the playground's Small/Medium/Large size steps. */
+  .swatch-sm { width: 1.5rem; height: 1.5rem; }   /* w-6 h-6 */
+  .swatch-md { width: 2rem;   height: 2rem;   }   /* w-8 h-8 */
+  .swatch-lg { width: 2.5rem; height: 2.5rem; }   /* w-10 h-10 */
+
+  .button-primary {
+    background: var(--color-button-primary);
+    color: var(--color-button-primary-text);
+    @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--color-button-primary) 85%, black); } }
+  }
+
+  .button-secondary {
+    background: var(--color-button-secondary);
+    color: var(--color-button-secondary-text);
+    border: 1px solid var(--color-border);
+    @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--color-button-secondary) 90%, black); border-color: color-mix(in oklab, var(--color-button-secondary) 90%, black); } }
+  }
+
+  .button-outline {
+    background: transparent;
+    color: var(--color-button-outline-text);
+    border: 2px solid var(--color-button-outline-border);
+    @media (hover: hover) { &:hover { background: var(--color-surface-secondary); } }
+  }
+
+  .button-ghost {
+    background: transparent;
+    color: var(--color-on-surface);
+    @media (hover: hover) { &:hover { background: var(--color-surface-secondary); } }
+  }
+
+  .button-surface {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--color-surface) 90%, transparent); } }
+  }
+
+  .quantity-selector-outlined { border: 1px solid var(--color-border); background: transparent; }
+  .quantity-selector-filled   { background: var(--color-surface-secondary); border: 1px solid transparent; }
+}
+
+@layer base {
+  /* `text-wrap` inherits, so one body default keeps orphans out of every paragraph, label,
+     and rich-text body without per-element utilities; the zero-specificity heading rule
+     balances merchant-authored rich-text headings. Variants and utilities override both. */
+  body { text-wrap: pretty; }
+  :where(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+
+  /* Restore list, paragraph, emphasis, and link defaults for unclassed HTML. */
+  ul:not([class]) { list-style: disc; padding-inline-start: 1.5rem; }
+  ol:not([class]) { list-style: decimal; padding-inline-start: 1.5rem; }
+  :where(ul, ol):not([class]) { margin-block: 1rem; }
+  li:not([class]) { margin-block: 0.25rem; }
+
+  p:not([class]) { margin-block: 1rem; }
+
+  :where(strong, b):not([class]) {
+    font-weight: 700;
+  }
+
+  :where(em, i):not([class]) {
+    font-style: italic;
+  }
+
+  a:not([class]) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   BROWSER RESET UTILITIES
+   Named utilities for browser-specific resets that would otherwise require
+   Tailwind arbitrary-value escape hatches inline.
+   --------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   PRODUCT GRID LAYOUT
+   Product detail layout: single column on mobile, 2fr/1fr (roughly 67/33 split)
+   at md breakpoint (768px) with image gallery on the inline-start and product
+   info on the inline-end.
+   --------------------------------------------------------------------------- */
+
+@utility product-grid {
+  @media (min-width: 768px) {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   RICHTEXT / PROSE
+   Shared components-layer treatment for repeated Liquid-rendered merchant HTML
+   (product descriptions, blog posts, pages), not a generic utility or block-local CSS.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+  .richtext {
+    display: block;
+    @apply text-on-surface leading-relaxed;
+
+    h1, h2, h3, h4, h5, h6 {
+      @apply font-heading font-bold text-on-surface leading-tight;
+    }
+
+    h1 { @apply text-4xl mt-8 mb-4; }
+    h2 { @apply text-3xl mt-8 mb-3; }
+    h3 { @apply text-2xl mt-6 mb-3; }
+    h4 { @apply text-xl mt-6 mb-2; }
+    h5 { @apply text-lg mt-4 mb-2; }
+    h6 { @apply text-base mt-4 mb-2; }
+
+    p {
+      @apply mb-4;
+    }
+
+    strong, b {
+      font-weight: 700;
+    }
+
+    :where(h1, h2, h3, h4, h5, h6) :where(strong, b) {
+      font-weight: 800;
+    }
+
+    em, i {
+      font-style: italic;
+    }
+
+    ul {
+      @apply list-disc ps-6 mb-4 space-y-1;
+    }
+
+    ol {
+      @apply list-decimal ps-6 mb-4 space-y-1;
+    }
+
+    li {
+      @apply text-on-surface;
+    }
+
+    a {
+      @apply text-accent underline underline-offset-2;
+
+      @media (hover: hover) {
+        &:hover {
+          @apply opacity-80;
+        }
+      }
+    }
+
+    blockquote {
+      @apply border-s-4 border-border ps-4 my-6 italic text-on-surface-secondary;
+    }
+
+    img {
+      @apply max-w-full h-auto rounded my-4;
+    }
+
+    table {
+      @apply w-full border-collapse mb-4;
+
+      th {
+        @apply text-start font-semibold border-b border-border px-3 py-2 bg-surface-secondary;
+      }
+
+      td {
+        @apply border-b border-border px-3 py-2;
+      }
+
+      tr:last-child td {
+        @apply border-b-0;
+      }
+    }
+
+    hr {
+      @apply border-0 border-t border-border my-8;
+    }
+
+    > *:first-child {
+      @apply mt-0;
+    }
+
+    > *:last-child {
+      @apply mb-0;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   NOTIFICATION TOAST
+   Toast items created by <s-notification> JS component. Each variant gets
+   a distinct background from the semantic colour tokens. Uses @starting-style
+   for interruptible enter transition and opacity/transform for dismiss.
+   --------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   OVERLAY PANELS (drawers + modal dialogs)
+   `overlay-panel` (components layer) owns the chrome every native-dialog
+   surface shares: element reset, surface background, shadow, fade/slide
+   transition, backdrop fade, @starting-style entry, and reduced-motion
+   zeroing. Position treatments use utilities (defined below or composed at
+   their owner) so placement, radius, max-height, and zoom override the base.
+   Motion is parameterized: variants set --panel-closed-transform (closed and
+   @starting-style pose) and --panel-backdrop (open backdrop color).
+   Call sites pair overlay-panel with their position treatment.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  /* showModal() makes the page inert but still lets wheel/touch scroll reach the document
+     behind the backdrop. Lock the root while any modal dialog is open; overflow keeps the
+     scroll offset, so closing lands on the exact prior position. Deliberately no
+     scrollbar-gutter here: a modal-only gutter shifts fixed UI on pages that had no scrollbar. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .overlay-panel {
+    border: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    /* Scroll inside a panel body must never chain into the locked document. */
+    overscroll-behavior: contain;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xl);
+    opacity: 0;
+    transform: var(--panel-closed-transform, none);
+    transition: opacity 0.2s var(--ease-drawer), transform 0.2s var(--ease-drawer), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+
+    &[open] {
+      opacity: 1;
+      /* `none` (not an identity transform) so the open panel is not a containing
+         block for fixed descendants — keeps the toast portal and skip targets
+         viewport-anchored. Do not change to translate(0). */
+      transform: none;
+      transition: opacity 0.3s var(--ease-drawer), transform 0.3s var(--ease-drawer), display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+    }
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0);
+      transition: background 0.2s var(--ease-drawer), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+    }
+
+    &[open]::backdrop {
+      background: var(--panel-backdrop, rgb(0 0 0 / 0.5));
+      transition: background 0.3s var(--ease-drawer), display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+    }
+
+    @starting-style {
+      &[open] {
+        opacity: 0;
+        transform: var(--panel-closed-transform, none);
+      }
+      &[open]::backdrop {
+        background: rgb(0 0 0 / 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: 0s;
+      &[open] { transition-duration: 0s; }
+      &::backdrop { transition-duration: 0s; }
+      &[open]::backdrop { transition-duration: 0s; }
+    }
+  }
+}
+
+/* Dialog size variants reserve the larger side inset on both edges so centered controls stay notch-clear. */
+@layer utilities {
+  @media (max-width: 47.999rem) {
+    #predictive-search {
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+      inset: 0;
+      /* The dialog background fills unsafe areas; padding protects its header and scrolling results. */
+      padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom)
+        var(--safe-area-inset-left);
+    }
+    #predictive-search [data-dialog-body] {
+      height: 100%;
+      max-height: none;
+    }
+    #predictive-search [data-fade-overlay] {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      z-index: 10;
+      /* This fixed child bypasses dialog padding, so protect the CTA directly. */
+      padding-block-end: calc(1rem + var(--safe-area-inset-bottom));
+      padding-inline-start: calc(1rem + var(--safe-area-inset-inline-start));
+      padding-inline-end: calc(1rem + var(--safe-area-inset-inline-end));
+    }
+  }
+
+  #predictive-search [data-fade-overlay] {
+    z-index: 10;
+  }
+
+  @media (min-width: 48rem) {
+    #predictive-search {
+      margin: auto;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   COMBOBOX ACTIVE OPTION (Predictive Search)
+   Visual indicator for the active option during arrow-key navigation
+   in the predictive-search combobox (WCAG 2.4.7 Focus Visible).
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  [role="option"] {
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color 0.15s var(--ease-ui), color 0.15s var(--ease-ui);
+    }
+  }
+
+  [role="option"][aria-selected="true"] {
+    background-color: var(--color-surface-secondary);
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* =============================================================================
+   ELEMENT STYLES
+   Base styles targeting HTML elements and custom elements directly.
+   These are not class-based — they style elements by tag/attribute.
+   ============================================================================= */
+
+/* ---------------------------------------------------------------------------
+   POPOVER (native Popover API)
+   Uses [popover] attribute, :popover-open pseudo-class, and @starting-style
+   for entry/exit animations. Triggered via popovertarget on buttons.
+   In @layer base so Tailwind utilities can override these defaults.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  [popover] {
+    border: none;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    background: transparent;
+    opacity: 0;
+    transform: translateY(4px);
+    transform-origin: var(--popover-origin, center);
+    transition: opacity 0.1s var(--ease-ui), transform 0.1s var(--ease-ui), display 0.1s allow-discrete, overlay 0.1s allow-discrete;
+  }
+
+  [popover]:popover-open {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.15s var(--ease-ui), transform 0.15s var(--ease-ui), display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+  }
+
+  @starting-style {
+    [popover]:popover-open {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [popover] { transition-duration: 0s; }
+    [popover]:popover-open { transition-duration: 0s; }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   FORM FIELD BASE STYLES
+   Shared base for text inputs, textareas, and selects. Provides consistent
+   border, radius, focus ring, and error state via aria-invalid.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="date"],
+  textarea,
+  select {
+    @apply w-full text-on-surface bg-surface rounded-input;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--color-border);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    appearance: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: border-color 0.15s var(--ease-ui), box-shadow 0.15s var(--ease-ui);
+    }
+
+    /* Placeholder colour */
+    &::placeholder {
+      @apply text-on-surface-secondary;
+    }
+
+    /* Focus ring using interactive colour — solid outline for 3:1 contrast */
+    &:focus-visible {
+      outline: 2px solid var(--color-interactive);
+      outline-offset: 2px;
+    }
+
+    /* Disabled state */
+    &:disabled {
+      @apply opacity-50 cursor-not-allowed bg-surface-secondary;
+    }
+
+    /* Error state driven by aria-invalid (set by Shopify form validation) */
+    &[aria-invalid="true"] {
+      border-color: var(--color-critical);
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-critical) 15%, transparent);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   BUTTON SIZE BASE STYLES
+   Default padding and font-size for button variants. `:where()` keeps
+   specificity at 0 so Tailwind utilities passed via `class` (e.g. explicit
+   `px-4 h-11 text-sm`) still win.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  :where(.button-primary, .button-secondary, .button-outline, .button-ghost, .button-surface) {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Select-specific: restore chevron via background image */
+@layer base {
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    padding-inline-end: 2.5rem;
+  }
+
+  /* background-position has no logical equivalent; pin chevron to the inline-start
+     edge in RTL so it stays aligned with the padding gap created by padding-inline-end */
+  [dir="rtl"] select {
+    background-position: left 0.75rem center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   CART REMOVE BUTTON — trash icon animation
+   Top lid tilts up-left; bottom body drops slightly on hover.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+  .remove-icon-top,
+  .remove-icon-bottom {
+    transition: transform 125ms var(--ease-ui);
+  }
+
+  @media (hover: hover) {
+    [command="--remove"]:hover .remove-icon-top {
+      transform: translate(-0.5px, -2px) rotate(-15deg);
+      transform-origin: 60% 50%;
+    }
+    [command="--remove"]:hover .remove-icon-bottom {
+      transform: translateY(0.75px);
+    }
+  }
+
+}
+
+/* Textarea: no horizontal resize to respect container width */
+@layer base {
+  textarea {
+    resize: vertical;
+    min-height: 6rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   VIDEO (s-video custom element)
+   Click-to-load video player with poster image and play button.
+   --------------------------------------------------------------------------- */
+
+@layer base {
+  s-video,
+  s-predictive-search,
+  s-cart,
+  s-live-form,
+  s-localization-dropdown,
+  s-mobile-nav,
+  s-variant-picker,
+  s-product-image-zoom {
+    display: block;
+  }
+}
+
+@layer base {
+  s-video {
+    position: relative;
+  }
+
+  s-video iframe,
+  s-video video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@layer base {
+  @media (min-width: 48rem) {
+    :root { --spacing-margin: max(2.5rem, var(--safe-area-inset-inline)); }
+  }
+}
+
+@layer utilities {
+  [data-header-nav-group] {
+    padding-inline: var(--spacing-margin);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   GRID STAGGER REVEAL
+   Shared components-layer choreography for listing grids, not a generic utility.
+   One-shot batch reveal for collection, search, blog, and homepage items.
+   The first responsive row stays visible immediately so above-the-fold LCP
+   candidates are not delayed by the reveal animation. Protected by the REDUCED
+   MOTION block at the end of this file which zeroes animation duration and
+   delay for all elements. No motion-safe: prefix needed.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+  .stagger-fade-in {
+    & > * { animation: none; }
+    & > *:nth-child(n+2):nth-child(-n+9) { animation: stagger-item 0.4s var(--ease-ui) both; }
+    & > *:nth-child(2) { animation-delay: 0ms; }
+    & > *:nth-child(3) { animation-delay: 50ms; }
+    & > *:nth-child(4) { animation-delay: 100ms; }
+    & > *:nth-child(5) { animation-delay: 150ms; }
+    & > *:nth-child(6) { animation-delay: 200ms; }
+    & > *:nth-child(7) { animation-delay: 250ms; }
+    & > *:nth-child(8) { animation-delay: 300ms; }
+    & > *:nth-child(9) { animation-delay: 350ms; }
+
+    @media (min-width: 48rem) {
+      & > *:nth-child(n+1):nth-child(-n+2) { animation: none; }
+      & > *:nth-child(n+3):nth-child(-n+10) { animation: stagger-item 0.4s var(--ease-ui) both; }
+      & > *:nth-child(3) { animation-delay: 0ms; }
+      & > *:nth-child(4) { animation-delay: 50ms; }
+      & > *:nth-child(5) { animation-delay: 100ms; }
+      & > *:nth-child(6) { animation-delay: 150ms; }
+      & > *:nth-child(7) { animation-delay: 200ms; }
+      & > *:nth-child(8) { animation-delay: 250ms; }
+      & > *:nth-child(9) { animation-delay: 300ms; }
+      & > *:nth-child(10) { animation-delay: 350ms; }
+    }
+
+    @media (min-width: 64rem) {
+      &.lg\:grid-cols-3 > *:nth-child(n+1):nth-child(-n+3) { animation: none; }
+      &.lg\:grid-cols-3 > *:nth-child(n+4):nth-child(-n+11) { animation: stagger-item 0.4s var(--ease-ui) both; }
+      &.lg\:grid-cols-3 > *:nth-child(4) { animation-delay: 0ms; }
+      &.lg\:grid-cols-3 > *:nth-child(5) { animation-delay: 50ms; }
+      &.lg\:grid-cols-3 > *:nth-child(6) { animation-delay: 100ms; }
+      &.lg\:grid-cols-3 > *:nth-child(7) { animation-delay: 150ms; }
+      &.lg\:grid-cols-3 > *:nth-child(8) { animation-delay: 200ms; }
+      &.lg\:grid-cols-3 > *:nth-child(9) { animation-delay: 250ms; }
+      &.lg\:grid-cols-3 > *:nth-child(10) { animation-delay: 300ms; }
+      &.lg\:grid-cols-3 > *:nth-child(11) { animation-delay: 350ms; }
+
+      &.lg\:grid-cols-4 > *:nth-child(n+1):nth-child(-n+4) { animation: none; }
+      &.lg\:grid-cols-4 > *:nth-child(n+5):nth-child(-n+12) { animation: stagger-item 0.4s var(--ease-ui) both; }
+      &.lg\:grid-cols-4 > *:nth-child(5) { animation-delay: 0ms; }
+      &.lg\:grid-cols-4 > *:nth-child(6) { animation-delay: 50ms; }
+      &.lg\:grid-cols-4 > *:nth-child(7) { animation-delay: 100ms; }
+      &.lg\:grid-cols-4 > *:nth-child(8) { animation-delay: 150ms; }
+      &.lg\:grid-cols-4 > *:nth-child(9) { animation-delay: 200ms; }
+      &.lg\:grid-cols-4 > *:nth-child(10) { animation-delay: 250ms; }
+      &.lg\:grid-cols-4 > *:nth-child(11) { animation-delay: 300ms; }
+      &.lg\:grid-cols-4 > *:nth-child(12) { animation-delay: 350ms; }
+    }
+
+    /* Reveal runs once per page load: after the first successful partial apply,
+       s-live-form.js sets data-stagger-settled on the wrapper so refreshed grids
+       render immediately. !important is required because the per-child nth-child
+       rules above carry higher specificity than any ancestor-scoped override. */
+    [data-stagger-settled] & > * {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes stagger-item {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =============================================================================
+   REDUCED MOTION
+   Disables all animations and transitions for users who prefer reduced motion.
+   ============================================================================= */
+
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* =============================================================================
+   DESKTOP NAV DROPDOWN — Version 2
+   Multi-column inline dropdown: sub-items appear as additional grid columns
+   with a vertical divider, triggered on hover.
+   ============================================================================= */
+
+@layer components {
+
+.nav-has-dropdown {
+  position: relative;
+}
+
+.nav-dropdown {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: -13px;
+  padding-block-start: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.15s var(--ease-ui), transform 0.15s var(--ease-ui), visibility 0.15s;
+  z-index: 50;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .nav-has-dropdown:hover .nav-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* Suppresses the hover reveal when Escape is pressed while a panel is hovered.
+     Restored on mouseleave (s-nav-dropdown.js clears data-suppress-hover). */
+  .nav-has-dropdown[data-suppress-hover]:hover .nav-dropdown {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    pointer-events: none;
+  }
+}
+
+/* Shows the submenu when the toggle button is pressed: s-nav-dropdown.js sets
+   data-open on press. Only hover (above) and this attribute open the submenu; there
+   is deliberately no :focus-within rule, so tabbing onto the item does not open it. */
+.nav-has-dropdown[data-open] .nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Top-level chevron toggle button. Only visible when focused by keyboard on
+   pointer devices, so mouse users keep a clean top bar and open submenus by hovering;
+   positioned absolutely just after the link so showing/hiding it never shifts the
+   top-bar layout. On touch devices, the button is always visible and interactive
+   so tap can open the panel. */
+.nav-disclosure {
+  position: absolute;
+  inset-inline-start: 100%;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  margin-inline-start: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease-ui), transform 0.15s var(--ease-ui);
+}
+
+.nav-disclosure:active {
+  transform: translateY(-50%) scale(0.90);
+}
+
+.nav-disclosure:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* On touch devices, make disclosure buttons visible and interactive so users
+   can tap to open submenus (hover reveal is unavailable). */
+@media (hover: none) {
+  .nav-disclosure {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.nav-disclosure-icon {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  transition: transform 0.15s var(--ease-ui);
+}
+
+.nav-disclosure[aria-expanded='true'] .nav-disclosure-icon {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-inner {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(120px, max-content);
+  grid-auto-flow: column;
+  gap: 0 16px;
+  min-width: 120px;
+  max-width: calc(100vw - 2rem);
+}
+
+.nav-dropdown-inner:has(.nav-dropdown-group) {
+  padding-inline-end: 14px;
+}
+
+/* Dim the NON-hovered items when anything in the panel is hovered.
+   Targeting :not(:hover) siblings reproduces the original "dim all but the
+   hovered one" effect without the restore rule's !important — which, from
+   @layer components, would override (defeat) any opacity-* utility on these
+   elements due to cascade-layer !important precedence. */
+@media (hover: hover) {
+  .nav-dropdown-inner:hover > li > .nav-dropdown-item:not(:hover),
+  .nav-dropdown-inner:hover > .nav-dropdown-group:not(:hover) > .nav-dropdown-row {
+    opacity: 0.6;
+  }
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-on-surface);
+  text-decoration: none;
+  padding: 3px 0;
+  grid-column: 1;
+  min-width: 120px;
+  max-width: 16rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: opacity 0.15s var(--ease-ui);
+}
+
+/* Row holding a parent item's link + its chevron toggle button, so the visible title
+   is a real link and the chevron is a separate button you can tab to. Occupies the
+   left grid column; the submenu stays in column 2. */
+.nav-dropdown-row {
+  grid-column: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nav-dropdown-row > .nav-dropdown-item {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Nested submenu disclosure button. Padding is sized for a ≥24×24px hit area
+   (WCAG 2.5.5 Target Size, Level AAA; 2.5.8 minimum in WCAG 2.2). Icon stays small. */
+.nav-dropdown-disclosure {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: transform 0.15s var(--ease-ui);
+}
+
+.nav-dropdown-disclosure:active {
+  transform: scale(0.90);
+}
+
+.nav-dropdown-disclosure:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nav-dropdown-disclosure svg {
+  width: 6px;
+  height: 9px;
+}
+
+/* On touch devices, make nested disclosure buttons visible and interactive. */
+@media (hover: none) {
+  .nav-dropdown-disclosure {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: hover) {
+  /* Bridge the grid gap so pointer travel into the next column keeps the group hovered. */
+  .nav-dropdown-group > .nav-dropdown-row::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -24px;
+    width: 24px;
+  }
+}
+
+/* Group wraps a first-level item + its submenu column */
+.nav-dropdown-group {
+  display: contents;
+}
+
+/* Second column: hidden by default, shown on group hover */
+.nav-dropdown-submenu {
+  grid-column: 2;
+  grid-row: 1 / span 10;
+  display: none;
+  padding: 16px;
+  margin-block: -16px;
+  border-inline-start: 1px solid var(--color-border);
+  align-self: stretch;
+  flex-direction: row;
+  gap: 24px;
+}
+
+@media (hover: hover) {
+  /* Only reveal the active group; sibling submenus share the same grid cell. */
+  .nav-dropdown-group:hover > .nav-dropdown-submenu {
+    display: flex;
+    animation: navDropdownFadeIn 0.15s var(--ease-ui);
+  }
+
+  /* Suppresses the nested hover reveal when Escape is pressed. */
+  .nav-dropdown-group[data-suppress-hover]:hover > .nav-dropdown-submenu {
+    display: none;
+  }
+}
+
+/* Shows the nested column when its toggle button is pressed (s-nav-dropdown.js sets
+   data-open on the group). No :focus-within rule — tabbing onto the item must not
+   open the column on its own. */
+.nav-dropdown-group[data-open] > .nav-dropdown-submenu {
+  display: flex;
+  animation: navDropdownFadeIn 0.15s var(--ease-ui);
+}
+
+} /* end @layer components (nav dropdown part 1) */
+
+@keyframes navDropdownFadeIn {
+  from { opacity: 0; transform: translateX(-2px) scale(0.99); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@layer components {
+
+/* Submenu inner: second column contents */
+.nav-submenu-inner {
+  display: grid;
+  grid-template-columns: minmax(100px, max-content);
+  grid-auto-flow: column;
+  gap: 0 24px;
+  min-width: 100px;
+  align-content: start;
+}
+
+.nav-submenu-inner > li > .nav-dropdown-item {
+  padding: 3px 0;
+  grid-column: 1;
+  min-width: 100px;
+}
+
+.nav-submenu-inner > .nav-dropdown-group > .nav-dropdown-row {
+  grid-column: 1;
+  min-width: 100px;
+}
+
+/* Dim non-hovered submenu items on hover (see nav-dropdown-inner note above). */
+@media (hover: hover) {
+  .nav-submenu-inner:hover > li > .nav-dropdown-item:not(:hover),
+  .nav-submenu-inner:hover > .nav-dropdown-group:not(:hover) > .nav-dropdown-row {
+    opacity: 0.6;
+  }
+}
+
+/* Third column */
+.nav-submenu-inner > .nav-dropdown-group {
+  display: contents;
+}
+
+.nav-submenu-inner > .nav-dropdown-group > .nav-dropdown-submenu {
+  grid-column: 2;
+  grid-row: 1 / span 10;
+  display: none;
+  padding-inline: 16px;
+  border-inline-start: 1px solid var(--color-border);
+  align-self: flex-start;
+}
+
+@media (hover: hover) {
+  /* Only reveal the active group; sibling submenus share the same grid cell. */
+  .nav-submenu-inner > .nav-dropdown-group:hover > .nav-dropdown-submenu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    animation: navDropdownFadeIn 0.15s var(--ease-ui);
+  }
+
+  /* Suppresses the nested third-column hover reveal when Escape is pressed. */
+  .nav-submenu-inner > .nav-dropdown-group[data-suppress-hover]:hover > .nav-dropdown-submenu {
+    display: none;
+  }
+}
+
+.nav-submenu-inner > .nav-dropdown-group[data-open] > .nav-dropdown-submenu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  animation: navDropdownFadeIn 0.15s var(--ease-ui);
+}
+
+.nav-submenu-inner > .nav-dropdown-group > .nav-dropdown-submenu .nav-submenu-inner {
+  min-width: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.nav-submenu-inner > .nav-dropdown-group > .nav-dropdown-submenu .nav-dropdown-item {
+  padding: 3px 0;
+}
+
+} /* end @layer components (nav dropdown part 2) */
+
+/* GK:START ====================================================================
+   GEORGE KERAMIDAS BRAND LAYER
+   Primitives, the data-world theming system, type roles, shared components
+   (header, menu sheet, drawer, card, marquee) and the motion engine styles.
+   Everything that HIDES content for an entrance is scoped under html.gk-motion
+   (set by the gate script in layout/theme.liquid), so with no JS, reduced
+   motion, crawlers or screenshot tools the page is complete and static.
+   Motion-state rules are unlayered on purpose: they must beat utilities.
+   ============================================================================= */
+
+@theme {
+  /* Brand primitives. snippets/theme-styles.liquid re-emits them from settings. */
+  --color-paper: #e4e2dc;
+  --color-ink: #141414;
+  --color-chalk: #f2f0eb;
+  --color-blush: #e5c3c6;
+  --color-powder: #f1e1e2;
+  --color-concrete: #c9c6bf;
+  --color-graphite: #5c5a55;
+  --color-stone: #9a978f;
+  --color-mulberry: #5a4b4d;
+  --color-sand: #b8a88a;
+  --color-oxide: #9e2b25;
+  /* Image plate behind product photos; the world rules repoint it. */
+  --color-plate: var(--color-concrete);
+
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Motion easings (animation-spec §0). */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-line: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-swell: cubic-bezier(0.22, 0.72, 0.2, 1);
+}
+
+/* Page margins 20 / 32 / 48px. */
+:root {
+  --spacing-margin: max(1.25rem, var(--safe-area-inset-inline));
+}
+@media (min-width: 768px) {
+  :root { --spacing-margin: max(2rem, var(--safe-area-inset-inline)); }
+}
+@media (min-width: 1280px) {
+  :root { --spacing-margin: max(3rem, var(--safe-area-inset-inline)); }
+}
+
+/* ---------------------------------------------------------------------------
+   WORLDS. data-world="neutral|fashion|brushes" on any element remaps the
+   semantic tokens for everything inside it and paints its own background.
+   Derived tokens (button-*, interactive-text) are re-declared because :root
+   resolves var() chains before they inherit.
+   --------------------------------------------------------------------------- */
+@layer base {
+  [data-world] {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+
+  [data-world="neutral"] {
+    --color-surface: var(--color-paper);
+    --color-surface-secondary: var(--color-concrete);
+    --color-on-surface: var(--color-ink);
+    --color-on-surface-secondary: var(--color-graphite);
+    --color-border: var(--color-ink);
+    --color-plate: var(--color-concrete);
+    --color-accent: var(--color-ink);
+    --color-interactive: var(--color-ink);
+    --color-interactive-text: var(--color-chalk);
+    --color-button-primary: var(--color-ink);
+    --color-button-primary-text: var(--color-chalk);
+    --color-button-secondary: var(--color-concrete);
+    --color-button-secondary-text: var(--color-ink);
+    --color-button-outline-border: var(--color-ink);
+    --color-button-outline-text: var(--color-ink);
+    --color-sale: var(--color-oxide);
+    --color-compare: var(--color-graphite);
+    --color-critical: var(--color-oxide);
+    color-scheme: light;
+  }
+
+  [data-world="fashion"] {
+    --color-surface: var(--color-ink);
+    --color-surface-secondary: color-mix(in srgb, var(--color-chalk) 9%, var(--color-ink));
+    --color-on-surface: var(--color-chalk);
+    --color-on-surface-secondary: var(--color-stone);
+    --color-border: var(--color-chalk);
+    --color-plate: var(--color-concrete);
+    --color-accent: var(--color-chalk);
+    --color-interactive: var(--color-chalk);
+    --color-interactive-text: var(--color-ink);
+    --color-button-primary: var(--color-chalk);
+    --color-button-primary-text: var(--color-ink);
+    --color-button-secondary: color-mix(in srgb, var(--color-chalk) 12%, var(--color-ink));
+    --color-button-secondary-text: var(--color-chalk);
+    --color-button-outline-border: var(--color-chalk);
+    --color-button-outline-text: var(--color-chalk);
+    --color-sale: var(--color-blush);
+    --color-compare: var(--color-stone);
+    --color-critical: var(--color-blush);
+    color-scheme: dark;
+  }
+
+  [data-world="brushes"] {
+    --color-surface: var(--color-blush);
+    --color-surface-secondary: var(--color-powder);
+    --color-on-surface: var(--color-ink);
+    --color-on-surface-secondary: var(--color-mulberry);
+    --color-border: var(--color-ink);
+    --color-plate: var(--color-powder);
+    --color-accent: var(--color-ink);
+    --color-interactive: var(--color-ink);
+    --color-interactive-text: var(--color-chalk);
+    --color-button-primary: var(--color-ink);
+    --color-button-primary-text: var(--color-chalk);
+    --color-button-secondary: var(--color-powder);
+    --color-button-secondary-text: var(--color-ink);
+    --color-button-outline-border: var(--color-ink);
+    --color-button-outline-text: var(--color-ink);
+    --color-sale: var(--color-oxide);
+    --color-compare: var(--color-mulberry);
+    --color-critical: var(--color-oxide);
+    color-scheme: light;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: var(--color-on-surface);
+    color: var(--color-surface);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   TYPE ROLES and shared components.
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* Geist Mono, 12px uppercase: NON-interactive labels only. */
+  .type-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* Buttons and button-like links: Host Grotesk 600, 15px, uppercase. */
+  .type-cta {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .type-price {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .type-display {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(2.75rem, 10vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .type-h2 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .type-h3 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.05;
+  }
+  /* Giant 01 / 02 numerals, aria-hidden at the call site. */
+  .type-numeral {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(7rem, 22vw, 20rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
+
+  /* Radius 0 and no shadows: the overlay chrome loses its drop shadow. */
+  .overlay-panel {
+    box-shadow: none;
+  }
+
+  /* Text link whose underline draws from the inline start. */
+  .gk-underline {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.35s var(--ease-expo);
+  }
+  :where(a, button):hover .gk-underline,
+  a.gk-underline:hover,
+  :where(a):focus-visible .gk-underline {
+    background-size: 100% 1px;
+  }
+  .gk-arrow {
+    display: inline-block;
+    transition: translate 0.45s var(--ease-expo);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(a, button):hover > .gk-arrow,
+    :where(a, button):hover .gk-arrow {
+      translate: 4px 0;
+    }
+  }
+
+  /* ---------- Header ---------- */
+  .gk-strip {
+    min-height: 2rem;
+  }
+  .gk-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    view-transition-name: site-header;
+    transition: translate 0.4s var(--ease-expo);
+  }
+  .gk-header-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    height: 60px;
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    border-block-end: 1px solid var(--color-border);
+    transition: background-color 0.4s var(--ease-expo);
+  }
+  @media (min-width: 1024px) {
+    .gk-header-bar { height: 72px; }
+  }
+  .gk-header.is-compact .gk-header-bar {
+    background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  /* Desktop compact: the header lifts 16px (72 -> 56 visible) and its
+     content recentres; transform-only, so the page below never reflows. */
+  @media (min-width: 1024px) {
+    .gk-header.is-compact { translate: 0 -16px; }
+    .gk-header .gk-hc,
+    .gk-header .gk-sig {
+      transition: translate 0.4s var(--ease-expo), scale 0.4s var(--ease-expo);
+    }
+    .gk-header.is-compact .gk-hc { translate: 0 8px; }
+    .gk-header.is-compact .gk-sig { translate: 0 8px; scale: 0.85; }
+  }
+  .gk-sig {
+    display: inline-flex;
+    transform-origin: 50% 50%;
+  }
+
+  /* Ruled header cells. */
+  .gk-cell {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    border-inline-end: 1px solid var(--color-border);
+  }
+  .gk-cell-s {
+    border-inline-end: 0;
+    border-inline-start: 1px solid var(--color-border);
+  }
+  .gk-cell-link {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 100%;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    color: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    transition: background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo);
+  }
+  .gk-cell-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -5px;
+  }
+  .gk-cell-link.is-current {
+    background-color: var(--color-on-surface);
+    color: var(--color-surface);
+  }
+  .gk-cell-link.is-current:focus-visible {
+    outline-color: var(--color-surface);
+  }
+  @media (hover: hover) {
+    .gk-cell-link:not(.is-current):hover {
+      background-color: var(--color-surface-secondary);
+    }
+  }
+  @media (min-width: 1280px) {
+    .gk-cell-link { padding-inline: 1.5rem; }
+  }
+
+  /* BAG count square. */
+  .gk-bag-box {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.3rem;
+    overflow: hidden;
+    background-color: var(--color-on-surface);
+    color: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  /* Desktop dropdown restyled into a ruled panel hanging from its cell. */
+  .gk-nav .nav-dropdown {
+    inset-inline-start: -1px;
+    padding-block-start: 0;
+    top: calc(100% + 1px);
+  }
+  .gk-nav .nav-dropdown-inner {
+    border-radius: 0;
+    box-shadow: none;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    padding: 0.5rem 0;
+    grid-template-columns: minmax(14rem, max-content);
+  }
+  .gk-nav .nav-dropdown-item {
+    min-height: 2.75rem;
+    padding: 0.25rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-on-surface);
+  }
+  .gk-nav .nav-dropdown-item:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
+  }
+  .gk-nav .nav-disclosure {
+    inset-inline-start: auto;
+    inset-inline-end: 0.125rem;
+    margin: 0;
+  }
+
+  /* ---------- Shared product card ---------- */
+  .gk-card-img {
+    transition: scale 0.8s var(--ease-expo), opacity 0.45s var(--ease-expo);
+  }
+  .gk-card-alt {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .gk-card:hover .gk-card-img { scale: 1.035; }
+    .gk-card:hover .gk-card-alt { opacity: 1; }
+    .gk-card:hover .gk-card-title .gk-underline,
+    .gk-card-link:focus-visible .gk-underline { background-size: 100% 1px; }
+  }
+  .gk-placeholder {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    opacity: 0.22;
+  }
+
+  /* ---------- Marquee band ---------- */
+  .gk-marquee {
+    display: flex;
+    align-items: stretch;
+    min-height: 3.5rem;
+    overflow: hidden;
+    border-block: 1px solid var(--color-border);
+  }
+  .gk-marquee-view {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .gk-marquee-track {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+  .gk-marquee-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .gk-marquee-group > span {
+    padding-inline: 0.9rem;
+  }
+  .gk-marquee-toggle {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-inline-start: 1px solid var(--color-border);
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .gk-marquee-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+  .gk-marquee .gk-icon-play { display: none; }
+  .gk-marquee.is-paused .gk-icon-play { display: inline; }
+  .gk-marquee.is-paused .gk-icon-pause { display: none; }
+
+  /* ---------- Cart drawer ---------- */
+  .gk-drawer[open]::backdrop {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .gk-seg {
+    position: relative;
+    height: 0.375rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+  }
+  .gk-seg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-on-surface);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .gk-seg.is-filled::after {
+    transform: none;
+  }
+
+  /* Number inputs without spinners (stepper). */
+  .gk-qty {
+    appearance: textfield;
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button { appearance: none; margin: 0; }
+  }
+}
+
+/* ===========================================================================
+   MOTION ENGINE STYLES (unlayered, all hidden states behind html.gk-motion)
+   =========================================================================== */
+
+@keyframes gk-rise { from { opacity: 0; transform: translateY(var(--gk-rise, 18px)); } }
+@keyframes gk-fade { from { opacity: 0; } }
+@keyframes gk-wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gk-sign { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes gk-scalex { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes gk-marquee { to { transform: translateX(-50%); } }
+@keyframes gk-marquee-rtl { to { transform: translateX(50%); } }
+@keyframes gk-bump { 0%, 100% { scale: 1; } 45% { scale: 1.25; } }
+@keyframes gk-flip-in { from { transform: translateY(100%); } }
+@keyframes gk-flip-out { to { transform: translateY(-100%); } }
+@keyframes gk-flash { 0%, 100% { opacity: 1; } 35% { opacity: 0.2; } }
+@keyframes gk-progress { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes gk-vt-out { to { opacity: 0; } }
+@keyframes gk-vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- Preloader: "the signing" (§1) ---------- */
+.gk-preloader { display: none; }
+html.gk-motion.gk-intro .gk-preloader {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.gk-pre-panel {
+  position: absolute;
+  inset-inline: 0;
+  height: 50.5%;
+  background: var(--color-paper);
+  transition: transform 0.85s var(--ease-inout);
+}
+.gk-pre-top { top: 0; }
+.gk-pre-bottom { bottom: 0; }
+.gk-pre-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  transition: opacity 0.35s var(--ease-expo);
+}
+.gk-pre-sign {
+  width: min(56vw, 420px);
+  clip-path: inset(0 100% 0 0);
+  animation: gk-sign 1.1s var(--ease-inout) 0.05s forwards;
+}
+.gk-pre-rule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: gk-scalex 0.6s var(--ease-inout) 0.9s forwards;
+}
+.gk-pre-label {
+  opacity: 1;
+  animation: gk-rise 0.6s var(--ease-expo) 1s both;
+  --gk-rise: 8px;
+}
+.gk-preloader.is-out { pointer-events: none; }
+.gk-preloader.is-out .gk-pre-top { transform: translateY(-100%); }
+.gk-preloader.is-out .gk-pre-bottom { transform: translateY(100%); }
+.gk-preloader.is-out .gk-pre-mark { opacity: 0; }
+
+/* ---------- Scroll reveals (§3, §4) ---------- */
+html.gk-motion [data-reveal] {
+  transition: opacity 1s var(--ease-expo), transform 1s var(--ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms);
+}
+html.gk-motion [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(32px);
+}
+html.gk-motion [data-reveal="fade"]:not(.is-in) {
+  transform: none;
+}
+/* Plate: the wrapper wipes bottom to top, the image settles from 1.08. */
+html.gk-motion [data-reveal="plate"] {
+  transition: clip-path 1.25s var(--ease-inout);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms);
+}
+html.gk-motion [data-reveal="plate"]:not(.is-in) {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0);
+}
+html.gk-motion [data-reveal="plate"] img {
+  transition: transform 1.5s var(--ease-expo), scale 0.8s var(--ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms), 0s;
+}
+html.gk-motion [data-reveal="plate"]:not(.is-in) img {
+  transform: scale(1.08);
+}
+/* Card: lighter fade-up with the image settling from 1.04. */
+html.gk-motion [data-reveal="card"] img {
+  transition: transform 1.2s var(--ease-expo), scale 0.8s var(--ease-expo), opacity 0.45s var(--ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms), 0s, 0s;
+}
+html.gk-motion [data-reveal="card"]:not(.is-in) img {
+  transform: scale(1.04);
+}
+/* Line: masked rise. The wrapper clips, its child travels. */
+html.gk-motion [data-reveal="line"] {
+  display: block;
+  overflow: hidden;
+  padding-block-end: 0.12em;
+  margin-block-end: -0.12em;
+}
+html.gk-motion [data-reveal="line"]:not(.is-in) {
+  opacity: 1;
+  transform: none;
+}
+html.gk-motion [data-reveal="line"] > * {
+  display: block;
+  transition: transform 1.1s var(--ease-line);
+  transition-delay: inherit;
+}
+html.gk-motion [data-reveal="line"]:not(.is-in) > * {
+  transform: translateY(110%);
+}
+/* Rule: 1px lines draw from the inline start. */
+html.gk-motion [data-reveal="rule"] {
+  transform-origin: 0 50%;
+  transition: transform 1.1s var(--ease-inout);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms);
+}
+html.gk-motion [dir="rtl"] [data-reveal="rule"],
+html.gk-motion[dir="rtl"] [data-reveal="rule"] {
+  transform-origin: 100% 50%;
+}
+html.gk-motion [data-reveal="rule"]:not(.is-in) {
+  opacity: 1;
+  transform: scaleX(0);
+}
+/* Keyboard focus never waits for an entrance. */
+html.gk-motion [data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+}
+
+/* ---------- Marquee (§5) ---------- */
+html.gk-motion .gk-marquee-track {
+  animation: gk-marquee var(--gk-marquee-duration, 40s) linear infinite;
+}
+html.gk-motion[dir="rtl"] .gk-marquee-track {
+  animation-name: gk-marquee-rtl;
+}
+html.gk-motion .gk-marquee:hover .gk-marquee-track,
+html.gk-motion .gk-marquee:focus-within .gk-marquee-track,
+html.gk-motion .gk-marquee.is-paused .gk-marquee-track {
+  animation-play-state: paused;
+}
+html.gk-motion .gk-marquee-toggle {
+  display: inline-flex;
+}
+/* Static band: one centred line, no duplicate. */
+html:not(.gk-motion) .gk-marquee-group[aria-hidden="true"],
+html:not(.gk-motion) .gk-marquee-rep {
+  display: none;
+}
+html:not(.gk-motion) .gk-marquee-track {
+  width: 100%;
+  justify-content: center;
+}
+html:not(.gk-motion) .gk-marquee-group {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: center;
+  white-space: nowrap;
+}
+/* One static centred line (§5): no closing dash; below 1024px only the first
+   phrase pair ("One signature — Two worlds") so it never wraps on a phone. */
+html:not(.gk-motion) .gk-marquee-end {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  html:not(.gk-motion) .gk-marquee-group > span:nth-child(n + 4) {
+    display: none;
+  }
+  html:not(.gk-motion) .gk-marquee-group > span {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* ---------- Cards (§8) ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  html.gk-motion .gk-card-sizes {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.22s var(--ease-expo), transform 0.22s var(--ease-expo);
+  }
+  html.gk-motion .gk-card:hover .gk-card-sizes,
+  html.gk-motion .gk-card:focus-within .gk-card-sizes {
+    opacity: 1;
+    transform: none;
+  }
+}
+html.gk-motion .gk-bag-box.is-bump {
+  animation: gk-bump 0.35s var(--ease-swell);
+}
+html.gk-motion .gk-bag-box.is-bump .gk-bag-num {
+  animation: gk-flip-in 0.3s var(--ease-expo);
+}
+.gk-bag-old {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: gk-flip-out 0.3s var(--ease-expo) forwards;
+}
+
+/* ---------- Drawer and menu sheet (§9, §10) ---------- */
+html.gk-motion .gk-drawer[open],
+html.gk-motion .gk-sheet[open] {
+  transition-duration: 0.5s;
+  transition-timing-function: var(--ease-expo);
+}
+html.gk-motion .gk-sheet:not([open]) {
+  transition-duration: 0.25s;
+}
+html.gk-motion .gk-drawer.is-opening .gk-line {
+  --gk-rise: 14px;
+  animation: gk-rise 0.5s var(--ease-expo) both;
+  animation-delay: calc(0.12s + min(var(--i, 0), 8) * 40ms);
+}
+html.gk-motion .gk-drawer[open] .gk-seg.is-filled::after {
+  animation: gk-scalex 0.3s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+html.gk-motion .gk-ship-unlocked.is-flash {
+  animation: gk-flash 1s var(--ease-ui) 1;
+}
+html.gk-motion .gk-sheet[open] .gk-menu-in {
+  animation: gk-rise 0.6s var(--ease-expo) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.06s);
+}
+html.gk-motion .gk-sheet[open] .gk-menu-wipe {
+  animation: gk-wipe-down 0.7s var(--ease-inout) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.06s);
+}
+
+/* ---------- Header progress rule (§11) ---------- */
+.gk-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  display: none;
+  pointer-events: none;
+}
+html.gk-motion .gk-progress {
+  display: block;
+}
+@supports (animation-timeline: scroll()) {
+  html.gk-motion .gk-progress {
+    animation: gk-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ---------- Desktop extras (§13) ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 990px) {
+  html.gk-motion [data-parallax] img {
+    scale: 1.1;
+  }
+  html.gk-motion [data-magnetic] {
+    transition: translate 0.4s var(--ease-expo), color 0.3s var(--ease-expo), background-color 0.3s var(--ease-expo), border-color 0.3s var(--ease-expo);
+  }
+  /* Fill slides up from the bottom; text takes the inverse colour. */
+  html.gk-motion .gk-fill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  html.gk-motion .gk-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--gk-fill, var(--color-surface));
+    transform: translateY(101%);
+    transition: transform 0.5s var(--ease-expo);
+  }
+  html.gk-motion .gk-fill:hover::after {
+    transform: none;
+  }
+  html.gk-motion .gk-fill:hover {
+    color: var(--gk-fill-text, var(--color-on-surface));
+  }
+  html.gk-motion .button-outline.gk-fill,
+  html.gk-motion .gk-fill-invert {
+    --gk-fill: var(--color-on-surface);
+    --gk-fill-text: var(--color-surface);
+  }
+}
+.button-primary.gk-fill {
+  border: 1px solid var(--color-button-primary);
+}
+
+/* ---------- Page transitions (§12) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: gk-nav;
+  }
+  html:active-view-transition-type(gk-nav)::view-transition-old(root) {
+    animation: gk-vt-out 0.28s var(--ease-expo) both;
+  }
+  html:active-view-transition-type(gk-nav)::view-transition-new(root) {
+    animation: gk-vt-in 0.42s var(--ease-expo) both;
+  }
+}
+/* GK:END */
+
+/* GK-HOME:START ===============================================================
+   Home page (templates/index.liquid): cover, rotating seal, The Fold, look
+   rings (blocks/looks-ring.liquid), category index (blocks/menu-index.liquid),
+   plus the reveal variants part 2 added to the motion API: left, right, sign,
+   seam. Static styles are layered; every hidden "before" state is unlayered and
+   scoped under html.gk-motion, like the GK motion engine above.
+   ============================================================================= */
+
+@layer base {
+  s-looks-ring { display: block; }
+}
+
+@layer components {
+  /* ---------- Rotating seal (snippets/gk-seal.liquid) ---------- */
+  .gk-seal {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--seal, 8.25rem);
+    aspect-ratio: 1;
+    border-radius: 9999px;
+  }
+  .gk-seal-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .gk-seal-ring text {
+    font-family: var(--font-mono);
+    font-size: 8.4px;
+    text-transform: uppercase;
+    fill: currentColor;
+  }
+  .gk-seal-mark {
+    font-size: calc(var(--seal, 8.25rem) * 0.3);
+    line-height: 1;
+  }
+
+  /* ---------- The Fold: two worlds side by side, one signature across the seam ---------- */
+  .gk-fold {
+    --sig-w: 92vw;
+    --sig-h: calc(var(--sig-w) * 0.2546);
+    --fold-d-sign: 0.3s;
+    --fold-d-num: 0.1s;
+    --fold-d-head: 0.15s;
+    --fold-d-img: 0.1s;
+    --fold-d-copy: 0.3s;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
+  }
+  .gk-fold-half { grid-column: 1; }
+  .gk-fold-fashion {
+    grid-row: 1;
+    padding-block: 3rem calc(var(--sig-h) / 2 + 3rem);
+  }
+  .gk-fold-brushes {
+    grid-row: 2;
+    padding-block: calc(var(--sig-h) / 2 + 3rem) 3.5rem;
+  }
+  .gk-fold-seam {
+    position: relative;
+    z-index: 1;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    width: 100%;
+    height: 1px;
+    background: var(--color-chalk);
+    pointer-events: none;
+  }
+  /* The signature sits on the seam: centred across it on desktop, on it vertically on mobile. */
+  .gk-fold-sign {
+    position: relative;
+    z-index: 2;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    justify-self: center;
+    display: grid;
+    width: var(--sig-w);
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .gk-fold-sign > svg { grid-area: 1 / 1; }
+  .gk-fold-sign-a { color: var(--color-chalk); clip-path: inset(0 0 50% 0); }
+  .gk-fold-sign-b { color: var(--color-ink); clip-path: inset(50% 0 0 0); }
+  .gk-fold-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "num img" "text text";
+    column-gap: 1.25rem;
+    row-gap: 2rem;
+    align-items: start;
+  }
+  .gk-fold-brushes .gk-fold-body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: "img num" "text text";
+  }
+  .gk-fold-num { grid-area: num; }
+  .gk-fold-img { grid-area: img; }
+  .gk-fold-text { grid-area: text; }
+  @media (min-width: 1024px) {
+    .gk-fold {
+      --sig-w: 60vw;
+      --fold-d-sign: 0.45s;
+      --fold-d-num: 1.05s;
+      --fold-d-head: 1.2s;
+      --fold-d-img: 1.25s;
+      --fold-d-copy: 1.35s;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gk-fold-fashion,
+    .gk-fold-brushes {
+      grid-row: 1;
+      padding-block: calc(var(--sig-h) + 7rem) 5rem;
+    }
+    .gk-fold-fashion { grid-column: 1; }
+    .gk-fold-brushes { grid-column: 2; }
+    .gk-fold-seam {
+      grid-row: 1;
+      justify-self: end;
+      align-self: stretch;
+      width: 1px;
+      height: auto;
+    }
+    .gk-fold-sign {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-block-start: 3.5rem;
+      translate: none;
+    }
+    .gk-fold-sign-a { clip-path: inset(0 50% 0 0); }
+    .gk-fold-sign-b { clip-path: inset(0 0 0 50%); }
+    /* In RTL the Fashion half sits on the right, so the colours swap sides. */
+    [dir="rtl"] .gk-fold-sign-a { clip-path: inset(0 0 0 50%); }
+    [dir="rtl"] .gk-fold-sign-b { clip-path: inset(0 50% 0 0); }
+    .gk-fold-body,
+    .gk-fold-brushes .gk-fold-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas: "num img" "text img";
+      column-gap: 2.5rem;
+      row-gap: 1.5rem;
+    }
+    .gk-fold-brushes .gk-fold-body { grid-template-areas: "img num" "img text"; }
+    .gk-fold-text { align-self: end; }
+  }
+
+  /* ---------- Look ring (blocks/looks-ring.liquid, animation-spec §17) ---------- */
+  .gk-ring {
+    --look-bg: var(--color-concrete);
+    --look-fg: var(--color-ink);
+    --color-surface: var(--look-bg);
+    --color-surface-secondary: color-mix(in srgb, var(--look-fg) 8%, var(--look-bg));
+    --color-on-surface: var(--look-fg);
+    --color-on-surface-secondary: var(--look-fg);
+    --color-border: var(--look-fg);
+    --color-accent: var(--look-fg);
+    --color-interactive: var(--look-fg);
+    --color-interactive-text: var(--look-bg);
+    --color-button-primary: var(--look-fg);
+    --color-button-primary-text: var(--look-bg);
+    --color-sale: var(--look-fg);
+    --color-compare: var(--look-fg);
+    --stage-h: clamp(26rem, 64svh, 34rem);
+    --fig-w: calc(var(--stage-h) * 0.56);
+    --ring-r: calc(var(--fig-w) * 1.15);
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    background-color: var(--look-bg);
+    color: var(--look-fg);
+    transition: background-color 0.8s var(--ease-inout);
+  }
+  @media (min-width: 1024px) {
+    .gk-ring {
+      --stage-h: clamp(36rem, 80vh, 48rem);
+      --ring-r: calc(var(--fig-w) * 1.4);
+    }
+  }
+  .gk-ring-stage {
+    position: relative;
+    height: var(--stage-h);
+    perspective: 1000px;
+    perspective-origin: 50% 26%;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+  }
+  s-looks-ring.is-dragging .gk-ring-stage { cursor: grabbing; }
+  @media (min-width: 1024px) {
+    .gk-ring-stage { perspective: 1400px; }
+  }
+  .gk-ring-scene {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--ring-r) * -1));
+  }
+  /* Each look sits on the ring and is counter-rotated so it always faces the viewer;
+     depth (1 front, 0 back) comes from the cosine of its angle. */
+  .gk-look {
+    --a: calc(var(--i) * 360deg / var(--n) + var(--rot, 0deg));
+    --depth: calc((cos(var(--a)) + 1) / 2);
+    position: absolute;
+    inset-inline: 0;
+    bottom: 7%;
+    display: block;
+    width: var(--fig-w);
+    margin-inline: auto;
+    aspect-ratio: 4 / 5;
+    transform: rotateY(var(--a)) translateZ(var(--ring-r)) rotateY(calc(var(--a) * -1));
+    opacity: calc((0.35 + 0.65 * var(--depth)) * clamp(0, (var(--depth) - 0.05) * 20, 1));
+    filter: grayscale(calc(0.4 - 0.4 * var(--depth)));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gk-look-fig {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .gk-look-fig > img,
+  .gk-look-fig > svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+  .gk-look-fig > svg { fill: currentColor; opacity: 0.3; }
+  .gk-look-floor {
+    position: absolute;
+    inset-inline: 14%;
+    bottom: -3%;
+    z-index: -1;
+    height: 8%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-ink) 30%, transparent), transparent);
+    pointer-events: none;
+  }
+  /* The huge italic name behind the ring (decorative, aria-hidden). */
+  .gk-ring-words {
+    position: absolute;
+    inset-inline: 0;
+    top: 26%;
+    display: grid;
+    overflow: hidden;
+    text-align: center;
+    pointer-events: none;
+  }
+  .gk-ring-word {
+    grid-area: 1 / 1;
+    padding-block: 0.04em 0.16em;
+    font-family: var(--font-heading);
+    font-size: clamp(4.5rem, 17vw, 15rem);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0.16;
+    transform: translateY(110%);
+  }
+  .gk-ring-word.is-active { transform: none; }
+  .gk-ring-word.is-prev { transform: translateY(-110%); }
+  .gk-look-cards { display: grid; }
+  .gk-look-card {
+    grid-area: 1 / 1;
+    background-color: var(--look-plate, var(--look-bg));
+  }
+  .gk-look-card[inert] {
+    visibility: hidden;
+    opacity: 0;
+  }
+  .gk-ring-num {
+    display: inline-grid;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .gk-ring-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-size: 1.125rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease-expo), color 0.3s var(--ease-expo), transform 0.15s var(--ease-expo);
+  }
+  .gk-ring-thumb {
+    display: block;
+    width: 2.75rem;
+    height: 3.5rem;
+    padding: 0.25rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    opacity: 0.55;
+    cursor: pointer;
+    transition: border-color 0.3s var(--ease-expo), opacity 0.3s var(--ease-expo), transform 0.15s var(--ease-expo);
+  }
+  .gk-ring-thumb > img,
+  .gk-ring-thumb > svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .gk-ring-thumb > svg { fill: currentColor; }
+  .gk-ring-thumb[aria-current="true"] {
+    border-color: currentColor;
+    opacity: 1;
+  }
+  .gk-ring-btn:focus-visible,
+  .gk-ring-thumb:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .gk-ring-btn:active,
+  .gk-ring-thumb:active { transform: scale(0.93); }
+  @media (hover: hover) and (pointer: fine) {
+    .gk-ring-btn:hover {
+      background-color: var(--look-fg);
+      color: var(--look-bg);
+    }
+    .gk-ring-thumb:hover { opacity: 1; }
+  }
+  /* Without JavaScript the ring is a plain scroll row of links. */
+  s-looks-ring:not(.is-ready) .gk-ring-stage {
+    height: auto;
+    perspective: none;
+    overflow-x: auto;
+    cursor: auto;
+  }
+  s-looks-ring:not(.is-ready) .gk-ring-scene {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    padding: 2rem var(--spacing-margin);
+    transform: none;
+  }
+  s-looks-ring:not(.is-ready) .gk-look {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: min(60vw, 16rem);
+    margin: 0;
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+  s-looks-ring:not(.is-ready) .gk-ring-words,
+  s-looks-ring:not(.is-ready) [data-ring-ui] { display: none; }
+
+  /* ---------- Category index rows (blocks/menu-index.liquid) ---------- */
+  .gk-index-link {
+    position: relative;
+    isolation: isolate;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.45s var(--ease-expo);
+  }
+  .gk-index-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--row-bg, var(--color-ink));
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.55s var(--ease-expo);
+  }
+  .gk-index-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .gk-index-link:hover { color: var(--row-fg, var(--color-chalk)); }
+    .gk-index-link:hover::before { transform: none; }
+  }
+}
+
+/* ---------- Reveal variants added in part 2 (§18, §6) ---------- */
+html.gk-motion [data-reveal="left"],
+html.gk-motion [data-reveal="right"] {
+  transition-duration: 1.1s;
+}
+html.gk-motion [data-reveal="left"]:not(.is-in) { transform: translateX(-24px); }
+html.gk-motion [data-reveal="right"]:not(.is-in) { transform: translateX(24px); }
+html.gk-motion[dir="rtl"] [data-reveal="left"]:not(.is-in) { transform: translateX(24px); }
+html.gk-motion[dir="rtl"] [data-reveal="right"]:not(.is-in) { transform: translateX(-24px); }
+@media (min-width: 768px) {
+  html.gk-motion [data-reveal="left"]:not(.is-in) { transform: translateX(-64px); }
+  html.gk-motion [data-reveal="right"]:not(.is-in) { transform: translateX(64px); }
+  html.gk-motion[dir="rtl"] [data-reveal="left"]:not(.is-in) { transform: translateX(64px); }
+  html.gk-motion[dir="rtl"] [data-reveal="right"]:not(.is-in) { transform: translateX(-64px); }
+}
+/* Sign: the wrapper is revealed left to right, as if written (a signature is always LTR). */
+html.gk-motion [data-reveal="sign"] {
+  transition: clip-path 1.4s var(--ease-inout);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms);
+}
+html.gk-motion [data-reveal="sign"]:not(.is-in) {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 100% 0 0);
+}
+/* Seam: a 1px line draws from the inline start (mobile) or from the top (desktop). */
+html.gk-motion [data-reveal="seam"] {
+  transform-origin: 0 0;
+  transition: transform 0.9s var(--ease-inout);
+  transition-delay: var(--d, 0s);
+}
+html.gk-motion[dir="rtl"] [data-reveal="seam"] { transform-origin: 100% 0; }
+html.gk-motion [data-reveal="seam"]:not(.is-in) {
+  opacity: 1;
+  transform: scaleX(0);
+}
+@media (min-width: 1024px) {
+  html.gk-motion [data-reveal="seam"]:not(.is-in) { transform: scaleY(0); }
+}
+
+/* ---------- Cover: per-letter overline, keyed to the end of the intro (§2) ---------- */
+@keyframes gk-letter { from { opacity: 0; transform: translateY(0.25em); } }
+html.gk-motion .gk-letters > span {
+  display: inline-block;
+  white-space: pre;
+  animation: gk-letter 0.3s var(--ease-swell) both;
+  animation-delay: calc(0.35s + var(--l, 0) * 18ms);
+  animation-play-state: paused;
+}
+html.gk-motion.gk-intro-done .gk-letters > span { animation-play-state: running; }
+
+/* ---------- Seal: one turn every 24 s (§19) ---------- */
+@keyframes gk-spin { to { rotate: 360deg; } }
+html.gk-motion .gk-seal-ring { animation: gk-spin 24s linear infinite; }
+
+/* ---------- Look ring motion (§17) ---------- */
+html.gk-motion .gk-ring-word.is-active,
+html.gk-motion .gk-ring-word.is-prev {
+  transition: transform 0.7s var(--ease-line);
+}
+html.gk-motion .gk-look-card {
+  transition: opacity 0.5s var(--ease-expo), translate 0.5s var(--ease-expo);
+}
+html.gk-motion .gk-look-card[inert] {
+  translate: 32px 0;
+  transition: opacity 0.2s var(--ease-expo), translate 0s linear 0.2s, visibility 0s linear 0.2s;
+}
+html.gk-motion .gk-look-card.is-leaving {
+  translate: -16px 0;
+  transition: opacity 0.2s var(--ease-expo), translate 0.2s var(--ease-expo), visibility 0s linear 0.2s;
+}
+html.gk-motion[dir="rtl"] .gk-look-card[inert] { translate: -32px 0; }
+html.gk-motion[dir="rtl"] .gk-look-card.is-leaving { translate: 16px 0; }
+
+/* ---------- "Two worlds" colour shift into the Brushes ring (§7) ----------
+   CSS scroll-driven only: an Ink layer under the ring's content fades out
+   while the section enters, and the ring's top copy appears only once the
+   Blush is settled, so text never sits on an in-between colour. Browsers
+   without view timelines get the hard cut. */
+@keyframes gk-shift-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gk-shift-copy { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@supports (animation-timeline: view()) {
+  html.gk-motion .gk-shift { view-timeline: --gk-shift block; }
+  html.gk-motion .gk-shift .gk-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-ink);
+    pointer-events: none;
+    animation: gk-shift-out linear both;
+    animation-timeline: --gk-shift;
+    animation-range: entry 0% entry 60%;
+  }
+  html.gk-motion .gk-shift [data-shift-copy] {
+    animation: gk-shift-copy linear both;
+    animation-timeline: --gk-shift;
+    animation-range: entry 50% entry 80%;
+  }
+}
+/* GK-HOME:END */
+
+/* GK-PAGES:START ==============================================================
+   Part 3: collection, product, story, pages, contact, 404, search, collection
+   list and cart. Static styles in @layer components; every hidden motion state
+   is unlayered and scoped under html.gk-motion, like the engine above.
+   ============================================================================= */
+@layer components {
+  /* Long-form copy (story, pages, contact): serif h2 on a 1px rule, italic pull quotes. */
+  .gk-prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--color-on-surface);
+  }
+  .gk-prose > :first-child { margin-top: 0; }
+  .gk-prose p { margin-block: 0 1.1em; }
+  .gk-prose :where(h2, h3, h4) {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    color: var(--color-on-surface);
+    text-wrap: balance;
+  }
+  .gk-prose h2 {
+    margin-block: 1.8em 0.6em;
+    padding-block-start: 0.75em;
+    border-block-start: 1px solid var(--color-border);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 1.05;
+  }
+  .gk-prose h3 {
+    margin-block: 1.8em 0.5em;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+  .gk-prose blockquote {
+    margin-block: 1.6em;
+    padding: 0;
+    border: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 4.5vw, 3rem);
+    font-style: italic;
+    line-height: 1.08;
+    color: var(--color-on-surface);
+    text-wrap: balance;
+  }
+  .gk-prose blockquote p { margin: 0; }
+  .gk-prose a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .gk-prose strong { font-weight: 600; }
+  .gk-prose table { margin-block: 0.5em 0; }
+  .gk-prose table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .gk-prose table :where(th, td) {
+    padding-block: 0.8rem;
+    text-align: start;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .gk-prose table :where(th, td) {
+    padding-inline: 0;
+    background: transparent;
+    border-color: var(--color-border);
+  }
+  .gk-prose table th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .gk-prose table td { font-variant-numeric: tabular-nums; }
+  /* Generic pages: every h2 opens a ruled row, the last row closes with a rule. */
+  .gk-prose-ruled {
+    padding-block-end: 2.5rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .gk-prose-ruled h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+  /* The page header already draws the rule above the first heading. */
+  .gk-prose-ruled > h2:first-child { border-block-start: 0; padding-block-start: 0; margin-block-start: 0; }
+
+  /* Mobile add bar on the product page: parked below the viewport until s-reveal.js sets html[data-gk-sticky]. */
+  .gk-sticky-bar {
+    translate: 0 calc(100% + 1px);
+    visibility: hidden;
+    transition: translate 0.25s var(--ease-expo), visibility 0s linear 0.25s;
+  }
+  html[data-gk-sticky] .gk-sticky-bar {
+    translate: none;
+    visibility: visible;
+    transition: translate 0.5s var(--ease-expo), visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gk-sticky-bar,
+    html[data-gk-sticky] .gk-sticky-bar { transition: none; }
+  }
+
+  /* Stagger order for .gk-in children of a list (cart lines, title-block rows). */
+  .gk-stagger > :nth-child(2) { --r: 1; }
+  .gk-stagger > :nth-child(3) { --r: 2; }
+  .gk-stagger > :nth-child(4) { --r: 3; }
+  .gk-stagger > :nth-child(5) { --r: 4; }
+  .gk-stagger > :nth-child(6) { --r: 5; }
+  .gk-stagger > :nth-child(n + 7) { --r: 6; }
+}
+
+/* ---------- Entrances keyed to the nearest revealed ancestor ----------
+   .gk-in rises and .gk-in-rule draws (1px rules, scaleX) when the closest
+   [data-reveal] ancestor gets .is-in. Content inside a partial (the product
+   form, the cart lines) is re-rendered inside an already revealed ancestor,
+   so a variant change or a quantity update shows it settled, never replayed. */
+html.gk-motion .gk-in {
+  transition: opacity 0.9s var(--ease-expo), transform 0.9s var(--ease-expo);
+  transition-delay: calc(var(--d0, 0.25s) + min(var(--r, 0), 8) * 110ms);
+}
+html.gk-motion [data-reveal]:not(.is-in) .gk-in {
+  opacity: 0;
+  transform: translateY(16px);
+}
+html.gk-motion .gk-in-rule {
+  transform-origin: 0 50%;
+  transition: transform 1.1s var(--ease-inout);
+  transition-delay: calc(var(--d0, 0.25s) + min(var(--r, 0), 8) * 110ms);
+}
+html.gk-motion[dir="rtl"] .gk-in-rule { transform-origin: 100% 50%; }
+html.gk-motion [data-reveal]:not(.is-in) .gk-in-rule { transform: scaleX(0); }
+/* Free-shipping segments on the cart page fill one after another as the summary reveals. */
+html.gk-motion .gk-ship-page .gk-seg::after {
+  transition: transform 0.3s var(--ease-expo);
+  transition-delay: calc(0.5s + var(--i, 0) * 55ms);
+}
+html.gk-motion [data-reveal]:not(.is-in) .gk-ship-page .gk-seg::after { transform: scaleX(0); }
+
+/* ---------- Product and search grids (§3, §4, §18) ----------
+   Rows slide in from alternating sides on desktop and rise on phones; the
+   card image settles from 1.04 like the card variant. */
+@media (max-width: 1023.98px) {
+  html.gk-motion .gk-grid > [data-reveal="left"]:not(.is-in),
+  html.gk-motion .gk-grid > [data-reveal="right"]:not(.is-in) {
+    transform: translateY(32px);
+  }
+}
+html.gk-motion .gk-grid > [data-reveal] .gk-card-img {
+  transition: transform 1.2s var(--ease-expo), scale 0.8s var(--ease-expo), opacity 0.45s var(--ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 70ms), 0s, 0s;
+}
+html.gk-motion .gk-grid > [data-reveal]:not(.is-in) .gk-card-img { transform: scale(1.04); }
+
+/* ---------- Accordion: the opened panel rises in ---------- */
+html.gk-motion .gk-acc[open] > .gk-acc-body {
+  --gk-rise: 8px;
+  animation: gk-rise 0.5s var(--ease-expo) both;
+}
+/* GK-PAGES:END */
+
+/* GK-REVIEW:START =============================================================
+   Fixes from the design review: open ground after the last nav cell, card
+   quick-add on the row's bottom edge, Fold numeral mask head room, ring
+   crossfade under reduced motion, seal paused with the marquee.
+   ============================================================================ */
+@layer components {
+  /* The last nav cell drops its rule, so the run up to the logo cell reads as open ground, not an empty cell. */
+  .gk-nav > ul > .gk-cell:last-child { border-inline-end: 0; }
+  /* A card inside a grid li fills the row, so its quick-add (mt-auto) sits on the row's bottom edge. */
+  li > .gk-card,
+  li > s-view-event,
+  li > s-view-event > .gk-card { height: 100%; }
+}
+/* Fold numerals: line-height .8 lets the figures rise above their line box, so
+   the mask gets head room and the figure travels far enough to hide fully. */
+html.gk-motion .gk-fold-num > [data-reveal="line"] {
+  padding-block-start: 0.25em;
+  margin-block-start: -0.25em;
+}
+html.gk-motion .gk-fold-num > [data-reveal="line"]:not(.is-in) > * {
+  transform: translateY(160%);
+}
+/* §17: under reduced motion the look colour changes almost at once. */
+@media (prefers-reduced-motion: reduce) {
+  .gk-ring { transition-duration: 0.15s; }
+}
+/* WCAG 2.2.2: the marquee's pause ("Pause the moving text") also stops the seal's turning text. */
+html.gk-motion:has(.gk-marquee.is-paused) .gk-seal-ring {
+  animation-play-state: paused;
+}
+/* GK-REVIEW:END */

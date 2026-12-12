@@ -1,0 +1,16 @@
+{%- comment -%}
+  George Keramidas, GK "seam" monogram as inline SVG.
+
+  Accepts:
+  - class {String}: optional CSS class(es) added to the <svg>.
+
+  Colour: fill="currentColor" (inherits the parent's text colour).
+  Size: 1em tall by default (style="height:1em;width:auto"). To resize it, set font-size on the
+  parent or through the class. Use at 32px and up; 16-31px uses the favicon cut.
+  The SVG is decorative (aria-hidden); give the parent link or button the accessible name.
+
+  Usage:
+  {%- render 'gk-monogram' -%}
+  {%- render 'gk-monogram', class: 'header__mark' -%}
+{%- endcomment -%}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 119.5 102.4" style="height:1em;width:auto" fill="currentColor" aria-hidden="true" focusable="false"{% if class != blank %} class="{{ class | escape }}"{% endif %}><path d="M58 1.2V7.2C32.9 7.2 12.5 26.9 12.5 51.2C12.5 70.6 25.5 87.1 43.5 92.9C45.1 92.9 46.5 91.6 46.5 89.9V54.2H32V48.2H58V101.2C54.7 102 51.3 102.4 47.7 102.4H46.6C20.7 101.7 0 79 0 51.2C0 22.9 21.4 0 47.7 0C51.3 0 54.7 .4 58 1.2ZM64 1.2H75.5V43.2C75.5 43.8 76.3 44.1 76.7 43.6L111.7 1.2H119.5L82.3 46.3L83 47.9L119.5 101.2H105.6L76.8 59.1C76.4 58.6 75.5 58.8 75.5 59.5V101.2H64Z"/></svg>

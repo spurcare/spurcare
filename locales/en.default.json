@@ -1,0 +1,426 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "404": {
+    "title": "404",
+    "title_accessible": "404 — Page not found",
+    "not_found": "Page not found.",
+    "back_to_shopping": "Explore the collection",
+    "suggestions_heading": "A different way forward.",
+    "recovery_body": "This page couldn’t be found. There’s still plenty to discover.",
+    "heading": "This page was never signed.",
+    "body": "The page you followed does not exist, or no longer does. Choose a world instead.",
+    "fashion_line": "Clothes cut like architecture.",
+    "brushes_line": "Brushes made for precision.",
+    "enter": "Enter",
+    "search_link": "Or search the store"
+  },
+  "general": {
+    "skip_to_content": "Skip to content",
+    "play_video": "Play video",
+    "video_player": "Video player",
+    "captions": "Captions",
+    "clear": "Clear",
+    "back": "Back",
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "drawer": "Drawer",
+    "placeholder_image": "Placeholder image",
+    "account": "Account",
+    "search": "Search",
+    "pagination": {
+      "label": "Pagination",
+      "previous_page": "Previous page",
+      "next_page": "Next page",
+      "page": "Page {{ number }}",
+      "current_page": "Page {{ number }}, current page"
+    },
+    "meta": {
+      "tagged": "tagged \"{{ tags }}\"",
+      "page": "Page {{ number }}"
+    }
+  },
+  "accessibility": {
+    "results_updated": "Results updated",
+    "variant_updated": "Selection updated",
+    "update_error": "An error occurred. Please try again."
+  },
+  "blog": {
+    "articles_heading": "Articles",
+    "article_metadata_html": "<time datetime=\"{{ datetime }}\">{{ date }}</time> · {{ author }}",
+    "article_metadata_no_author_html": "<time datetime=\"{{ datetime }}\">{{ date }}</time>",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post",
+    "comment_form_title": "Add a comment",
+    "comments_count": {
+      "one": "1 comment",
+      "other": "{{ count }} comments"
+    },
+    "no_articles": "No articles yet."
+  },
+  "cart": {
+    "checkout": "Checkout",
+    "title": "Bag",
+    "remove": "Remove: {{ title }}",
+    "empty": "Your bag is empty.",
+    "empty_description": "Nothing signed yet.",
+    "icon_label": {
+      "one": "Bag (1 item)",
+      "other": "Bag ({{ count }} items)"
+    },
+    "item_count": {
+      "one": "1 item in bag",
+      "other": "{{ count }} items in bag"
+    },
+    "item_removed": "Item removed from bag",
+    "updated": "Bag updated",
+    "note_label": "Order notes",
+    "note_placeholder": "Add special instructions for your order",
+    "taxes_and_shipping_at_checkout": "Taxes and shipping calculated at checkout",
+    "discount_list": "Applied discounts",
+    "discount_savings": "(-{{ amount }})",
+    "discount_code": "Discount code",
+    "discount_title": "Discount: {{ title }}",
+    "update_error": "Could not update your bag. Please try again.",
+    "refresh_error": "Bag updated, but the display may be out of date. Refresh the page to see the latest bag.",
+    "continue_shopping": "Continue shopping",
+    "checkout_description": "Proceeds to secure checkout",
+    "discount_placeholder": "Enter code",
+    "discount_apply": "Apply",
+    "note_accordion_label": "Special instructions",
+    "total_label": "Estimated total",
+    "subtotal": "Subtotal",
+    "shop_fashion": "Shop fashion",
+    "shop_brushes": "Shop brushes",
+    "remove_text": "Remove",
+    "unit_price": "{{ price }} each",
+    "other_world": "Complete it from the other world",
+    "free_shipping": {
+      "away": "{{ amount }} away from free shipping in Greece",
+      "unlocked": "Free shipping in Greece unlocked",
+      "progress_label": "Progress towards free shipping"
+    },
+    "lines_heading": "Items in your bag",
+    "summary_heading": "Summary"
+  },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone (optional)",
+    "message": "Message",
+    "submit": "Send message",
+    "success": "Thank you for reaching out. We'll be in touch soon.",
+    "form_heading": "Write to the studio",
+    "intro_label": "Studio / Athens"
+  },
+  "collections": {
+    "all_collections": "All collections",
+    "browse_heading": "Browse collections",
+    "products_heading": "Products",
+    "placeholder_title": "Collection title",
+    "no_collections": "No collections found.",
+    "no_products": "No products found.",
+    "products_count": {
+      "one": "1 product",
+      "other": "{{ count }} products"
+    },
+    "filter": "Filter",
+    "filters": "Filters",
+    "active_filters": "Active filters",
+    "clear_all": "Clear all",
+    "remove_filter": "Remove {{ filter }}",
+    "show_results": "Show results",
+    "value_unavailable": "Unavailable",
+    "price_min": "Min price",
+    "price_max": "Max price",
+    "price_to": "to",
+    "sort_by": "Sort by",
+    "filtering": {
+      "show_more": "Show more"
+    },
+    "view_all": "View all",
+    "all": "All",
+    "categories_label": "Categories",
+    "sort": "Sort",
+    "empty_heading": "Nothing signed here yet.",
+    "empty_body": "New pieces are being made. Until then, the other world is open.",
+    "filtered_empty": "Nothing matches these filters.",
+    "list_heading": "Every collection",
+    "list_body": "Two worlds, one index: clothes cut like architecture and brushes made for precision.",
+    "list_count": {
+      "one": "1 piece",
+      "other": "{{ count }} pieces"
+    },
+    "list_soon": "Soon",
+    "shop_fashion": "Shop fashion",
+    "shop_brushes": "Shop brushes"
+  },
+  "header": {
+    "menu": "Menu",
+    "mobile_navigation": "Mobile navigation",
+    "navigation": "Main navigation",
+    "show_submenu": "Show submenu for {{ title }}",
+    "bag": "Bag",
+    "close_menu": "Close menu"
+  },
+  "footer": {
+    "quick_links": "Quick links",
+    "policies": "Policies",
+    "brand_line": "One signature. Two worlds.",
+    "location": "Athens / Greece",
+    "newsletter_heading": "Letters from the studio",
+    "newsletter_body": "New pieces and new brushes, first. Nothing else.",
+    "email_label": "Email",
+    "email_placeholder": "Your email",
+    "subscribe": "Subscribe",
+    "subscribed": "Thank you. You are on the list.",
+    "home_link": "{{ shop }}, back to the home page",
+    "menu_label": "Footer",
+    "newsletter_error": "Please enter a valid email address."
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout",
+    "a_gift_for_you": "A gift for you",
+    "available": "{{ amount }} available",
+    "a_little_something": "A little something for you",
+    "card_label": "{{ shop }} gift card",
+    "copy_code": "Copy code",
+    "copied": "Code copied",
+    "copy_error": "Couldn’t copy automatically. Copy the code manually.",
+    "disabled": "This gift card is no longer valid",
+    "start_shopping": "Start shopping"
+  },
+  "page": {
+    "content_heading": "Page content",
+    "label": "George Keramidas"
+  },
+  "password": {
+    "title": "This shop is private",
+    "eyebrow": "Opening soon",
+    "launch_description": "Get an early look at what's next.",
+    "enter": "Enter",
+    "enter_with_password": "Enter with password",
+    "enter_store": "Enter store",
+    "show": "Show",
+    "hide": "Hide",
+    "error": "Incorrect password. Please try again.",
+    "field_label": "Password",
+    "placeholder": "Enter password",
+    "get_updates": "Get opening updates",
+    "updates_description": "Be the first to know when we open.",
+    "updates_submit": "Notify me",
+    "updates_success": "Thanks for subscribing."
+  },
+  "product": {
+    "details": "Product details",
+    "placeholder_title": "Product title",
+    "quantity": "Quantity",
+    "quantity_decrease": "Decrease quantity: {{ title }}",
+    "quantity_increase": "Increase quantity: {{ title }}",
+    "quantity_input": "Quantity for {{ title }}",
+    "add_to_cart": "Add to bag",
+    "added_to_cart": "Added to bag",
+    "sold_out": "Sold out",
+    "description": "Description",
+    "view_image": "View image: {{ title }}",
+    "image_zoom": "Expanded product image",
+    "select_size": "Select a size",
+    "select_option": "Select an option",
+    "category": "Category",
+    "world": "World",
+    "signed": "Signed",
+    "size_guide": "Size guide",
+    "size_guide_heading": "Size guide",
+    "size_guide_body": "European sizes. Between two sizes, take the larger: the pieces are cut to fall, not to cling.",
+    "size_guide_table_html": "<table><thead><tr><th>Size</th><th>EU</th></tr></thead><tbody><tr><td>XS</td><td>34</td></tr><tr><td>S</td><td>36</td></tr><tr><td>M</td><td>38</td></tr><tr><td>L</td><td>40</td></tr><tr><td>XL</td><td>42</td></tr></tbody></table>",
+    "delivery": "Free shipping in Greece over {{ amount }} · Returns within 14 days", "delivery_plain": "Shipped across Greece · Returns within 14 days",
+    "shipping_heading": "Shipping & returns",
+    "shipping_body": "Sent from Athens within 1–3 working days. Standard shipping in Greece is free on orders over {{ amount }}. Returns are accepted within 14 days of delivery, unworn and in the original packaging.", "shipping_body_plain": "Sent from Athens within 1–3 working days. Returns are accepted within 14 days of delivery, unworn and in the original packaging.",
+    "shipping_link": "Shipping & returns in full",
+    "other_world_heading": "From the other world",
+    "other_world_body_fashion": "Clothes cut like architecture.",
+    "other_world_body_brushes": "Brushes made for precision.",
+    "other_world_shop_fashion": "Shop fashion",
+    "other_world_shop_brushes": "Shop brushes",
+    "recommendations_heading": "You may also like",
+    "gallery_swipe": "Swipe"
+  },
+  "products": {
+    "price": {
+      "price": "Price",
+      "price_range_html": "{{ min }} – {{ max }}",
+      "price_range_label": "Price range",
+      "regular_price": "Regular price",
+      "sale_price": "Sale price",
+      "savings": "Save {{ amount }}"
+    },
+    "quantity": {
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "input_label": "Quantity"
+    }
+  },
+  "filters": {
+    "active_count": {
+      "one": "1 active filter",
+      "other": "{{ count }} active filters"
+    }
+  },
+  "forms": {
+    "required": "required",
+    "form_errors_title": "Please fix the following errors:"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search",
+    "placeholder": "Search",
+    "products_heading": "Products",
+    "results_heading": "Search results",
+    "view_all_results": "View all results",
+    "results_count_announcement": {
+      "one": "1 result available",
+      "other": "{{ count }} results available"
+    },
+    "no_results_announcement": "No results found for {{ terms }}",
+    "results_for": "{{ count }} results found for {{ terms }}",
+    "no_results": "No results found for {{ terms }}",
+    "live_results_announcement": {
+      "one": "{{ count }} result found for {{ terms }}",
+      "other": "{{ count }} results found for {{ terms }}"
+    },
+    "live_no_results_announcement": "No results found for {{ terms }}",
+    "intro": "Both worlds, one search.",
+    "prompt": "Type a word: a piece, a brush, a fabric.",
+    "page_label": "Page",
+    "article_label": "Journal",
+    "collection_label": "Collection",
+    "submit": "Search"
+  },
+  "localization": {
+    "form_label": "Region and language",
+    "language": "Language",
+    "country_region_currency": "Country/region and currency",
+    "update_language": "Update"
+  },
+  "home": {
+    "hero": {
+      "title": "New arrivals",
+      "subtitle": "Explore the collection"
+    },
+    "cover": {
+      "title_html": "One signature.<br><em>Two worlds.</em>",
+      "body": "Clothes cut like architecture. Brushes made for precision.",
+      "shop_fashion": "Shop fashion",
+      "shop_brushes": "Shop brushes",
+      "image_alt": "A figure in a long black hooded coat in a brutalist concrete hall",
+      "overline": "The concrete issue",
+      "title_line_1": "One signature.",
+      "title_line_2": "Two worlds."
+    },
+    "fold": {
+      "label": "The two worlds",
+      "fashion_heading": "Fashion",
+      "fashion_body": "Coats, trousers and tailoring in heavy wool and straight lines.",
+      "brushes_heading": "Brushes",
+      "brushes_body": "Eye and face brushes, shaped to place colour exactly.",
+      "enter": "Enter",
+      "fashion_image_alt": "Fashion",
+      "brushes_image_alt": "Brushes",
+      "enter_fashion_label": "Enter the fashion world",
+      "enter_brushes_label": "Enter the brushes world"
+    },
+    "index": {
+      "heading": "Shop by category",
+      "nav_label": "Categories",
+      "count": {
+        "one": "1 item",
+        "other": "{{ count }} items"
+      },
+      "soon": "Soon",
+      "read": "Read",
+      "unit": {
+        "one": "item",
+        "other": "items"
+      }
+    },
+    "fashion_feature": {
+      "heading": "Cut like architecture.",
+      "body": "Coats, trousers and tailoring in concrete greys and black: heavy wool, drawn in straight lines.",
+      "view_all": "View all fashion"
+    },
+    "brushes_feature": {
+      "heading": "Made for precision.",
+      "body": "Eye and face brushes, cut and finished to place colour exactly where you mean it.",
+      "view_all": "View all brushes"
+    },
+    "looks": {
+      "fashion_overline": "The wardrobe",
+      "fashion_heading": "Six silhouettes.",
+      "fashion_standfirst": "Turn the wardrobe.",
+      "brushes_overline": "The kit",
+      "brushes_heading": "Six brushes.",
+      "brushes_standfirst": "Turn the kit.",
+      "roledescription": "carousel",
+      "previous": "Previous look",
+      "next": "Next look",
+      "pause": "Pause the rotation",
+      "play": "Play the rotation",
+      "announce": "Look {{ index }} of {{ total }}: {{ title }}",
+      "choose": "Show {{ title }}",
+      "choose_label": "Choose a look",
+      "view": "View",
+      "view_label": "View {{ title }}",
+      "soon_word": "Soon"
+    }
+  },
+  "shipping": {
+    "strip": "Free shipping in Greece over {{ amount }}", "strip_plain": "Shipped across Greece from Athens"
+  },
+  "world": {
+    "fashion": "Fashion",
+    "brushes": "Brushes",
+    "switch_label": "Switch world"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
+  "card": {
+    "add_to_bag": "Add to bag +",
+    "add_to_bag_label": "Add {{ title }} to bag",
+    "sizes_label": "Sizes",
+    "sold_out": "Sold out",
+    "coming_soon": "Coming soon",
+    "price_from": "From {{ price }}",
+    "sale_price": "Sale price",
+    "regular_price": "Regular price",
+    "add_to_bag_text": "Add to bag",
+    "add_to_bag_product": ", {{ title }}"
+  },
+  "marquee": {
+    "items": "One signature|Two worlds|Fashion|Brushes|Athens / Greece",
+    "pause": "Pause the moving text"
+  },
+  "seal": {
+    "text": "One signature · Two worlds · Athens · "
+  },
+  "story": {
+    "place": "Athens / Greece",
+    "signoff": "Signed in Athens",
+    "image_alt": "Makeup brushes on folded black wool on raw concrete",
+    "numeral_label": "03 / The story"
+  }
+}

@@ -1,0 +1,34 @@
+{%- comment -%}
+  The story (part 3): neutral, one 64ch column. H1 rises line by line, gk-story.jpg wipes
+  up as a plate and drifts on desktop (data-parallax on an inner wrapper so the plate wipe
+  and the parallax never fight for the same transform), page.content as .gk-prose (serif
+  h2 on a rule, italic pull-quote blockquotes) revealed paragraph by paragraph, then the
+  signature written in from left to right. The header progress rule is on (template suffix story).
+{%- endcomment -%}
+{%- assign story_alt = 'story.image_alt' | t -%}
+{% block 'container', class: 'overflow-x-clip px-margin pb-24 pt-6 lg:pb-32 lg:pt-8' %}
+  <article class="mx-auto max-w-[64ch]">
+    <header>
+      {% render 'breadcrumb', page: page %}
+      <p class="type-label mt-12 text-on-surface-secondary lg:mt-16" data-reveal="fade">{{ 'story.numeral_label' | t }}</p>
+      <h1 class="type-display mt-4"><span class="block" data-reveal="line"><span class="block">{{ page.title | escape }}</span></span></h1>
+    </header>
+
+    <figure class="-mx-margin mt-10 sm:mx-0 lg:mt-14">
+      <div class="relative aspect-[4/5] overflow-hidden bg-concrete" data-reveal="plate" style="--d: .2s">
+        <div class="absolute inset-0" data-parallax>
+          {% block 'image', fallback_image: images['gk-story.jpg'], alt: story_alt, sizes: '(min-width: 768px) 640px, 100vw', widths: '480,640,800,1000,1280', class: 'absolute inset-0 size-full object-cover', attributes: 'loading="eager" fetchpriority="high"' %}{% endblock %}
+        </div>
+      </div>
+    </figure>
+
+    {%- if page.content != blank -%}
+      <div class="gk-prose mt-12 lg:mt-16" data-reveal-group="up">{{ page.content }}</div>
+    {%- endif -%}
+
+    <footer class="mt-16 flex flex-col items-start gap-5 border-t border-border pt-8 lg:mt-20">
+      <p class="type-label text-on-surface-secondary">{{ 'story.signoff' | t }}</p>
+      <div data-reveal="sign">{% render 'signature', class: 'h-16 w-auto text-on-surface lg:h-20' %}</div>
+    </footer>
+  </article>
+{% endblock %}

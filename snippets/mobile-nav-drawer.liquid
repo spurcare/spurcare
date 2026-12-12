@@ -1,0 +1,105 @@
+{% doc %}
+  Full-screen GK mobile menu: an Ink (fashion world) sheet sliding in from the
+  inline start. The main menu lists in order with its children as large serif
+  links; a top link whose collection belongs to the Brushes world renders as a
+  Blush block. Links of `secondary_menu` that the main menu does not already
+  hold follow (Shipping & returns, Contact, Search). Focus trap, Escape and
+  focus return come from the native dialog in snippets/drawer.liquid. Entrance
+  motion (link stagger, Blush wipe) is CSS under html.gk-motion via the
+  .gk-sheet, .gk-menu-in and .gk-menu-wipe classes. Rendered by
+  blocks/main-menu.liquid.
+
+  @param {linklist} menu - Main menu. @required
+  @param {linklist} [secondary_menu] - Extra links listed after the main menu; links already in the main menu are skipped.
+  @param {string} close_button - Captured close button (commandfor mobile-nav-drawer, command close). @required
+  @param {string} localization_submit - Captured submit button for the language selector. @required
+
+  @example
+  {% render 'mobile-nav-drawer', menu: menu, secondary_menu: linklists.footer, close_button: close_button, localization_submit: update_button %}
+{% enddoc -%}
+{%- liquid
+  assign seen_urls = '|'
+  assign menu_i = 0
+  assign big_link_class = 'gk-menu-in flex min-h-14 items-center justify-between gap-4 px-margin font-heading text-[2.75rem] leading-none no-underline text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent'
+  assign sub_link_class = 'gk-menu-in flex min-h-11 items-center justify-between gap-4 px-margin text-lg no-underline text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent'
+  assign extra_link_class = 'gk-menu-in flex min-h-12 items-center px-margin font-heading text-[1.75rem] leading-none no-underline text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent'
+-%}
+{%- capture mobile_nav_header -%}
+  <div class="flex h-[60px] shrink-0 items-center justify-between border-b border-border ps-margin pe-1">
+    <h2 id="mobile-nav-title" class="type-label">{{ 'header.menu' | t }}</h2>
+    {{ close_button }}
+  </div>
+{%- endcapture -%}
+
+{%- capture mobile_nav_content -%}
+  <nav aria-label="{{ 'header.mobile_navigation' | t | escape }}" class="-m-4 pb-6">
+    <ul role="list" class="flex flex-col">
+      {%- for link in menu.links -%}
+        {%- liquid
+          assign seen_urls = seen_urls | append: link.url | append: '|'
+          assign link_world = 'neutral'
+          if link.type == 'collection_link' and link.object != blank
+            capture link_world
+              render 'world-of', of_collection: link.object
+            endcapture
+            assign link_world = link_world | strip
+          endif
+        -%}
+        <li
+          {% if link_world == 'brushes' %}
+            data-world="brushes" class="gk-menu-wipe my-2 py-3" style="--i: {{ menu_i }}"
+          {% else %}
+            class="py-2"
+          {% endif %}
+        >
+          <a href="{{ link.url }}" class="{{ big_link_class }}" style="--i: {{ menu_i }}"{% if link.current %} aria-current="page"{% endif %}>
+            <span>{{ link.title | escape }}</span>
+          </a>
+          {%- assign menu_i = menu_i | plus: 1 -%}
+          {%- if link.links.size > 0 -%}
+            <ul role="list" class="flex flex-col pb-1">
+              {%- for sub in link.links -%}
+                {%- assign seen_urls = seen_urls | append: sub.url | append: '|' -%}
+                <li>
+                  <a href="{{ sub.url }}" class="{{ sub_link_class }}" style="--i: {{ menu_i }}"{% if sub.current %} aria-current="page"{% endif %}>
+                    <span>{{ sub.title | escape }}</span>
+                    <span class="text-on-surface-secondary" aria-hidden="true">&rarr;</span>
+                  </a>
+                </li>
+                {%- assign menu_i = menu_i | plus: 1 -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    {%- capture extra_links -%}
+      {%- for link in secondary_menu.links -%}
+        {%- assign seen_key = '|' | append: link.url | append: '|' -%}
+        {%- if seen_urls contains seen_key -%}{%- continue -%}{%- endif -%}
+        <li>
+          <a href="{{ link.url }}" class="{{ extra_link_class }}" style="--i: {{ menu_i }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        </li>
+        {%- assign menu_i = menu_i | plus: 1 -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if extra_links != blank -%}
+      <ul role="list" class="mt-4 flex flex-col border-t border-border pt-4">
+        {{ extra_links }}
+      </ul>
+    {%- endif -%}
+
+    {% render 'localization-form', show_country: true, id: 'mobile-nav-localization', class: 'mx-margin mt-6 block border-t border-border pt-4', presentation: 'accordion', show_labels: true, submit_button: localization_submit %}
+  </nav>
+{%- endcapture -%}
+
+{% render 'drawer',
+  id: 'mobile-nav-drawer',
+  position: 'left',
+  header: mobile_nav_header,
+  content: mobile_nav_content,
+  close_on_navigate: true,
+  class: 'gk-sheet lg:hidden w-screen min-[480px]:w-screen',
+  attributes: 'aria-labelledby="mobile-nav-title" data-world="fashion"'
+%}

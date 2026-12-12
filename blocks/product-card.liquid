@@ -1,0 +1,181 @@
+{% doc %}
+  Shared GK product card for every grid (home features, collections, search,
+  "From the other world", recommendations). One link covers image and text:
+  a 4:5 image on its world's plate (Concrete for fashion, Powder for brushes),
+  the mono category label (product type, else the world), the serif title and
+  the price (sale price in the world's sale colour: Oxide, or Blush on Ink).
+  Fashion products list their sizes (sold-out sizes struck through); an
+  available single-variant product gets a real "Add to bag +" form that opens
+  the cart drawer. Prices follow the show_prices theme setting. With no
+  product it renders the placeholder card ("Coming soon" on the plate of
+  `world`). Hover motion (image zoom, title underline, size row) is CSS and
+  only on hover-capable pointers.
+
+  @param {product} [card_product] - The product. Blank renders the placeholder card.
+  @param {string} [world] - fashion, brushes or neutral: plate and label of the placeholder card. A product takes its world from its tags.
+  @param {number} [index] - Position in the grid: picks the placeholder drawing and keeps form ids unique.
+  @param {string} [sizes] - The image sizes attribute. Default: '(min-width: 1024px) 25vw, 50vw'.
+  @param {boolean} [eager] - Load the image eagerly (above the fold).
+  @param {string} [heading_tag] - Title element. Default: 'h3'.
+  @param {string} [plate_class] - Extra utilities on the image plate (for example an aspect override).
+  @param {string} [class] - Extra utilities on the article.
+  @param {string} [attributes] - Extra attributes on the article (data-reveal, style="--i: 2").
+
+  @category commerce
+  @renders article
+
+  @example
+  {% block 'product-card', card_product: product, index: forloop.index0 %}{% endblock %}
+  {% block 'product-card', world: 'brushes', index: 1 %}{% endblock %}
+{% enddoc -%}
+{%- liquid
+  assign p = card_product
+  assign card_world = world | default: 'neutral'
+  if p != blank
+    capture card_world
+      render 'world-of', of_product: p
+    endcapture
+    assign card_world = card_world | strip
+  endif
+  assign card_plate = 'bg-concrete'
+  if card_world == 'brushes'
+    assign card_plate = 'bg-powder'
+  endif
+  if card_world == 'fashion'
+    assign world_label = 'world.fashion' | t
+  elsif card_world == 'brushes'
+    assign world_label = 'world.brushes' | t
+  endif
+
+  assign heading_tag = heading_tag | default: 'h3'
+  assign sizes = sizes | default: '(min-width: 1024px) 25vw, 50vw'
+  assign card_index = index | default: 0
+  assign img_loading = 'lazy'
+  if eager
+    assign img_loading = 'eager'
+  endif
+
+  assign size_option = nil
+  assign quick_add = false
+  if p != blank
+    for option in p.options_with_values
+      assign option_name = option.name | downcase
+      if option_name == 'size' or option_name == 'sizes' or option_name == 'μέγεθος'
+        assign size_option = option
+        break
+      endif
+    endfor
+    if p.has_only_default_variant and p.available
+      assign quick_add = true
+    endif
+    assign card_label = p.type | default: world_label
+    assign card_variant = p.selected_or_first_available_variant
+    assign card_alt = p.featured_image.alt | default: p.title
+  endif
+
+  assign article_class = 'gk-card group/card relative flex flex-col gap-3'
+  if class != blank
+    assign article_class = article_class | append: ' ' | append: class
+  endif
+-%}
+
+{%- if p != blank -%}
+  <article class="{{ article_class }}"{% if attributes != blank %} {{ attributes }}{% endif %}>
+    <a href="{{ p.url }}" class="gk-card-link flex flex-col gap-3 no-underline text-on-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+      <div class="relative aspect-[4/5] overflow-hidden {{ card_plate }}{% if plate_class != blank %} {{ plate_class }}{% endif %}">
+        {%- if p.featured_image -%}
+          {{ p.featured_image | image_url: width: 1400 | image_tag: widths: '320,480,640,800,1000,1200,1400', sizes: sizes, loading: img_loading, alt: card_alt, class: 'gk-card-img absolute inset-0 size-full object-cover' }}
+          {%- if p.images.size > 1 -%}
+            {{ p.images[1] | image_url: width: 1400 | image_tag: widths: '320,480,640,800,1000,1200,1400', sizes: sizes, loading: 'lazy', alt: '', class: 'gk-card-img gk-card-alt absolute inset-0 size-full object-cover' }}
+          {%- endif -%}
+        {%- else -%}
+          {%- assign placeholder_name = card_index | modulo: 6 | plus: 1 | prepend: 'product-' -%}
+          <span class="absolute inset-0 grid place-items-center text-ink">{{ placeholder_name | placeholder_svg_tag: 'gk-placeholder' }}</span>
+        {%- endif -%}
+      </div>
+      <div class="flex flex-col gap-1">
+        {%- if card_label != blank -%}
+          <p class="type-label text-on-surface-secondary">{{ card_label | escape }}</p>
+        {%- endif -%}
+        <{{ heading_tag }} class="gk-card-title font-heading text-xl leading-tight text-pretty lg:text-2xl"><span class="gk-underline">{{ p.title | escape }}</span></{{ heading_tag }}>
+        {%- if settings.show_prices -%}
+          <p class="type-price text-[15px]">
+            {%- if p.price_varies -%}
+              {%- assign from_price = p.price_min | money_without_trailing_zeros -%}
+              <bdi>{{ 'card.price_from' | t: price: from_price }}</bdi>
+            {%- elsif card_variant.compare_at_price > card_variant.price -%}
+              <span class="sr-only">{{ 'card.sale_price' | t }}</span>
+              <bdi class="text-sale">{{ card_variant.price | money_without_trailing_zeros }}</bdi>
+              <span class="sr-only">{{ 'card.regular_price' | t }}</span>
+              <s class="ms-2 text-compare"><bdi>{{ card_variant.compare_at_price | money_without_trailing_zeros }}</bdi></s>
+            {%- else -%}
+              <bdi>{{ card_variant.price | money_without_trailing_zeros }}</bdi>
+            {%- endif -%}
+            {%- unless p.available -%}<span class="ms-2 text-on-surface-secondary">{{ 'card.sold_out' | t }}</span>{%- endunless -%}
+          </p>
+        {%- elsif p.available == false -%}
+          <p class="text-[15px] text-on-surface-secondary">{{ 'card.sold_out' | t }}</p>
+        {%- endif -%}
+      </div>
+    </a>
+
+    {%- if size_option != blank and size_option.values.size > 0 -%}
+      <ul role="list" class="gk-card-sizes type-label flex flex-wrap gap-x-3 gap-y-1" aria-label="{{ 'card.sizes_label' | t | escape }}">
+        {%- for value in size_option.values -%}
+          <li>
+            {%- if value.available -%}
+              {{ value.name | escape }}
+            {%- else -%}
+              <s class="text-on-surface-secondary">{{ value.name | escape }}</s><span class="sr-only"> {{ 'card.sold_out' | t }}</span>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if quick_add -%}
+      {%- assign card_form_id = 'card-add-' | append: p.id | append: '-' | append: card_index -%}
+      <s-product-form class="mt-auto block" data-error-message="{{ 'cart.update_error' | t | escape }}">
+        {%- form 'product', p, id: card_form_id, class: 'flex flex-col gap-2' -%}
+          <input type="hidden" name="id" value="{{ card_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button
+            type="submit"
+            name="add"
+            class="gk-fill gk-fill-invert type-cta inline-flex h-11 w-full cursor-pointer items-center justify-between gap-3 border border-border bg-transparent px-4 text-[13px] text-on-surface motion-safe:transition-[color,opacity,transform] motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span>{{ 'card.add_to_bag_text' | t }}<span aria-hidden="true"> +</span></span><span class="sr-only">{{ 'card.add_to_bag_product' | t: title: p.title | escape_once }}</span>
+          </button>
+          <p class="text-sm text-critical" role="alert" data-add-to-cart-error hidden></p>
+        {%- endform -%}
+      </s-product-form>
+      <script type="module" src="{{ 's-product-form.js' | asset_url }}"></script>
+    {%- endif -%}
+  </article>
+{%- else -%}
+  {%- assign placeholder_name = card_index | modulo: 6 | plus: 1 | prepend: 'product-' -%}
+  <article class="{{ article_class }}"{% if attributes != blank %} {{ attributes }}{% endif %}>
+    <div class="relative aspect-[4/5] overflow-hidden text-ink {{ card_plate }}{% if plate_class != blank %} {{ plate_class }}{% endif %}">
+      <span class="absolute inset-0 grid place-items-center">{{ placeholder_name | placeholder_svg_tag: 'gk-placeholder' }}</span>
+    </div>
+    <div class="flex flex-col gap-1">
+      {%- if world_label != blank -%}
+        <p class="type-label text-on-surface-secondary">{{ world_label }}</p>
+      {%- endif -%}
+      <{{ heading_tag }} class="font-heading text-xl leading-tight lg:text-2xl">{{ 'card.coming_soon' | t }}</{{ heading_tag }}>
+    </div>
+  </article>
+{%- endif -%}
+
+{%- schema %}
+  {
+    "name": "t:blocks.product_card",
+    "settings": [
+      {
+        "type": "product",
+        "id": "card_product",
+        "label": "t:blocks.product_card_settings.product"
+      }
+    ]
+  }
+{% endschema -%}

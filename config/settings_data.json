@@ -1,0 +1,37 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "color_palette": {
+      "surface": "#E4E2DC",
+      "on_surface": "#141414",
+      "surface_2": "#C9C6BF",
+      "accent": "#9E2B25",
+      "interactive": "#141414"
+    },
+    "color_chalk": "#F2F0EB",
+    "color_blush": "#E5C3C6",
+    "color_powder": "#F1E1E2",
+    "color_graphite": "#5C5A55",
+    "color_stone": "#9A978F",
+    "color_mulberry": "#5A4B4D",
+    "color_sand": "#B8A88A",
+    "type_primary_font": "host_grotesk_n4",
+    "type_heading_font": "bodoni_moda_n4",
+    "type_mono_font": "geist_mono_n4",
+    "border_radius_buttons": "sharp",
+    "border_radius_cards": "sharp",
+    "border_radius_forms": "sharp",
+    "collection_fashion": "fashion",
+    "collection_brushes": "brushes",
+    "free_shipping_threshold": 50,
+    "show_prices": false
+  }
+}

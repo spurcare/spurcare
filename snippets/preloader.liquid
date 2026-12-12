@@ -1,0 +1,20 @@
+{% doc %}
+  "The signing" preloader (animation-spec §1): a Paper layer where the
+  signature writes itself, a rule draws and "Athens / Greece" rises, then the
+  two halves part. It is display:none unless the head gate put both gk-motion
+  and gk-intro on <html> (first view of a session, motion allowed), and the
+  motion engine (assets/s-reveal.js) removes it from the DOM. Decorative only:
+  aria-hidden, nothing focusable. Render once, first thing in <body>.
+
+  @example
+  {% render 'preloader' %}
+{% enddoc -%}
+<div class="gk-preloader" data-preloader aria-hidden="true">
+  <div class="gk-pre-panel gk-pre-top"></div>
+  <div class="gk-pre-panel gk-pre-bottom"></div>
+  <div class="gk-pre-mark">
+    <div class="gk-pre-sign">{% render 'signature', decorative: true, class: 'block h-auto w-full' %}</div>
+    <span class="gk-pre-rule"></span>
+    <span class="gk-pre-label type-label">{{ 'footer.location' | t }}</span>
+  </div>
+</div>

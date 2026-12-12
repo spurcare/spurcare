@@ -1,0 +1,316 @@
+{% doc %}
+  "The wardrobe" / "The kit": a rotating 3D ring of up to six looks
+  (animation-spec §17). The first six products of the collection stand on a
+  horizontal ring in CSS 3D, counter-rotated to face the viewer. The front look
+  sets the section colours (a fixed per-world list of palette pairs), the huge
+  italic name behind the ring, the ruled product card and the counter.
+  assets/s-looks-ring.js turns it: drag or swipe, prev/next and thumbnail
+  buttons, arrow keys, a click on a side look, and auto-advance while in view.
+  Each look uses the cut-out file gk-look-<handle>.png from Settings > Files,
+  else the product image multiplied onto the colour field. With fewer than three
+  products the ring fills with placeholder silhouettes (or hides, see the
+  setting). Without JavaScript the looks are a plain scroll row of links.
+
+  Compositional: the caller's body is the header copy (overline, heading,
+  standfirst). Give the heading id="looks-<world>-heading": the section is
+  labelled by it.
+
+  @param {string} [class] - Utilities on the section (gk-shift on the ring that follows an Ink section: the colour crosses over on scroll).
+  @param {string} [attributes] - Extra attributes on the section.
+
+  @category commerce
+  @renders section
+
+  @example
+  {% block 'looks-ring', world: 'fashion', collection: settings.collection_fashion %}
+    {% block 'heading', tag: 'h2', attributes: 'id="looks-fashion-heading"' %}Six silhouettes.{% endblock %}
+  {% endblock %}
+{% enddoc -%}
+{%- liquid
+  assign ring_world = world | default: 'fashion'
+  assign ring_collection = collection
+  if ring_collection == blank
+    if ring_world == 'brushes'
+      assign ring_collection = settings.collection_brushes
+    else
+      assign ring_collection = settings.collection_fashion
+    endif
+  endif
+
+  assign real_count = 0
+  if ring_collection != blank
+    assign real_count = ring_collection.products_count | at_most: 6
+  endif
+  assign ring_n = real_count
+  if real_count < 3
+    assign ring_n = 5
+  endif
+  assign ring_last = ring_n | minus: 1
+
+  # Look colours: background / text pairs from the palette, one per position.
+  if ring_world == 'brushes'
+    assign look_bgs = 'blush,powder,mulberry,chalk,sand,blush' | split: ','
+    assign look_fgs = 'ink,ink,chalk,ink,ink,ink' | split: ','
+    assign world_label = 'world.brushes' | t
+  else
+    assign look_bgs = 'concrete,sand,graphite,stone,mulberry,paper' | split: ','
+    assign look_fgs = 'ink,ink,chalk,ink,chalk,ink' | split: ','
+    assign world_label = 'world.fashion' | t
+  endif
+
+  assign ring_id = 'looks-' | append: ring_world
+  assign fallback_url = ring_collection.url | default: routes.collections_url
+  assign n_label = ring_n
+  if ring_n < 10
+    assign n_label = '0' | append: ring_n
+  endif
+  assign hide_ring = false
+  if real_count < 3 and hide_when_empty
+    assign hide_ring = true
+  endif
+  assign has_quick_add = false
+  assign look_sizes = '(min-width: 1024px) 380px, 300px'
+-%}
+{%- unless hide_ring -%}
+  {%- capture looks_html -%}{%- endcapture -%}
+  {%- capture words_html -%}{%- endcapture -%}
+  {%- capture cards_html -%}{%- endcapture -%}
+  {%- capture thumbs_html -%}{%- endcapture -%}
+  {%- for i in (0..ring_last) -%}
+    {%- liquid
+      assign p = nil
+      if i < real_count
+        assign p = ring_collection.products[i]
+      endif
+      assign bg = look_bgs[i]
+      assign fg = look_fgs[i]
+      assign look_image = nil
+      assign cutout = false
+      assign size_option = nil
+      assign quick_add = false
+      if p != blank
+        assign title = p.title
+        assign url = p.url
+        assign title_words = p.title | split: ' '
+        assign short = title_words.first
+        if short == 'The' and title_words.size > 1
+          assign short = title_words[1]
+        endif
+        assign label = p.type | default: world_label
+        assign look_file = 'gk-look-' | append: p.handle | append: '.png'
+        assign look_image = images[look_file]
+        if look_image != blank
+          assign cutout = true
+        else
+          assign look_image = p.featured_image
+        endif
+        for option in p.options_with_values
+          assign option_name = option.name | downcase
+          if option_name == 'size' or option_name == 'sizes'
+            assign size_option = option
+            break
+          endif
+        endfor
+        if p.has_only_default_variant and p.available
+          assign quick_add = true
+          assign has_quick_add = true
+        endif
+        assign v = p.selected_or_first_available_variant
+      else
+        assign title = 'card.coming_soon' | t
+        assign url = fallback_url
+        assign short = 'home.looks.soon_word' | t
+        assign label = world_label
+      endif
+      assign pos = i | plus: 1
+      assign announce = 'home.looks.announce' | t: index: pos, total: ring_n, title: title
+      assign look_loading = 'lazy'
+      if i == 0 or i == 1 or i == ring_last
+        assign look_loading = 'eager'
+      endif
+      assign look_class = 'select-none'
+      unless cutout
+        assign look_class = 'select-none mix-blend-multiply'
+      endunless
+      assign placeholder_name = i | modulo: 6 | plus: 1 | prepend: 'product-'
+    -%}
+    {%- capture looks_html -%}
+      {{- looks_html -}}
+      <a href="{{ url }}" class="gk-look" style="--i: {{ i }}" data-look data-bg="var(--color-{{ bg }})" data-fg="var(--color-{{ fg }})" data-announce="{{ announce | escape }}" aria-label="{{ title | escape }}" draggable="false">
+        <span class="gk-look-fig">
+          {%- if look_image != blank -%}
+            {{ look_image | image_url: width: 800 | image_tag: widths: '400,600,800', sizes: look_sizes, loading: look_loading, alt: '', class: look_class, draggable: 'false' }}
+          {%- else -%}
+            {{ placeholder_name | placeholder_svg_tag }}
+          {%- endif -%}
+        </span>
+        <span class="gk-look-floor" aria-hidden="true"></span>
+      </a>
+    {%- endcapture -%}
+    {%- capture words_html -%}
+      {{- words_html -}}
+      <span class="gk-ring-word{% if i == 0 %} is-active{% endif %}" data-word>{{ short | escape }}</span>
+    {%- endcapture -%}
+    {%- capture thumbs_html -%}
+      {{- thumbs_html -}}
+      {%- assign choose_label = 'home.looks.choose' | t: title: title -%}
+      <button type="button" class="gk-ring-thumb" commandfor="{{ ring_id }}" command="--go" data-index="{{ i }}" data-thumb aria-label="{{ choose_label | escape }}" aria-current="{% if i == 0 %}true{% else %}false{% endif %}">
+        {%- if look_image != blank -%}
+          {{ look_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '', class: look_class }}
+        {%- else -%}
+          {{ placeholder_name | placeholder_svg_tag }}
+        {%- endif -%}
+      </button>
+    {%- endcapture -%}
+    {%- capture cards_html -%}
+      {{- cards_html -}}
+      <article class="gk-look-card flex flex-col border border-border" data-card{% if i > 0 %} inert{% endif %}>
+        <div class="flex min-h-11 items-center justify-between gap-4 border-b border-border px-4 py-2">
+          <p class="type-label">{{ label | escape }}</p>
+          {%- if p != blank and settings.show_prices -%}
+            <p class="type-price text-[15px]">
+              {%- if p.price_varies -%}
+                {%- assign from_price = p.price_min | money_without_trailing_zeros -%}
+                <bdi>{{ 'card.price_from' | t: price: from_price }}</bdi>
+              {%- elsif v.compare_at_price > v.price -%}
+                <span class="sr-only">{{ 'card.sale_price' | t }}</span>
+                <bdi>{{ v.price | money_without_trailing_zeros }}</bdi>
+                <span class="sr-only">{{ 'card.regular_price' | t }}</span>
+                <s class="ms-2"><bdi>{{ v.compare_at_price | money_without_trailing_zeros }}</bdi></s>
+              {%- else -%}
+                <bdi>{{ v.price | money_without_trailing_zeros }}</bdi>
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+        <div class="flex flex-1 flex-col gap-2 px-4 pt-3 pb-4">
+          <h3 class="font-heading text-2xl leading-tight text-pretty lg:text-[1.75rem]">{{ title | escape }}</h3>
+          {%- if p != blank and p.available == false -%}
+            <p class="text-sm">{{ 'card.sold_out' | t }}</p>
+          {%- endif -%}
+          {%- if size_option != blank and size_option.values.size > 0 -%}
+            <ul role="list" class="type-label flex flex-wrap gap-x-3 gap-y-1" aria-label="{{ 'card.sizes_label' | t | escape }}">
+              {%- for value in size_option.values -%}
+                <li>
+                  {%- if value.available -%}
+                    {{ value.name | escape }}
+                  {%- else -%}
+                    <s>{{ value.name | escape }}</s><span class="sr-only"> {{ 'card.sold_out' | t }}</span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+        <div class="grid border-t border-border{% if quick_add %} grid-cols-2{% endif %}">
+          {%- if quick_add -%}
+            {%- assign look_form_id = 'look-add-' | append: ring_world | append: '-' | append: p.id -%}
+            <s-product-form class="block border-e border-border" data-error-message="{{ 'cart.update_error' | t | escape }}">
+              {%- form 'product', p, id: look_form_id, class: 'flex h-full flex-col' -%}
+                <input type="hidden" name="id" value="{{ v.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button
+                  type="submit"
+                  name="add"
+                  class="gk-fill gk-fill-invert type-cta flex h-12 w-full cursor-pointer items-center justify-between gap-3 bg-transparent px-4 text-[13px] motion-safe:transition-[color,opacity,transform] motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+                >
+                  <span>{{ 'card.add_to_bag_text' | t }}<span aria-hidden="true"> +</span></span><span class="sr-only">{{ 'card.add_to_bag_product' | t: title: p.title | escape_once }}</span>
+                </button>
+                <p class="px-4 pb-2 text-sm" role="alert" data-add-to-cart-error hidden></p>
+              {%- endform -%}
+            </s-product-form>
+          {%- endif -%}
+          {%- assign view_label = 'home.looks.view_label' | t: title: title -%}
+          <a href="{{ url }}" class="gk-fill gk-fill-invert type-cta flex h-12 items-center justify-between gap-3 px-4 text-[13px] text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent" aria-label="{{ view_label | escape }}">
+            <span class="gk-underline">{{ 'home.looks.view' | t }}</span><span class="gk-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+    {%- endcapture -%}
+  {%- endfor -%}
+
+  {%- assign roledescription = 'home.looks.roledescription' | t -%}
+  <section class="relative{% if class != blank %} {{ class }}{% endif %}" aria-roledescription="{{ roledescription | escape }}" aria-labelledby="{{ ring_id }}-heading"{% if attributes != blank %} {{ attributes }}{% endif %}>
+    <s-looks-ring
+      id="{{ ring_id }}"
+      class="gk-ring pb-14 lg:pb-0"
+      data-auto="{{ auto_rotate }}"
+      style="--n: {{ ring_n }}; --look-bg: var(--color-{{ look_bgs[0] }}); --look-fg: var(--color-{{ look_fgs[0] }})"
+    >
+      <div class="relative z-10 flex items-end justify-between gap-6 px-margin pt-16 lg:pt-24" data-shift-copy>
+        <div class="min-w-0">{{ content }}</div>
+        <p class="type-label shrink-0 tabular-nums" aria-hidden="true"><span class="gk-ring-num"><span data-ring-num>01</span></span> / {{ n_label }}</p>
+      </div>
+
+      <div class="relative">
+        <div class="gk-ring-stage" data-ring-stage>
+          <div class="gk-ring-words" aria-hidden="true">{{ words_html }}</div>
+          <div class="gk-ring-scene">{{ looks_html }}</div>
+        </div>
+
+        {%- assign prev_label = 'home.looks.previous' | t -%}
+        {%- assign next_label = 'home.looks.next' | t -%}
+        <button type="button" class="gk-ring-btn absolute top-[42%] start-3 z-20 lg:top-auto lg:start-auto lg:bottom-10 lg:end-[calc(var(--spacing-margin)+3.25rem)]" commandfor="{{ ring_id }}" command="--prev" aria-label="{{ prev_label | escape }}" data-ring-ui>
+          <span class="rtl:-scale-x-100" aria-hidden="true">&larr;</span>
+        </button>
+        <button type="button" class="gk-ring-btn absolute top-[42%] end-3 z-20 lg:top-auto lg:bottom-10 lg:end-margin" commandfor="{{ ring_id }}" command="--next" aria-label="{{ next_label | escape }}" data-ring-ui>
+          <span class="rtl:-scale-x-100" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <div class="relative z-20 flex items-center justify-center gap-1.5 px-margin pt-2 lg:absolute lg:bottom-10 lg:end-[calc(var(--spacing-margin)+6.5rem)] lg:px-0 lg:pt-0" role="group" aria-label="{{ 'home.looks.choose_label' | t | escape }}" data-ring-ui>
+          {{ thumbs_html }}
+          <button type="button" class="gk-ring-btn ms-1.5 text-xs" commandfor="{{ ring_id }}" command="--pause" aria-pressed="false" aria-label="{{ 'home.looks.pause' | t | escape }}" data-ring-pause hidden>
+            <span aria-hidden="true">II</span>
+          </button>
+        </div>
+
+        <div class="gk-look-cards relative z-20 mx-margin mt-6 lg:absolute lg:bottom-10 lg:start-margin lg:mx-0 lg:mt-0 lg:w-[23rem]">
+          {{ cards_html }}
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" aria-atomic="true" data-ring-live></p>
+    </s-looks-ring>
+  </section>
+  <script type="module" src="{{ 's-looks-ring.js' | asset_url }}"></script>
+  {%- if has_quick_add -%}
+    <script type="module" src="{{ 's-product-form.js' | asset_url }}"></script>
+  {%- endif -%}
+{%- endunless -%}
+
+{%- comment %} The colour field follows the front look, so the ring exposes no background setting; the world picks the palette list. {% endcomment -%}
+{%- schema %}
+  {
+    "name": "t:blocks.looks_ring",
+    "settings": [
+      {
+        "type": "select",
+        "id": "world",
+        "label": "t:blocks.looks_ring_settings.world",
+        "default": "fashion",
+        "options": [
+          { "value": "fashion", "label": "t:blocks.looks_ring_settings.world_fashion" },
+          { "value": "brushes", "label": "t:blocks.looks_ring_settings.world_brushes" }
+        ]
+      },
+      {
+        "type": "collection",
+        "id": "collection",
+        "label": "t:blocks.looks_ring_settings.collection",
+        "info": "t:blocks.looks_ring_settings.collection_info"
+      },
+      {
+        "type": "checkbox",
+        "id": "auto_rotate",
+        "label": "t:blocks.looks_ring_settings.auto_rotate",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "hide_when_empty",
+        "label": "t:blocks.looks_ring_settings.hide_when_empty",
+        "default": false
+      }
+    ]
+  }
+{% endschema -%}

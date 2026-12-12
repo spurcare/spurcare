@@ -1,0 +1,203 @@
+{%- comment -%}
+  Collection (part 3). The page paints in its world (layout sets body data-world from
+  world-of). Regions: world switch, hero (breadcrumb, giant numeral, H1, standfirst,
+  count), then the live filter form with its sticky ruled bar (category chips from the
+  main menu, count, FILTER, SORT) and the product grid. The form is display: contents
+  so the sticky bar's containing block is <s-live-form>, which also holds the grid;
+  the grid stays outside the <form> because product cards carry their own quick-add forms.
+  Partial names collection-count / -chips / -filters / -grid are contracts with s-live-form.js.
+{%- endcomment -%}
+{%- liquid
+  capture w
+    render 'world-of', of_collection: collection
+  endcapture
+  assign w = w | strip
+  assign numeral = ''
+  assign world_label = ''
+  assign world_collection = nil
+  assign other_collection = nil
+  if w == 'fashion'
+    assign numeral = '01'
+    assign world_label = 'world.fashion' | t
+    assign world_collection = settings.collection_fashion
+    assign other_collection = settings.collection_brushes
+    assign other_label = 'collections.shop_brushes' | t
+  elsif w == 'brushes'
+    assign numeral = '02'
+    assign world_label = 'world.brushes' | t
+    assign world_collection = settings.collection_brushes
+    assign other_collection = settings.collection_fashion
+    assign other_label = 'collections.shop_fashion' | t
+  else
+    assign other_label = 'collections.all_collections' | t
+  endif
+  assign other_url = other_collection.url | default: routes.collections_url
+
+  assign standfirst = collection.description | strip_html | strip | truncatewords: 40
+
+  # The world's top link in the main menu; its children become the category chips.
+  assign world_link = nil
+  if w != 'neutral'
+    for link in linklists['main-menu'].links
+      if link.type == 'collection_link'
+        capture lw
+          render 'world-of', of_collection: link.object
+        endcapture
+        assign lw = lw | strip
+        if lw == w
+          assign world_link = link
+          break
+        endif
+      endif
+    endfor
+  endif
+-%}
+
+{%- capture category_chips -%}
+  <nav aria-label="{{ 'collections.categories_label' | t | escape }}" class="overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ul role="list" class="m-0 flex list-none py-0 pe-0 ps-margin">
+      {%- if world_link != blank -%}
+        {%- liquid
+          assign all_url = world_link.url
+          assign all_current = false
+          if world_link.object.handle == collection.handle
+            assign all_current = true
+          endif
+        -%}
+        <li class="gk-cell shrink-0"><a href="{{ all_url }}" class="gk-cell-link{% if all_current %} is-current{% endif %}"{% if all_current %} aria-current="page"{% endif %}>{{ 'collections.all' | t }}</a></li>
+        {%- for child in world_link.links -%}
+          {%- liquid
+            assign child_current = false
+            if child.current or child.object.handle == collection.handle
+              assign child_current = true
+            endif
+          -%}
+          <li class="gk-cell shrink-0"><a href="{{ child.url }}" class="gk-cell-link{% if child_current %} is-current{% endif %}"{% if child_current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
+        {%- endfor -%}
+      {%- elsif world_collection != blank -%}
+        {%- liquid
+          assign all_current = false
+          if world_collection.handle == collection.handle
+            assign all_current = true
+          endif
+        -%}
+        <li class="gk-cell shrink-0"><a href="{{ world_collection.url }}" class="gk-cell-link{% if all_current %} is-current{% endif %}"{% if all_current %} aria-current="page"{% endif %}>{{ 'collections.all' | t }}</a></li>
+      {%- else -%}
+        <li class="gk-cell shrink-0"><a href="{{ routes.collections_url }}" class="gk-cell-link">{{ 'collections.all' | t }}</a></li>
+        {%- if settings.collection_fashion != blank -%}
+          <li class="gk-cell shrink-0"><a href="{{ settings.collection_fashion.url }}" class="gk-cell-link">{{ 'world.fashion' | t }}</a></li>
+        {%- endif -%}
+        {%- if settings.collection_brushes != blank -%}
+          <li class="gk-cell shrink-0"><a href="{{ settings.collection_brushes.url }}" class="gk-cell-link">{{ 'world.brushes' | t }}</a></li>
+        {%- endif -%}
+      {%- endif -%}
+    </ul>
+  </nav>
+{%- endcapture -%}
+
+{% block 'container', class: 'bg-surface text-on-surface' %}
+  <s-view-event class="block" view-event-trigger="connect" view-event-payload="{{ collection | standard_event_data: 'view' | escape }}">
+    {% render 'world-switch', current: w %}
+
+    <header class="overflow-x-clip border-t border-border px-margin pb-10 pt-4 lg:pb-14">
+      {% render 'breadcrumb', collection: collection %}
+      <div class="mt-6 grid items-end gap-x-8 gap-y-2 lg:mt-10 lg:grid-cols-12">
+        {%- if numeral != '' -%}
+          <p class="type-numeral text-end text-on-surface-secondary lg:order-last lg:col-span-4" aria-hidden="true" data-reveal="fade" style="--d: .1s">{{ numeral }}</p>
+        {%- endif -%}
+        <div class="lg:col-span-8">
+          <p class="type-label text-on-surface-secondary" data-reveal="fade">
+            {%- if world_label != '' -%}{{ world_label }} &middot; {% endif -%}
+            {%- if collection.all_products_count > 0 -%}{{- 'collections.products_count' | t: count: collection.all_products_count -}}{%- else -%}{{- 'collections.list_soon' | t -}}{%- endif -%}
+          </p>
+          <h1 class="type-display mt-4"><span class="block" data-reveal="line"><span class="block">{{ collection.title | escape }}</span></span></h1>
+          {%- if standfirst != blank -%}
+            <p class="mt-6 max-w-[36ch] font-heading text-2xl italic leading-snug text-on-surface lg:mt-8 lg:text-3xl" data-reveal="up" style="--d: .25s">{{ standfirst }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    </header>
+
+    <s-live-form class="block" partial="collection-count,collection-chips,collection-filters,collection-grid" debounce="300" data-collection-id="{{ collection.id }}" data-collection-handle="{{ collection.handle | escape }}" data-updated-message="{{ 'accessibility.results_updated' | t }}" data-error-message="{{ 'accessibility.update_error' | t }}">
+      <form action="{{ collection.url }}" method="get" role="search" aria-label="{{ 'collections.filter' | t }}" class="contents">
+        {% capture collection_filter_trigger %}
+          {% block 'button', commandfor: 'collection-filter-drawer', command: 'show-modal', variant: 'button-ghost', class: 'gk-cell-link rounded-none font-semibold! text-[13px]!' %}{{ 'collections.filter' | t }}{% endblock %}
+        {% endcapture %}
+        {% capture collection_toolbar_submit %}
+          {% block 'button', type: 'submit', variant: 'button-primary', class: 'h-11 rounded-none px-4 type-cta' %}{{ 'collections.show_results' | t }}{% endblock %}
+        {% endcapture %}
+        {% capture collection_filter_close_button %}
+          {%- capture close_attrs -%}aria-label="{{ 'general.close' | t }}"{%- endcapture -%}
+          {% block 'button', commandfor: 'collection-filter-drawer', command: 'close', variant: 'button-ghost', class: 'size-touch-target rounded-none', autofocus: true, attributes: close_attrs %}<span class="inline-flex items-center justify-center size-5" aria-hidden="true">{{- 'icon-x.svg' | inline_asset_content -}}</span>{% endblock %}
+        {% endcapture %}
+        {% capture collection_results_button %}
+          {% block 'button', commandfor: 'collection-filter-drawer', command: 'close', variant: 'button-primary', class: 'h-14 w-full rounded-none type-cta font-semibold!' %}{{ 'collections.show_results' | t }}{% endblock %}
+        {% endcapture %}
+        {% capture collection_drawer_submit %}
+          {% block 'button', type: 'submit', variant: 'button-primary', class: 'h-14 w-full rounded-none type-cta font-semibold!' %}{{ 'collections.show_results' | t }}{% endblock %}
+        {% endcapture %}
+        {% render 'filters', page_type: 'collection', resource: collection, drawer_id: 'collection-filter-drawer', filter_trigger: collection_filter_trigger, toolbar_submit: collection_toolbar_submit, close_button: collection_filter_close_button, show_results_button: collection_results_button, drawer_submit: collection_drawer_submit, chips: category_chips, sticky: true %}
+      </form>
+
+      {%- comment -%} 'collection-grid' is swapped by s-live-form.js; new rows re-enter through s-reveal's MutationObserver. {%- endcomment -%}
+      {% partial 'collection-grid' %}
+        {% paginate collection.products by 24 %}
+          {%- if collection.products.size > 0 -%}
+            <h2 class="sr-only">{{ 'collections.products_heading' | t }}</h2>
+            <div class="overflow-x-clip px-margin pb-20 pt-8 lg:pb-28 lg:pt-12">
+              <ul id="product-grid" role="list" class="gk-grid m-0 grid list-none grid-cols-2 gap-x-3 gap-y-10 p-0 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-16">
+                {%- for product in collection.products -%}
+                  {%- liquid
+                    assign grid_row = forloop.index0 | divided_by: 3
+                    assign grid_col = forloop.index0 | modulo: 3
+                    assign row_odd = grid_row | modulo: 2
+                    assign grid_side = 'left'
+                    if row_odd == 1
+                      assign grid_side = 'right'
+                    endif
+                    assign grid_eager = false
+                    if forloop.index <= 3
+                      assign grid_eager = true
+                    endif
+                  -%}
+                  <li data-reveal="{{ grid_side }}" style="--i: {{ grid_col }}">
+                    <s-view-event class="block" view-event-trigger="intersect" view-event-payload="{{ product | standard_event_data: 'view', context: 'collection' | escape }}">
+                      {% block 'product-card', card_product: product, index: forloop.index0, sizes: '(min-width: 1024px) 31vw, 48vw', eager: grid_eager, heading_tag: 'h3' %}{% endblock %}
+                    </s-view-event>
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {% block 'pagination', paginate: paginate, class: 'mt-14 lg:mt-20' %}{% endblock %}
+            </div>
+          {%- elsif collection.all_products_count > 0 -%}
+            <div class="flex flex-col items-center gap-6 px-margin py-24 text-center">
+              <p class="type-h3">{{ 'collections.filtered_empty' | t }}</p>
+              {% block 'button', url: collection.url, variant: 'button-outline', class: 'gk-fill type-cta font-semibold! h-14 rounded-none border px-7' %}{{ 'collections.clear_all' | t }}{% endblock %}
+            </div>
+          {%- else -%}
+            <div class="px-margin pb-20 pt-10 lg:pb-28">
+              <div class="mb-10 grid items-end gap-6 border-b border-border pb-8 lg:grid-cols-12">
+                <h2 class="type-h2 lg:col-span-7"><span class="block" data-reveal="line"><span class="block">{{ 'collections.empty_heading' | t }}</span></span></h2>
+                <div class="flex flex-col items-start gap-5 lg:col-span-5" data-reveal="up" style="--d: .2s">
+                  <p class="text-lg text-on-surface-secondary">{{ 'collections.empty_body' | t }}</p>
+                  {% block 'button', url: other_url, variant: 'button-outline', class: 'gk-fill type-cta font-semibold! h-14 rounded-none border px-7 gap-6' %}<span>{{ other_label }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>{% endblock %}
+                </div>
+              </div>
+              <ul role="list" class="gk-grid m-0 grid list-none grid-cols-2 gap-x-3 gap-y-10 p-0 lg:grid-cols-3 lg:gap-x-6">
+                {%- for i in (1..3) -%}
+                  <li data-reveal="card" style="--i: {{ forloop.index0 }}"{% if forloop.last %} class="max-lg:hidden"{% endif %}>
+                    {% block 'product-card', world: w, index: forloop.index0, heading_tag: 'h3' %}{% endblock %}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        {% endpaginate %}
+      {% endpartial %}
+    </s-live-form>
+  </s-view-event>
+
+  <script type="application/ld+json">
+    {{ collection | structured_data }}
+  </script>
+{% endblock %}

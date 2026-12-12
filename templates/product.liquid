@@ -1,0 +1,428 @@
+{%- comment -%}
+  Product (part 3). Paints in the product's world (layout sets body data-world).
+  Desktop: gallery stacked in 7 columns (slides in from the start side, the first
+  plate wipes), info in 5 (slides in from the end side, sticky; s-reveal.js turns its
+  top negative when it is taller than the viewport). Mobile: swipe gallery with an
+  "01 / 04" counter, then the info, and a fixed add bar once the main button scrolls away.
+
+  Contracts kept from the base product form:
+  - 'product-title' and 'product-form' are the partials s-variant-picker.js fetches on a
+    variant change. The H1 lives outside them so it never replays its entrance.
+  - {% form 'product' %} with the sole input[name="id"]; on a multi-variant product with no
+    ?variant= the id is empty, no size is pre-checked and the button reads "Select a size"
+    (s-product-form.js adds nothing without an id). Choosing a size fetches ?variant=, so
+    the server renders the checked chip and the priced ADD TO BAG.
+  - Title-block rows (.gk-in) and rules (.gk-in-rule) enter with the info column's reveal;
+    re-rendered rows land inside an already revealed column, so they never replay.
+{%- endcomment -%}
+{%- liquid
+  assign product_title = product.title
+  if product_title == blank
+    assign product_title = 'product.placeholder_title' | t
+  endif
+
+  capture w
+    render 'world-of', of_product: product
+  endcapture
+  assign w = w | strip
+  assign world_label = ''
+  if w == 'fashion'
+    assign world_label = 'world.fashion' | t
+    assign other_world = 'brushes'
+    assign other_collection = settings.collection_brushes
+    assign other_numeral = '02'
+    assign other_label = 'world.brushes' | t
+    assign other_body = 'product.other_world_body_brushes' | t
+    assign other_cta = 'product.other_world_shop_brushes' | t
+  else
+    if w == 'brushes'
+      assign world_label = 'world.brushes' | t
+    endif
+    assign other_world = 'fashion'
+    assign other_collection = settings.collection_fashion
+    assign other_numeral = '01'
+    assign other_label = 'world.fashion' | t
+    assign other_body = 'product.other_world_body_fashion' | t
+    assign other_cta = 'product.other_world_shop_fashion' | t
+  endif
+  assign other_url = other_collection.url | default: routes.collections_url
+  assign ship_amount = settings.free_shipping_threshold | default: 50 | times: 100 | money_without_trailing_zeros
+
+  assign current_variant = product.selected_or_first_available_variant
+  assign needs_choice = false
+  assign selection_made = true
+  if product.has_only_default_variant == false and product.selected_variant == blank
+    assign needs_choice = true
+    assign selection_made = false
+  endif
+  assign has_size_option = false
+  for option in product.options_with_values
+    assign option_key = option.name | downcase
+    if option_key contains 'size'
+      assign has_size_option = true
+    endif
+  endfor
+  if has_size_option
+    assign choose_label = 'product.select_size' | t
+  else
+    assign choose_label = 'product.select_option' | t
+  endif
+
+  assign media_count = product.media.size
+  assign gallery_sizes = '(min-width: 1024px) 58vw, 100vw'
+-%}
+
+{% block 'container', class: 'overflow-x-clip' %}
+  <s-view-event class="block" view-event-trigger="connect" view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
+    {% render 'world-switch', current: w, class: 'lg:hidden' %}
+    <div class="lg:grid lg:grid-cols-12 lg:gap-x-12">
+      {%- comment -%} Gallery {%- endcomment -%}
+      <s-product-image-zoom class="block lg:col-span-7" data-reveal="left">
+        <div
+          data-product-gallery
+          {% if product.media != blank %}role="region" aria-label="{{ product_title | escape }}"{% endif %}
+          class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-2 lg:overflow-visible lg:snap-none"
+        >
+          {%- if product.media == blank -%}
+            <div class="relative aspect-[4/5] w-full shrink-0 bg-plate text-ink" data-reveal="plate">
+              <span class="absolute inset-0 grid place-items-center">{{ 'product-1' | placeholder_svg_tag: 'gk-placeholder' }}</span>
+            </div>
+          {%- endif -%}
+          {%- for media in product.media -%}
+            <div class="w-full shrink-0 snap-start"{% if forloop.first %} data-reveal="plate"{% endif %}>
+              {%- if media.media_type == 'image' -%}
+                {%- liquid
+                  assign image_label = media.alt | default: media.preview_image.alt | default: product_title
+                  assign zoom_dialog_id = 'product-image-zoom-' | append: media.id
+                -%}
+                <div class="relative aspect-[4/5] overflow-hidden bg-plate">
+                  <button
+                    type="button"
+                    commandfor="{{ zoom_dialog_id }}"
+                    command="show-modal"
+                    data-zoom-preload
+                    aria-haspopup="dialog"
+                    aria-controls="{{ zoom_dialog_id }}"
+                    aria-label="{{ 'product.view_image' | t: title: image_label | escape }}"
+                    class="group absolute inset-0 block size-full cursor-zoom-in bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+                  >
+                    {%- if forloop.first -%}
+                      {% block 'image', image: media, alt: image_label, sizes: gallery_sizes, widths: '480,750,1000,1300,1600,2000', class: 'size-full object-cover motion-safe:transition-[scale] motion-safe:duration-700 motion-safe:group-hover:scale-[1.03]', attributes: 'loading="eager" fetchpriority="high"' %}{% endblock %}
+                    {%- else -%}
+                      {% block 'image', image: media, alt: image_label, sizes: gallery_sizes, widths: '480,750,1000,1300,1600,2000', class: 'size-full object-cover motion-safe:transition-[scale] motion-safe:duration-700 motion-safe:group-hover:scale-[1.03]', attributes: 'loading="lazy"' %}{% endblock %}
+                    {%- endif -%}
+                  </button>
+                </div>
+              {%- elsif media.media_type == 'video' -%}
+                <div class="aspect-[4/5] overflow-hidden bg-plate">
+                  {% block 'video', video: media, class: 'size-full object-cover' %}{% endblock %}
+                </div>
+              {%- elsif media.media_type == 'external_video' -%}
+                {%- liquid
+                  assign external_youtube_id = ''
+                  assign external_vimeo_id = ''
+                  if media.host == 'youtube'
+                    assign external_youtube_id = media.external_id
+                  elsif media.host == 'vimeo'
+                    assign external_vimeo_id = media.external_id
+                  endif
+                  assign external_video_label = media.alt | default: media.preview_image.alt | default: product_title
+                -%}
+                <div class="aspect-[4/5] overflow-hidden bg-plate">
+                  {% block 'video', youtube_id: external_youtube_id, vimeo_id: external_vimeo_id, class: 'size-full object-cover' %}
+                    {% block 'image', fallback_image: media.preview_image, alt: external_video_label, sizes: gallery_sizes, placeholder_kind: 'surface', attributes: 'loading="lazy"' %}{% endblock %}
+                  {% endblock %}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- comment -%} Mobile counter, kept in step by s-product-image-zoom.js. {%- endcomment -%}
+        {%- assign counter_total = media_count | at_least: 1 -%}
+        <p class="type-label flex items-center justify-between px-margin pt-3 text-on-surface-secondary lg:hidden" aria-hidden="true">
+          <span><span class="text-on-surface" data-gallery-index>01</span> / {% if counter_total < 10 %}0{% endif %}{{ counter_total }}</span>
+          {%- if media_count > 1 -%}<span>{{ 'product.gallery_swipe' | t }} <span class="inline-block rtl:-scale-x-100">&rarr;</span></span>{%- endif -%}
+        </p>
+
+        {%- assign zoom_widths = '750,1100,1500,2000,2400' | split: ',' -%}
+        {% for media in product.media %}
+          {%- if media.media_type == 'image' -%}
+            {%- liquid
+              assign zoom_image = media.preview_image | default: media
+              assign image_label = media.alt | default: zoom_image.alt | default: product_title
+              assign zoom_dialog_id = 'product-image-zoom-' | append: media.id
+              assign zoom_title_id = zoom_dialog_id | append: '-title'
+            -%}
+            {%- capture zoom_srcset -%}
+              {%- for width in zoom_widths -%}
+                {%- assign image_width = width | strip | plus: 0 -%}
+                {{ zoom_image | image_url: width: image_width }} {{ image_width }}w{%- unless forloop.last -%},{%- endunless -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            <s-dialog>
+              <dialog id="{{ zoom_dialog_id }}" class="overlay-panel [--panel-backdrop:transparent] fixed inset-0 w-screen h-dvh rounded-none bg-plate text-ink shadow-none" aria-labelledby="{{ zoom_title_id }}">
+                <div class="relative flex size-full items-center justify-center">
+                  <h2 id="{{ zoom_title_id }}" class="sr-only">{{ 'product.image_zoom' | t }}</h2>
+                  {%- capture zoom_close_button_attrs -%}aria-label="{{ 'general.close' | t | escape }}"{%- endcapture -%}
+                  {% block 'button', commandfor: zoom_dialog_id, command: 'close', variant: 'button-ghost', class: 'absolute z-10 size-touch-target rounded-none border border-ink bg-paper text-ink hover:bg-ink hover:text-paper inset-bs-[max(1rem,var(--safe-area-inset-top))] inset-e-[max(1rem,var(--safe-area-inset-inline-end))]', attributes: zoom_close_button_attrs %}<span class="inline-flex items-center justify-center shrink-0 size-5" aria-hidden="true">{{- 'icon-x.svg' | inline_asset_content -}}</span>{% endblock %}
+                  <img
+                    src="{{ zoom_image | image_url: width: 1500 }}"
+                    srcset="{{ zoom_srcset | strip }}"
+                    sizes="100vw"
+                    loading="lazy"
+                    alt="{{ image_label | escape }}"
+                    width="{{ zoom_image.width }}"
+                    height="{{ zoom_image.height }}"
+                    class="size-full object-contain"
+                    data-zoom-image
+                  >
+                </div>
+              </dialog>
+            </s-dialog>
+          {%- endif -%}
+        {% endfor %}
+      </s-product-image-zoom>
+
+      {%- comment -%} Info {%- endcomment -%}
+      <div class="px-margin pb-16 pt-6 lg:sticky lg:top-[var(--sticky-top,3.5rem)] lg:col-span-5 lg:self-start lg:pb-20 lg:ps-0 lg:pt-10" data-reveal="right" data-sticky-info>
+        {% render 'breadcrumb', product: product %}
+        <h1 class="mt-5 font-heading text-[clamp(2.5rem,4.4vw,4.5rem)] font-normal leading-[0.95] text-balance text-on-surface lg:mt-8">
+          <span class="block" data-reveal="line" style="--d: .2s"><span class="block">{{ product_title | escape }}</span></span>
+        </h1>
+
+        {%- comment -%} 'product-title' (price) is re-rendered by s-variant-picker.js; keep the name. {%- endcomment -%}
+        {% partial 'product-title' %}
+          {%- if settings.show_prices -%}
+            <p class="type-price mt-4 text-xl text-on-surface" data-product-price>
+              {%- if current_variant.compare_at_price > current_variant.price -%}
+                <span class="sr-only">{{ 'card.sale_price' | t }}</span>
+                <bdi class="text-sale">{{ current_variant.price | money_without_trailing_zeros }}</bdi>
+                <span class="sr-only">{{ 'card.regular_price' | t }}</span>
+                <s class="ms-3 text-compare"><bdi>{{ current_variant.compare_at_price | money_without_trailing_zeros }}</bdi></s>
+              {%- else -%}
+                <bdi>{{ current_variant.price | money_without_trailing_zeros }}</bdi>
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+        {% endpartial %}
+
+        <s-product-form class="mt-8 block" data-product-form data-product-id="{{ product.id }}" data-error-message="{{ 'cart.update_error' | t | escape }}">
+          {%- comment -%} === PRODUCT FORM (commerce-critical) ===
+            'product-form' is swapped by s-variant-picker.js on variant change. The partial name,
+            the {% form %} tag and the hidden input[name="id"] are load-bearing. {%- endcomment -%}
+          {% partial 'product-form' %}
+            <script type="application/json" data-product-view-payload>{{ product | standard_event_data: 'view' }}</script>
+            {%- assign product_form_error_id = 'product-form-error-' | append: product.id -%}
+            {% form 'product', product %}
+              <div class="border border-border">
+                <dl class="gk-in grid grid-cols-2" style="--r: 0">
+                  <div class="px-5 py-4">
+                    <dt class="type-label text-on-surface-secondary">{{ 'product.category' | t }}</dt>
+                    <dd class="type-label mt-1.5 text-on-surface">{{ product.type | default: world_label | default: '&mdash;' }}</dd>
+                  </div>
+                  <div class="border-s border-border px-5 py-4">
+                    <dt class="type-label text-on-surface-secondary">{{ 'product.world' | t }}</dt>
+                    <dd class="type-label mt-1.5 text-on-surface">{{ world_label | default: '&mdash;' }}</dd>
+                  </div>
+                </dl>
+
+                {%- if product.has_only_default_variant == false -%}
+                  <span class="gk-in-rule block h-px bg-border" style="--r: 1" aria-hidden="true"></span>
+                  <s-variant-picker class="block" data-updated-message="{{ 'accessibility.variant_updated' | t }}" data-error-message="{{ 'accessibility.update_error' | t | escape }}" data-product-id="{{ product.id }}" data-product-title="{{ product.title | escape }}" data-product-handle="{{ product.handle }}">
+                    {%- for option in product.options_with_values -%}
+                      {%- assign option_key = option.name | downcase -%}
+                      {%- unless forloop.first -%}<span class="gk-in-rule block h-px bg-border" style="--r: 2" aria-hidden="true"></span>{%- endunless -%}
+                      <div class="gk-in relative px-5 py-5"{% if forloop.first %} id="product-options"{% endif %} style="--r: {{ forloop.index }}">
+                        {%- if option_key contains 'size' -%}
+                          <button type="button" commandfor="size-guide" command="show-modal" aria-haspopup="dialog" aria-controls="size-guide" class="absolute end-2 top-2 inline-flex min-h-11 cursor-pointer items-center px-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-surface underline decoration-1 underline-offset-4 hover:text-on-surface-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">{{ 'product.size_guide' | t }}</button>
+                        {%- endif -%}
+                        {%- block 'variant-picker', product: product, option: option, option_type: 'chips', selection_made: selection_made -%}{%- endblock -%}
+                      </div>
+                    {%- endfor -%}
+                    <p data-variant-picker-error hidden class="px-5 pb-4 text-sm text-critical">{{ 'accessibility.update_error' | t }}</p>
+                  </s-variant-picker>
+                {%- endif -%}
+                {%- comment -%} The sole submitted variant id; empty until a choice is made on a multi-variant product. {%- endcomment -%}
+                <input type="hidden" name="id" value="{% unless needs_choice %}{{ current_variant.id }}{% endunless %}">
+
+                <span class="gk-in-rule block h-px bg-border" style="--r: 3" aria-hidden="true"></span>
+                <div class="gk-in flex items-center justify-between gap-4 py-1.5 pe-1.5 ps-5" style="--r: 4">
+                  <label for="product-quantity" class="type-label text-on-surface-secondary">{{ 'product.quantity' | t }}</label>
+                  {%- liquid
+                    assign qty_min = current_variant.quantity_rule.min | default: 1
+                    assign qty_max = current_variant.quantity_rule.max
+                    assign qty_step = current_variant.quantity_rule.increment | default: 1
+                  -%}
+                  {% block 'quantity-selector', id: 'product-quantity', name: 'quantity', value: qty_min, min: qty_min, max: qty_max, step: qty_step, class: 'border border-border' %}{% endblock %}
+                </div>
+
+                <span class="gk-in-rule block h-px bg-border" style="--r: 5" aria-hidden="true"></span>
+                <div class="gk-in" style="--r: 5">
+                  {%- capture add_button_attrs -%}aria-describedby="{{ product_form_error_id }}"{%- endcapture -%}
+                  {%- if needs_choice and product.available -%}
+                    {% block 'button', type: 'button', variant: 'button-primary', disabled: true, class: 'type-cta font-semibold! h-14 w-full rounded-none', attributes: add_button_attrs %}{{ choose_label }}{% endblock %}
+                  {%- elsif current_variant.available and needs_choice == false -%}
+                    {% block 'button', type: 'submit', name: 'add', variant: 'button-primary', class: 'gk-fill type-cta font-semibold! h-14 w-full gap-3 rounded-none', attributes: add_button_attrs %}
+                      <span>{{ 'product.add_to_cart' | t }}</span>
+                      {%- if settings.show_prices -%}<span aria-hidden="true">&mdash;</span><bdi class="type-price">{{ current_variant.price | money_without_trailing_zeros }}</bdi>{%- endif -%}
+                    {% endblock %}
+                  {%- else -%}
+                    {% block 'button', type: 'button', inert: true, variant: 'button-primary', class: 'type-cta font-semibold! h-14 w-full rounded-none', disabled: true %}{{ 'product.sold_out' | t }}{% endblock %}
+                  {%- endif -%}
+                </div>
+
+                <span class="gk-in-rule block h-px bg-border" style="--r: 6" aria-hidden="true"></span>
+                <div class="gk-in flex items-center justify-between gap-4 py-2 pe-4 ps-5" style="--r: 6">
+                  <span class="type-label text-on-surface-secondary">{{ 'product.signed' | t }}</span>
+                  {% render 'signature', class: 'h-9 w-auto text-on-surface' %}
+                </div>
+              </div>
+
+              <p id="{{ product_form_error_id }}" data-add-to-cart-error role="alert" hidden class="mt-3 text-sm text-critical"></p>
+
+              {%- if needs_choice -%}
+                <noscript>
+                  <div class="mt-4 flex flex-col gap-3">
+                    <label for="product-variant-fallback" class="type-label">{{ choose_label }}</label>
+                    <select id="product-variant-fallback" name="id">
+                      {%- for v in product.variants -%}
+                        <option value="{{ v.id }}"{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}</option>
+                      {%- endfor -%}
+                    </select>
+                    <button type="submit" name="add" class="type-cta h-14 w-full cursor-pointer bg-interactive text-interactive-text">{{ 'product.add_to_cart' | t }}</button>
+                  </div>
+                </noscript>
+              {%- else -%}
+                <div class="mt-3 [--shopify-accelerated-checkout-button-block-size:3.5rem] [--shopify-accelerated-checkout-button-border-radius:0px] [--shopify-accelerated-checkout-button-box-shadow:none] [--shopify-accelerated-checkout-skeleton-background-color:var(--color-surface-secondary)]">
+                  {{ form | payment_button }}
+                </div>
+              {%- endif -%}
+
+              {%- comment -%} Mobile add bar: fixed, shown by html[data-gk-sticky] (s-reveal.js) once [data-sticky-anchor] has scrolled away; hidden at the footer. {%- endcomment -%}
+              <div class="gk-sticky-bar fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-border bg-surface pb-(--safe-area-inset-bottom) text-on-surface lg:hidden">
+                <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-margin py-2">
+                  <p class="truncate font-heading text-lg leading-tight">{{ product_title | escape }}</p>
+                  {%- if settings.show_prices -%}<p class="type-price text-sm text-on-surface-secondary"><bdi>{{ current_variant.price | money_without_trailing_zeros }}</bdi></p>{%- endif -%}
+                </div>
+                {%- if needs_choice and product.available -%}
+                  {% block 'button', url: '#product-options', variant: 'button-primary', class: 'type-cta font-semibold! h-14 shrink-0 rounded-none px-5 text-[13px]!' %}{{ choose_label }}{% endblock %}
+                {%- elsif current_variant.available and needs_choice == false -%}
+                  {% block 'button', type: 'submit', name: 'add', variant: 'button-primary', class: 'type-cta font-semibold! h-14 shrink-0 rounded-none px-6 text-[13px]!' %}{{ 'product.add_to_cart' | t }}{% endblock %}
+                {%- endif -%}
+              </div>
+            {% endform %}
+          {% endpartial %}
+        </s-product-form>
+        <span class="block h-px" data-sticky-anchor aria-hidden="true"></span>
+
+        <p class="type-label mt-6 flex items-start gap-3 text-on-surface-secondary"><span class="mt-[0.35em] size-1.5 shrink-0 bg-current" aria-hidden="true"></span><span>{% if settings.show_prices %}{{ 'product.delivery' | t: amount: ship_amount }}{% else %}{{ 'product.delivery_plain' | t }}{% endif %}</span></p>
+
+        <h2 class="sr-only">{{ 'product.details' | t }}</h2>
+        <div class="mt-10 border-t border-border">
+          {%- if product.description != blank -%}
+            <details class="gk-acc group border-b border-border">
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-[13px] font-semibold uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                <span>{{ 'product.description' | t }}</span>
+                <span class="relative size-3 shrink-0" aria-hidden="true"><span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current"></span><span class="absolute inset-y-0 start-1/2 w-px -translate-x-1/2 bg-current motion-safe:transition-[scale] motion-safe:duration-300 group-open:scale-y-0"></span></span>
+              </summary>
+              <div class="gk-acc-body pb-8">
+                {% block 'richtext', text: product.description, class: 'gk-prose text-[15px]!' %}{% endblock %}
+              </div>
+            </details>
+          {%- endif -%}
+          <details class="gk-acc group border-b border-border">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-[13px] font-semibold uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+              <span>{{ 'product.shipping_heading' | t }}</span>
+              <span class="relative size-3 shrink-0" aria-hidden="true"><span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current"></span><span class="absolute inset-y-0 start-1/2 w-px -translate-x-1/2 bg-current motion-safe:transition-[scale] motion-safe:duration-300 group-open:scale-y-0"></span></span>
+            </summary>
+            <div class="gk-acc-body flex flex-col items-start gap-4 pb-8 text-[15px] leading-relaxed">
+              <p class="text-on-surface-secondary">{% if settings.show_prices %}{{ 'product.shipping_body' | t: amount: ship_amount }}{% else %}{{ 'product.shipping_body_plain' | t }}{% endif %}</p>
+              {%- assign shipping_page = pages['shipping-returns'] -%}
+              {%- if shipping_page != blank -%}
+                <a href="{{ shipping_page.url }}" class="inline-flex min-h-11 items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-surface no-underline"><span class="gk-underline">{{ 'product.shipping_link' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></a>
+              {%- endif -%}
+            </div>
+          </details>
+        </div>
+
+        {%- comment -%} Size guide: outside the swapped partial so it survives variant changes. {%- endcomment -%}
+        {%- if has_size_option -%}
+          <s-dialog class="block">
+            <dialog id="size-guide" aria-labelledby="size-guide-title" class="overlay-panel [--panel-closed-transform:translateX(100%)] rtl:[--panel-closed-transform:translateX(-100%)] [:where(&)]:fixed [:where(&)]:inset-y-0 [:where(&)]:inset-e-0 [:where(&)]:inset-s-auto [:where(&)]:w-screen [:where(&)]:h-full [:where(&)]:pt-(--safe-area-inset-top) [:where(&)]:pb-(--safe-area-inset-bottom) min-[480px]:[:where(&)]:w-drawer-width rounded-none bg-surface text-on-surface">
+              <div class="flex h-full flex-col">
+                <div class="flex shrink-0 items-center border-b border-border py-2 pe-2 ps-5">
+                  <h2 id="size-guide-title" class="flex-1 font-heading text-3xl">{{ 'product.size_guide_heading' | t }}</h2>
+                  {%- capture guide_close_attrs -%}aria-label="{{ 'general.close' | t | escape }}"{%- endcapture -%}
+                  {% block 'button', commandfor: 'size-guide', command: 'close', variant: 'button-ghost', class: 'size-touch-target rounded-none', autofocus: true, attributes: guide_close_attrs %}<span class="inline-flex size-5 items-center justify-center" aria-hidden="true">{{- 'icon-x.svg' | inline_asset_content -}}</span>{% endblock %}
+                </div>
+                <div class="flex-1 overflow-y-auto p-5">
+                  <p class="text-[15px] leading-relaxed text-on-surface-secondary">{{ 'product.size_guide_body' | t }}</p>
+                  <div class="gk-prose mt-6">{{ 'product.size_guide_table_html' | t }}</div>
+                </div>
+              </div>
+            </dialog>
+          </s-dialog>
+        {%- endif -%}
+      </div>
+    </div>
+  </s-view-event>
+
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+  <script type="module" src="{{ 's-product-image-zoom.js' | asset_url }}"></script>
+  <script type="module" src="{{ 's-variant-picker.js' | asset_url }}"></script>
+  <script type="module" src="{{ 's-product-form.js' | asset_url }}"></script>
+  <script type="module" src="{{ 's-dialog.js' | asset_url }}"></script>
+{% endblock %}
+
+{%- capture other_attrs -%}data-world="{{ other_world }}" aria-labelledby="other-world-heading"{%- endcapture -%}
+{% block 'container', class: 'overflow-x-clip border-t border-border bg-surface px-margin py-16 text-on-surface lg:py-24', attributes: other_attrs %}
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-x-12">
+    <div class="flex flex-col items-start gap-6 lg:col-span-4">
+      <p class="type-label text-on-surface-secondary" data-reveal="fade">{{ other_numeral }} / {{ other_label }}</p>
+      <h2 id="other-world-heading" class="type-h2"><span class="block" data-reveal="line"><span class="block">{{ 'product.other_world_heading' | t }}</span></span></h2>
+      <p class="font-heading text-2xl italic leading-snug" data-reveal="up" style="--d: .2s">{{ other_body }}</p>
+      <div data-reveal="up" style="--d: .3s">
+        {% block 'button', url: other_url, variant: 'button-outline', class: 'gk-fill type-cta font-semibold! h-14 gap-6 rounded-none border px-7' %}<span>{{ other_cta }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>{% endblock %}
+      </div>
+    </div>
+    <ul role="list" class="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-10 p-0 lg:col-span-8 lg:gap-x-6" data-reveal-group="card">
+      {%- assign other_shown = 0 -%}
+      {%- if other_collection != blank -%}
+        {%- for p in other_collection.products limit: 2 -%}
+          <li>{% block 'product-card', card_product: p, index: forloop.index0, sizes: '(min-width: 1024px) 30vw, 48vw', heading_tag: 'h3' %}{% endblock %}</li>
+          {%- assign other_shown = other_shown | plus: 1 -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if other_shown < 2 -%}
+        {%- assign other_missing = 2 | minus: other_shown -%}
+        {%- for i in (1..other_missing) -%}
+          {%- assign placeholder_index = other_shown | plus: forloop.index0 -%}
+          <li>{% block 'product-card', world: other_world, index: placeholder_index, heading_tag: 'h3' %}{% endblock %}</li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+{% endblock %}
+
+{%- capture recs_url -%}{{ routes.product_recommendations_url }}?product_id={{ product.id }}&limit=4&intent=related{%- endcapture -%}
+{% block 'container', tag: 'div', class: 'overflow-x-clip bg-surface text-on-surface' %}
+  <s-recommendations class="block" data-url="{{ recs_url | escape }}">
+    {%- comment -%} 'product-recommendations' is a contract with s-recommendations.js: empty on the product page itself, filled when the page renders through the recommendations URL. {%- endcomment -%}
+    {% partial 'product-recommendations' %}
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        <section class="border-t border-border px-margin py-16 lg:py-24" aria-labelledby="recommendations-heading" data-recommendations-ready>
+          <h2 id="recommendations-heading" class="type-h2"><span class="block" data-reveal="line"><span class="block">{{ 'product.recommendations_heading' | t }}</span></span></h2>
+          <ul role="list" class="m-0 mt-10 grid list-none grid-cols-2 gap-x-3 gap-y-10 p-0 lg:mt-14 lg:grid-cols-4 lg:gap-x-6" data-reveal-group="card">
+            {%- for p in recommendations.products -%}
+              <li>{% block 'product-card', card_product: p, index: forloop.index0, sizes: '(min-width: 1024px) 23vw, 48vw', heading_tag: 'h3' %}{% endblock %}</li>
+            {%- endfor -%}
+          </ul>
+        </section>
+      {%- endif -%}
+    {% endpartial %}
+  </s-recommendations>
+  <script type="module" src="{{ 's-recommendations.js' | asset_url }}"></script>
+{% endblock %}

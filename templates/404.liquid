@@ -1,0 +1,42 @@
+{%- comment -%}
+  404 (part 3): neutral headline, then two big link blocks that each paint their own world:
+  Fashion (Ink) slides in from the start side, Brushes (Blush) from the end side.
+{%- endcomment -%}
+{%- liquid
+  assign fashion_url = settings.collection_fashion.url | default: routes.collections_url
+  assign brushes_url = settings.collection_brushes.url | default: routes.collections_url
+-%}
+{% block 'container', class: 'overflow-x-clip' %}
+  <div class="px-margin pb-12 pt-12 lg:pb-16 lg:pt-20">
+    <p class="type-label text-on-surface-secondary" data-reveal="fade">{{ '404.title_accessible' | t }}</p>
+    <h1 class="type-display mt-5 max-w-[14ch]"><span class="block" data-reveal="line"><span class="block">{{ '404.heading' | t }}</span></span></h1>
+    <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-on-surface-secondary" data-reveal="up" style="--d: .25s">{{ '404.body' | t }}</p>
+  </div>
+
+  <ul role="list" class="m-0 grid list-none border-t border-border p-0 md:grid-cols-2">
+    <li data-world="fashion" class="bg-surface text-on-surface" data-reveal="left">
+      <a href="{{ fashion_url }}" class="group flex min-h-[52svh] flex-col justify-between gap-12 p-margin py-8 text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-accent md:min-h-[64svh] lg:py-12">
+        <span class="type-numeral text-on-surface-secondary motion-safe:transition-colors motion-safe:duration-500 [@media(hover:hover)]:group-hover:text-on-surface" aria-hidden="true">01</span>
+        <span class="flex flex-col gap-4">
+          <span class="type-h2">{{ 'world.fashion' | t }}</span>
+          <span class="font-heading text-xl italic lg:text-2xl">{{ '404.fashion_line' | t }}</span>
+          <span class="mt-4 inline-flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.06em]"><span class="gk-underline">{{ '404.enter' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></span>
+        </span>
+      </a>
+    </li>
+    <li data-world="brushes" class="bg-surface text-on-surface" data-reveal="right">
+      <a href="{{ brushes_url }}" class="group flex min-h-[52svh] flex-col justify-between gap-12 p-margin py-8 text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-accent md:min-h-[64svh] lg:py-12">
+        <span class="type-numeral text-on-surface-secondary motion-safe:transition-colors motion-safe:duration-500 [@media(hover:hover)]:group-hover:text-on-surface" aria-hidden="true">02</span>
+        <span class="flex flex-col gap-4">
+          <span class="type-h2">{{ 'world.brushes' | t }}</span>
+          <span class="font-heading text-xl italic lg:text-2xl">{{ '404.brushes_line' | t }}</span>
+          <span class="mt-4 inline-flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.06em]"><span class="gk-underline">{{ '404.enter' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="flex justify-center border-t border-border px-margin py-8">
+    <a href="{{ routes.search_url }}" class="inline-flex min-h-11 items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-on-surface no-underline"><span class="gk-underline">{{ '404.search_link' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></a>
+  </div>
+{% endblock %}

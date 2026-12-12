@@ -1,0 +1,124 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Base",
+    "theme_version": "1.0.0",
+    "theme_author": "Shopify",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "t:settings.colors",
+    "settings": [
+      {
+        "type": "color_palette",
+        "id": "color_palette",
+        "default": {
+          "surface": "#E4E2DC",
+          "on_surface": "#141414",
+          "surface_2": "#C9C6BF",
+          "accent": "#9E2B25",
+          "interactive": "#141414"
+        }
+      },
+      { "type": "header", "content": "t:settings.world_colors" },
+      { "type": "paragraph", "content": "t:settings.world_colors_info" },
+      { "type": "color", "id": "color_chalk", "label": "t:settings.color_chalk", "default": "#F2F0EB" },
+      { "type": "color", "id": "color_blush", "label": "t:settings.color_blush", "default": "#E5C3C6" },
+      { "type": "color", "id": "color_powder", "label": "t:settings.color_powder", "default": "#F1E1E2" },
+      { "type": "color", "id": "color_graphite", "label": "t:settings.color_graphite", "default": "#5C5A55" },
+      { "type": "color", "id": "color_stone", "label": "t:settings.color_stone", "default": "#9A978F" },
+      { "type": "color", "id": "color_mulberry", "label": "t:settings.color_mulberry", "default": "#5A4B4D" },
+      { "type": "color", "id": "color_sand", "label": "t:settings.color_sand", "default": "#B8A88A" }
+    ]
+  },
+  {
+    "name": "t:settings.fonts",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "type_primary_font",
+        "default": "host_grotesk_n4",
+        "label": "t:typography.primary_font"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "default": "bodoni_moda_n4",
+        "label": "t:typography.secondary_font"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_mono_font",
+        "default": "geist_mono_n4",
+        "label": "t:typography.mono_font",
+        "info": "t:typography.mono_font_info"
+      }
+    ]
+  },
+  {
+    "name": "t:settings.border_radius",
+    "settings": [
+      {
+        "type": "select",
+        "id": "border_radius_buttons",
+        "label": "t:general.buttons",
+        "default": "sharp",
+        "options": [
+          { "value": "sharp", "label": "t:general.sharp" },
+          { "value": "rounded", "label": "t:general.rounded" },
+          { "value": "pill", "label": "t:general.pill" }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "border_radius_cards",
+        "label": "t:general.cards",
+        "default": "sharp",
+        "options": [
+          { "value": "sharp", "label": "t:general.sharp" },
+          { "value": "rounded", "label": "t:general.rounded" },
+          { "value": "pill", "label": "t:general.pill" }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "border_radius_forms",
+        "label": "t:general.forms",
+        "default": "sharp",
+        "options": [
+          { "value": "sharp", "label": "t:general.sharp" },
+          { "value": "rounded", "label": "t:general.rounded" },
+          { "value": "pill", "label": "t:general.pill" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "t:settings.worlds",
+    "settings": [
+      { "type": "paragraph", "content": "t:settings.worlds_info" },
+      { "type": "collection", "id": "collection_fashion", "label": "t:settings.collection_fashion" },
+      { "type": "collection", "id": "collection_brushes", "label": "t:settings.collection_brushes" }
+    ]
+  },
+  {
+    "name": "t:settings.commerce",
+    "settings": [
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "t:settings.free_shipping_threshold",
+        "info": "t:settings.free_shipping_threshold_info",
+        "default": 50
+      },
+      {
+        "type": "checkbox",
+        "id": "show_prices",
+        "label": "t:settings.show_prices",
+        "info": "t:settings.show_prices_info",
+        "default": true
+      }
+    ]
+  }
+]

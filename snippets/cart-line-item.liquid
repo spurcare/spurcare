@@ -1,0 +1,149 @@
+{% doc %}
+  Renders a single cart line item with quantity controls and remove button.
+  Supports full (cart page) and compact (cart drawer) layouts. The caller owns
+  independently editable image, unit-price and remove-button blocks and passes
+  their rendered captures; this utility owns native row/quantity/discount markup.
+  GK: each line shows its world (FASHION / BRUSHES, mono) and sits its image on
+  the world's plate (Concrete / Powder); the stepper is 44px; prices hide when
+  the theme setting show_prices is off. The compact row carries .gk-line and
+  --i so the drawer can stagger it on open.
+
+  @param {line_item} item - Shopify cart line item object. @required
+  @param {string} cart_id - The id of the parent `<s-cart>` element for commandfor targeting. @required
+  @param {boolean} [compact] - When true, renders the compact layout for drawers. Default: false.
+  @param {string} [media] - Caller-rendered image block, placed in the media frame when item.image exists.
+  @param {string} unit_price - Caller-rendered price block for item.original_price. @required
+  @param {string} remove_button - Caller-rendered remove button targeting cart_id and the item's line key. @required
+  @param {number} [index] - Position of the line (stagger order).
+  @param {string} [class] - Additional CSS classes to append to the root element.
+  @param {string} [attributes] - Additional HTML attributes passed through to the root element.
+  @param {string} [style] - Extra inline declarations (for example '--r: 2'); merged into the root's single style attribute.
+
+  @category commerce
+  @renders div
+
+  @example
+  {% render 'cart-line-item', item: item, cart_id: 'cart', compact: false, media: line_media, unit_price: line_unit_price, remove_button: line_remove_button %}
+  {% render 'cart-line-item', item: item, cart_id: 'cart-drawer-items', compact: true, index: forloop.index0, media: line_media, unit_price: line_unit_price, remove_button: line_remove_button %}
+{% enddoc %}
+
+{%- liquid
+  assign compact = compact | default: false
+  assign safe_title = item.product.title | escape
+  assign qty_min = item.variant.quantity_rule.min | default: 1
+  assign qty_max = item.variant.quantity_rule.max
+  assign qty_step = item.variant.quantity_rule.increment | default: 1
+  assign cart_transition_scope = cart_id | handleize
+  assign line_transition_key = item.key | handleize
+  assign line_transition_name = 'cart-item-' | append: item.variant_id | append: '-' | append: cart_transition_scope | append: '-' | append: line_transition_key
+
+  capture line_world
+    render 'world-of', of_product: item.product
+  endcapture
+  assign line_world = line_world | strip
+  assign line_plate = 'bg-concrete'
+  if line_world == 'brushes'
+    assign line_plate = 'bg-powder'
+  endif
+  if line_world == 'fashion'
+    assign line_label = 'world.fashion' | t
+  elsif line_world == 'brushes'
+    assign line_label = 'world.brushes' | t
+  else
+    assign line_label = item.product.type
+  endif
+
+  assign step_button_class = 'inline-flex size-11 shrink-0 items-center justify-center text-on-surface cursor-pointer motion-safe:transition-[opacity,transform] hover:opacity-60 motion-safe:active:scale-[0.90] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent'
+  assign qty_input_class = 'gk-qty h-11 w-11 border-0 border-x border-border rounded-none bg-transparent p-0 text-center text-base text-on-surface tabular-nums'
+-%}
+
+{%- capture stepper -%}
+  <div class="inline-flex items-stretch border border-border">
+    <button type="button" commandfor="{{ cart_id }}" command="--update-quantity" data-delta="-{{ qty_step }}" data-variant-id="{{ item.variant_id }}" data-line-key="{{ item.key }}" data-qty-min="{{ qty_min }}"{% if qty_max != blank %} data-qty-max="{{ qty_max }}"{% endif %} data-qty-step="{{ qty_step }}" class="{{ step_button_class }}" aria-label="{{ 'product.quantity_decrease' | t: title: safe_title }}">
+      <span class="inline-flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">{{- 'icon-minus.svg' | inline_asset_content -}}</span>
+    </button>
+    <input type="number" inputmode="numeric" value="{{ item.quantity }}" min="{{ qty_min }}"{% if qty_max != blank %} max="{{ qty_max }}"{% endif %} step="{{ qty_step }}" data-quantity-display data-variant-id="{{ item.variant_id }}" data-line-key="{{ item.key }}" data-qty-min="{{ qty_min }}"{% if qty_max != blank %} data-qty-max="{{ qty_max }}"{% endif %} data-qty-step="{{ qty_step }}" aria-label="{{ 'product.quantity_input' | t: title: safe_title }}" class="{{ qty_input_class }}">
+    <button type="button" commandfor="{{ cart_id }}" command="--update-quantity" data-delta="{{ qty_step }}" data-variant-id="{{ item.variant_id }}" data-line-key="{{ item.key }}" data-qty-min="{{ qty_min }}"{% if qty_max != blank %} data-qty-max="{{ qty_max }}"{% endif %} data-qty-step="{{ qty_step }}" class="{{ step_button_class }}" aria-label="{{ 'product.quantity_increase' | t: title: safe_title }}">
+      <span class="inline-flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">{{- 'icon-plus.svg' | inline_asset_content -}}</span>
+    </button>
+  </div>
+{%- endcapture -%}
+
+{%- capture discounts -%}
+  {% if item.line_level_discount_allocations.size > 0 and settings.show_prices %}
+    <ul class="mt-1" aria-label="{{ 'cart.discount_list' | t }}">
+      {% for discount in item.line_level_discount_allocations %}
+        <li class="flex items-center gap-1 text-xs text-sale">
+          <span class="inline-flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{{- 'icon-tag.svg' | inline_asset_content -}}</span>
+          {%- assign formatted_amount = discount.amount | money -%}
+          {{ discount.discount_application.title | escape }} <bdi>{{ 'cart.discount_savings' | t: amount: formatted_amount }}</bdi>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{%- endcapture -%}
+
+{%- comment -%} Include variant id for readable selectors and line key/cart id so duplicate rows keep unique view-transition names.
+  commandfor/command attributes on buttons target the parent <s-cart> element via the command pattern —
+  do not replace with onclick handlers or the quantity controls will stop working. See assets/s-cart.js class JSDoc. {%- endcomment -%}
+{%- if compact -%}
+  <div class="gk-line flex gap-4 py-5{% if class != blank %} {{ class }}{% endif %}"{% if attributes != blank %} {{ attributes }}{% endif %} style="view-transition-name: {{ line_transition_name }}; --i: {{ index | default: 0 }}{% if style != blank %}; {{ style }}{% endif %}">
+    <a href="{{ item.url }}" class="block w-20 shrink-0 self-start aspect-[4/5] overflow-hidden {{ line_plate }}" aria-hidden="true" tabindex="-1">
+      {%- if item.image -%}{{ media }}{%- endif -%}
+    </a>
+
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          {%- if line_label != blank -%}<p class="type-label text-on-surface-secondary">{{ line_label | escape }}</p>{%- endif -%}
+          <a href="{{ item.url }}" class="mt-1 block font-heading text-xl leading-tight no-underline text-on-surface hover:opacity-70 motion-safe:transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            {{ item.product.title | escape }}
+          </a>
+          {% if item.variant.title != 'Default Title' %}
+            <p class="text-sm text-on-surface-secondary">{{ item.variant.title | escape }}</p>
+          {% endif %}
+          {% if settings.show_prices and item.quantity > 1 %}{{ unit_price }}{% endif %}
+        </div>
+        {%- if settings.show_prices -%}
+          <p class="type-price shrink-0 text-[15px]"><bdi>{{ item.line_price | money }}</bdi></p>
+        {%- endif -%}
+      </div>
+
+      <div class="mt-2 flex items-center justify-between gap-3">
+        {{ stepper }}
+        {{ remove_button }}
+      </div>
+      {{ discounts }}
+    </div>
+  </div>
+{%- else -%}
+  <div class="flex items-start gap-4 py-6 sm:gap-6{% if class != blank %} {{ class }}{% endif %}"{% if attributes != blank %} {{ attributes }}{% endif %} style="view-transition-name: {{ line_transition_name }}{% if style != blank %}; {{ style }}{% endif %}">
+    <a href="{{ item.url }}" class="block w-[84px] shrink-0 aspect-[4/5] overflow-hidden sm:w-[120px] {{ line_plate }}" aria-hidden="true" tabindex="-1">
+      {%- if item.image -%}{{ media }}{%- endif -%}
+    </a>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          {%- if line_label != blank -%}<p class="type-label text-on-surface-secondary">{{ line_label | escape }}</p>{%- endif -%}
+          <a href="{{ item.url }}" class="mt-1 block font-heading text-2xl leading-tight no-underline text-on-surface hover:opacity-70 motion-safe:transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            {{ item.product.title | escape }}
+          </a>
+          {% if item.variant.title != 'Default Title' %}
+            <p class="mt-0.5 text-sm text-on-surface-secondary">{{ item.variant.title | escape }}</p>
+          {% endif %}
+          {% if settings.show_prices %}{{ unit_price }}{% endif %}
+        </div>
+        {%- if settings.show_prices -%}
+          <p class="type-price shrink-0 text-base"><bdi>{{ item.line_price | money }}</bdi></p>
+        {%- endif -%}
+      </div>
+
+      <div class="mt-4 flex items-center gap-5">
+        {{ stepper }}
+        {{ remove_button }}
+      </div>
+      {{ discounts }}
+    </div>
+  </div>
+{%- endif -%}

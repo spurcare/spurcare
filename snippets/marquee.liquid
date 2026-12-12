@@ -1,0 +1,54 @@
+{% doc %}
+  Marquee band "ONE SIGNATURE — TWO WORLDS — …" (animation-spec §5): Geist Mono,
+  uppercase, 56px tall, 1px rules in the world's foreground. Under
+  html.gk-motion the track scrolls (about 40 s per loop), pauses on hover and
+  focus, and a 44px pause/play toggle appears; otherwise it is one static
+  centred line. Colours come from the world it sits in; pass a text-* utility
+  (for example text-sand on the footer's Ink) to tint the words.
+
+  @param {string} id - Unique id for the band (the toggle targets it). @required
+  @param {string} [items] - Words separated by "|". Default: the marquee.items translation.
+  @param {number} [repeat] - Copies of the words per half-track so one half is wider than the screen. Default: 4.
+  @param {string} [class] - Extra utilities on the band (text colour, borders, margins).
+
+  @example
+  {% render 'marquee', id: 'home-marquee' %}
+  {% render 'marquee', id: 'footer-marquee', class: 'text-sand' %}
+{% enddoc -%}
+{%- liquid
+  assign marquee_items = 'marquee.items' | t
+  if items != blank
+    assign marquee_items = items
+  endif
+  assign marquee_words = marquee_items | split: '|'
+  assign marquee_repeat = repeat | default: 4
+-%}
+<s-marquee id="{{ id }}" class="gk-marquee{% if class != blank %} {{ class }}{% endif %}">
+  <div class="gk-marquee-view">
+    <div class="gk-marquee-track">
+      {%- for copy in (1..2) -%}
+        <p class="gk-marquee-group"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+          {%- for round in (1..marquee_repeat) -%}
+            {%- for word in marquee_words -%}
+              <span{% if round > 1 %} class="gk-marquee-rep" aria-hidden="true"{% endif %}>{{ word | strip | escape }}</span>
+              <span class="{% if round > 1 %}gk-marquee-rep {% endif %}{% if round == 1 and forloop.last %}gk-marquee-end {% endif %}opacity-70" aria-hidden="true">—</span>
+            {%- endfor -%}
+          {%- endfor -%}
+        </p>
+      {%- endfor -%}
+    </div>
+  </div>
+  <button
+    type="button"
+    class="gk-marquee-toggle"
+    commandfor="{{ id }}"
+    command="--toggle"
+    aria-pressed="false"
+    aria-label="{{ 'marquee.pause' | t | escape }}"
+    data-marquee-toggle
+  >
+    <span class="gk-icon-pause" aria-hidden="true">II</span>
+    <span class="gk-icon-play" aria-hidden="true">&#9654;&#xFE0E;</span>
+  </button>
+</s-marquee>
+<script type="module" src="{{ 's-marquee.js' | asset_url }}"></script>

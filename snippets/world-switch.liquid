@@ -1,0 +1,34 @@
+{% doc %}
+  Two-cell world switch for collection and product pages: FASHION (Ink cell) |
+  BRUSHES (Blush cell), 44px tall. Each cell is its own data-world, so it paints
+  its world's colours wherever it is placed. The current world is marked with a
+  filled square and an underline. Links come from the theme settings
+  collection_fashion / collection_brushes.
+
+  @param {string} [current] - 'fashion' or 'brushes'; any other value marks neither.
+  @param {string} [class] - Extra utilities on the nav (sticky offsets, margins).
+
+  @example
+  {% render 'world-switch', current: page_world %}
+{% enddoc -%}
+{%- liquid
+  assign switch_fashion_url = settings.collection_fashion.url | default: routes.collections_url
+  assign switch_brushes_url = settings.collection_brushes.url | default: routes.collections_url
+  assign switch_cell_class = 'group/world flex h-11 items-center justify-center gap-2 text-[13px] font-semibold uppercase tracking-[0.06em] no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent motion-safe:transition-[background-color,color] [@media(hover:hover)]:hover:bg-surface-secondary'
+-%}
+<nav aria-label="{{ 'world.switch_label' | t | escape }}" class="w-full{% if class != blank %} {{ class }}{% endif %}">
+  <ul role="list" class="grid grid-cols-2">
+    <li class="m-0" data-world="fashion">
+      <a href="{{ switch_fashion_url }}" class="{{ switch_cell_class }}"{% if current == 'fashion' %} aria-current="true"{% endif %}>
+        {%- if current == 'fashion' -%}<span class="size-2 bg-current" aria-hidden="true"></span>{%- endif -%}
+        <span class="{% if current == 'fashion' %}underline decoration-1 underline-offset-4{% endif %}">{{ 'world.fashion' | t }}</span>
+      </a>
+    </li>
+    <li class="m-0" data-world="brushes">
+      <a href="{{ switch_brushes_url }}" class="{{ switch_cell_class }}"{% if current == 'brushes' %} aria-current="true"{% endif %}>
+        {%- if current == 'brushes' -%}<span class="size-2 bg-current" aria-hidden="true"></span>{%- endif -%}
+        <span class="{% if current == 'brushes' %}underline decoration-1 underline-offset-4{% endif %}">{{ 'world.brushes' | t }}</span>
+      </a>
+    </li>
+  </ul>
+</nav>

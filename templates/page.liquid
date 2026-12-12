@@ -1,0 +1,16 @@
+{%- comment -%}
+  Generic page (part 3): neutral, one 64ch column, ruled rows. Each h2 in page.content
+  opens a 1px-ruled row (.gk-prose), the last row closes with a rule (.gk-prose-ruled).
+{%- endcomment -%}
+{% block 'container', class: 'px-margin pb-24 pt-6 lg:pb-32 lg:pt-8' %}
+  <article class="mx-auto max-w-[64ch]">
+    <header class="border-b border-border pb-8 lg:pb-10">
+      {% render 'breadcrumb', page: page %}
+      <p class="type-label mt-12 text-on-surface-secondary lg:mt-16" data-reveal="fade">{{ 'page.label' | t }}</p>
+      <h1 class="mt-4 font-heading text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.95] text-balance"><span class="block" data-reveal="line"><span class="block">{{ page.title | escape }}</span></span></h1>
+    </header>
+    {%- if page.content != blank -%}
+      <div class="gk-prose gk-prose-ruled mt-10" data-reveal-group="up">{{ page.content }}</div>
+    {%- endif -%}
+  </article>
+{% endblock %}

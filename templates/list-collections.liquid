@@ -1,0 +1,106 @@
+{%- comment -%}
+  Collection list (part 3): neutral. Each collection is a card on its world's plate
+  (Concrete for fashion, Powder for brushes, Paper otherwise) with a mono world label,
+  the piece count ("Soon" when empty), a serif title and an arrow. Cards follow the
+  main menu (Fashion and its children, then Brushes and its children), then any other
+  collection, so the two worlds never interleave.
+{%- endcomment -%}
+{% block 'container', class: 'overflow-x-clip px-margin pb-20 pt-10 lg:pb-28 lg:pt-16' %}
+  <header class="grid gap-6 border-b border-border pb-8 lg:grid-cols-12 lg:items-end lg:pb-12">
+    <div class="lg:col-span-8">
+      <p class="type-label text-on-surface-secondary" data-reveal="fade">{{ 'collections.all_collections' | t }}</p>
+      <h1 class="type-display mt-4"><span class="block" data-reveal="line"><span class="block">{{ 'collections.list_heading' | t }}</span></span></h1>
+    </div>
+    <p class="max-w-[40ch] font-heading text-xl italic leading-snug lg:col-span-4 lg:text-2xl" data-reveal="up" style="--d: .2s">{{ 'collections.list_body' | t }}</p>
+  </header>
+
+  {% comment %} Unpaginated for-loops cap at 50 items, so paginate keeps every collection reachable. {% endcomment %}
+  {% paginate collections by 24 %}
+    {%- liquid
+      # Main-menu collections lead (page 1 only), each world's parent before its children; the rest follow in store order.
+      assign menu_handles = ','
+      for top in linklists['main-menu'].links
+        if top.type == 'collection_link' and top.object != blank
+          assign menu_handles = menu_handles | append: top.object.handle | append: ','
+        endif
+        for child in top.links
+          if child.type == 'collection_link' and child.object != blank
+            assign menu_handles = menu_handles | append: child.object.handle | append: ','
+          endif
+        endfor
+      endfor
+      assign ordered = ''
+      if paginate.current_page == 1
+        assign ordered = menu_handles
+      endif
+      for c in collections
+        if c.handle == 'frontpage'
+          continue
+        endif
+        assign needle = ',' | append: c.handle | append: ','
+        unless menu_handles contains needle
+          assign ordered = ordered | append: c.handle | append: ','
+        endunless
+      endfor
+      assign ordered_handles = ordered | split: ','
+    -%}
+    {%- if collections.size > 0 -%}
+      <ul role="list" class="m-0 mt-10 grid list-none grid-cols-2 gap-x-3 gap-y-10 p-0 lg:mt-14 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-16">
+        {%- assign card_index = 0 -%}
+        {%- for h in ordered_handles -%}
+          {%- if h == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign c = collections[h] -%}
+          {%- if c == blank -%}{%- continue -%}{%- endif -%}
+          {%- liquid
+            capture cw
+              render 'world-of', of_collection: c
+            endcapture
+            assign cw = cw | strip
+            assign plate = 'bg-paper'
+            assign cw_label = ''
+            if cw == 'fashion'
+              assign plate = 'bg-concrete'
+              assign cw_label = 'world.fashion' | t
+            elsif cw == 'brushes'
+              assign plate = 'bg-powder'
+              assign cw_label = 'world.brushes' | t
+            endif
+            assign card_image = c.image | default: c.products.first.featured_image
+            assign col = card_index | modulo: 3
+            assign img_loading = 'lazy'
+            if card_index < 3
+              assign img_loading = 'eager'
+            endif
+          -%}
+          <li data-reveal="card" style="--i: {{ col }}">
+            <a href="{{ c.url }}" class="group/card flex flex-col gap-4 text-on-surface no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+              <div class="relative aspect-[4/5] overflow-hidden text-ink {{ plate }}">
+                {%- if card_image -%}
+                  {{ card_image | image_url: width: 1200 | image_tag: widths: '360,480,640,800,1000,1200', sizes: '(min-width: 1024px) 31vw, 48vw', loading: img_loading, alt: '', class: 'absolute inset-0 size-full object-cover motion-safe:transition-[scale] motion-safe:duration-700 [@media(hover:hover)]:group-hover/card:scale-[1.03]' }}
+                {%- else -%}
+                  {%- assign placeholder_name = card_index | modulo: 6 | plus: 1 | prepend: 'collection-' -%}
+                  <span class="absolute inset-0 grid place-items-center">{{ placeholder_name | placeholder_svg_tag: 'gk-placeholder' }}</span>
+                {%- endif -%}
+              </div>
+              <div class="flex items-end justify-between gap-3 border-b border-border pb-3 lg:gap-4 lg:pb-4">
+                <div class="flex flex-col gap-1.5">
+                  {%- comment -%} World and count stack on phones (no dot left dangling at a line end) and share one line from 640px. {%- endcomment -%}
+                  <p class="type-label flex flex-col text-on-surface-secondary sm:flex-row sm:gap-x-1.5">
+                    {%- if cw_label != '' -%}<span class="whitespace-nowrap">{{ cw_label }}<span class="hidden sm:inline" aria-hidden="true"> &middot;</span></span>{%- endif -%}
+                    <span class="whitespace-nowrap">{%- if c.all_products_count > 0 -%}{{ 'collections.list_count' | t: count: c.all_products_count }}{%- else -%}{{ 'collections.list_soon' | t }}{%- endif -%}</span>
+                  </p>
+                  <h2 class="font-heading text-xl leading-tight sm:text-2xl lg:text-3xl"><span class="gk-underline">{{ c.title | escape }}</span></h2>
+                </div>
+                <span class="gk-arrow pb-1 text-xl" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+              </div>
+            </a>
+          </li>
+          {%- assign card_index = card_index | plus: 1 -%}
+        {%- endfor -%}
+      </ul>
+      {% block 'pagination', paginate: paginate, class: 'mt-14' %}{% endblock %}
+    {%- else -%}
+      <p class="type-h3 py-16">{{ 'collections.no_collections' | t }}</p>
+    {%- endif -%}
+  {% endpaginate %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% doc %}
+  Plain 14px breadcrumb on one line (the current crumb truncates): Home / World / Sub-collection / Current. The world crumb
+  comes from the theme settings collection_fashion / collection_brushes; a product
+  also gets its first sub-collection that is not the world collection itself.
+  Pass exactly one of product, collection or page.
+
+  @param {object} [product] - Current product.
+  @param {object} [collection] - Current collection.
+  @param {object} [page] - Current page.
+  @param {string} [class] - Extra utilities on the nav.
+
+  @example
+  {% render 'breadcrumb', collection: collection, class: 'px-margin' %}
+  {% render 'breadcrumb', product: product %}
+{% enddoc -%}
+{%- liquid
+  assign crumb_world = 'neutral'
+  if product != blank
+    capture crumb_world
+      render 'world-of', of_product: product
+    endcapture
+  elsif collection != blank
+    capture crumb_world
+      render 'world-of', of_collection: collection
+    endcapture
+  endif
+  assign crumb_world = crumb_world | strip
+
+  assign crumb_world_collection = nil
+  if crumb_world == 'fashion'
+    assign crumb_world_collection = settings.collection_fashion
+  elsif crumb_world == 'brushes'
+    assign crumb_world_collection = settings.collection_brushes
+  endif
+
+  assign crumb_parent = nil
+  if product != blank
+    assign crumb_current = product.title
+    for crumb_candidate in product.collections
+      if crumb_candidate.handle == crumb_world_collection.handle or crumb_candidate.handle == 'frontpage' or crumb_candidate.handle == 'all'
+        continue
+      endif
+      if crumb_world != 'neutral' and crumb_candidate.all_tags contains crumb_world
+        assign crumb_parent = crumb_candidate
+        break
+      endif
+    endfor
+  elsif collection != blank
+    assign crumb_current = collection.title
+    if crumb_world_collection != blank and collection.handle == crumb_world_collection.handle
+      assign crumb_world_collection = nil
+    endif
+  elsif page != blank
+    assign crumb_current = page.title
+  endif
+
+  assign crumb_link_class = 'inline-flex min-h-11 items-center whitespace-nowrap no-underline text-on-surface-secondary hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors'
+-%}
+{%- comment -%} One line that never wraps: earlier crumbs keep their width and the current page truncates (the H1 below carries the full title). {%- endcomment -%}
+<nav aria-label="{{ 'breadcrumb.label' | t | escape }}" class="min-w-0 text-sm{% if class != blank %} {{ class }}{% endif %}">
+  <ol role="list" class="m-0 flex min-w-0 list-none items-center gap-x-2 p-0">
+    <li class="flex shrink-0 items-center"><a href="{{ routes.root_url }}" class="{{ crumb_link_class }}">{{ 'breadcrumb.home' | t }}</a></li>
+    {%- if crumb_world_collection != blank -%}
+      <li class="flex shrink-0 items-center gap-2"><span class="text-on-surface-secondary" aria-hidden="true">/</span><a href="{{ crumb_world_collection.url }}" class="{{ crumb_link_class }}">{{ crumb_world_collection.title | escape }}</a></li>
+    {%- endif -%}
+    {%- if crumb_parent != blank -%}
+      <li class="flex shrink-0 items-center gap-2"><span class="text-on-surface-secondary" aria-hidden="true">/</span><a href="{{ crumb_parent.url }}" class="{{ crumb_link_class }}">{{ crumb_parent.title | escape }}</a></li>
+    {%- endif -%}
+    {%- if crumb_current != blank -%}
+      <li class="flex min-h-11 min-w-0 items-center gap-2"><span class="shrink-0 text-on-surface-secondary" aria-hidden="true">/</span><span aria-current="page" class="truncate text-on-surface">{{ crumb_current | escape }}</span></li>
+    {%- endif -%}
+  </ol>
+</nav>

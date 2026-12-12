@@ -1,0 +1,23 @@
+{% doc %}
+  Rotating circular-text seal (animation-spec §19): "ONE SIGNATURE · TWO WORLDS ·
+  ATHENS ·" in Geist Mono capitals on a circle around the upright GK monogram
+  (snippets/gk-monogram.liquid). Decorative, so aria-hidden. Under html.gk-motion
+  the ring of text turns once every 24 s; otherwise it is static. The size is the
+  --seal custom property (default 8.25rem); colours come from the caller's
+  utilities (for example bg-blush text-ink).
+
+  @param {string} id - Unique id on the page: the textPath needs its own path id. @required
+  @param {string} [class] - Utilities for the seal (position, [--seal:6rem], bg-*, text-*).
+  @param {string} [attributes] - Extra attributes (data-reveal, style).
+
+  @example
+  {% render 'gk-seal', id: 'cover-seal', class: 'bg-blush text-ink' %}
+{% enddoc -%}
+{%- assign seal_text = 'seal.text' | t -%}
+<span class="gk-seal{% if class != blank %} {{ class }}{% endif %}" aria-hidden="true"{% if attributes != blank %} {{ attributes }}{% endif %}>
+  <svg class="gk-seal-ring" viewBox="0 0 120 120" focusable="false">
+    <defs><path id="{{ id }}-path" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"></path></defs>
+    <text><textPath href="#{{ id }}-path" textLength="288" lengthAdjust="spacing">{{ seal_text | escape }}</textPath></text>
+  </svg>
+  <span class="gk-seal-mark">{% render 'gk-monogram' %}</span>
+</span>

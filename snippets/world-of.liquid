@@ -1,0 +1,48 @@
+{% doc %}
+  Outputs the world of a product or collection as one word: fashion, brushes or
+  neutral. Capture it and strip the result. A product takes its world from its
+  tags; a collection from collection.all_tags (both tags present means neutral),
+  falling back to the theme's world collection settings when it has no products.
+  The params are deliberately not named product / collection: those names are
+  template globals that every rendered snippet can see (on a product page
+  `product` is never blank), so they would shadow a missing param.
+
+  @param {product} [of_product] - Product whose tags decide the world. Checked first.
+  @param {collection} [of_collection] - Collection whose all_tags decide the world.
+
+  @example
+  {%- capture page_world -%}{% render 'world-of', of_product: product %}{%- endcapture -%}
+  {%- assign page_world = page_world | strip -%}
+  {%- capture link_world -%}{% render 'world-of', of_collection: link.object %}{%- endcapture -%}
+{% enddoc -%}
+{%- liquid
+  assign world = 'neutral'
+  if of_product != blank
+    if of_product.tags contains 'fashion'
+      assign world = 'fashion'
+    elsif of_product.tags contains 'brushes'
+      assign world = 'brushes'
+    endif
+  elsif of_collection != blank
+    assign has_fashion = false
+    assign has_brushes = false
+    if of_collection.all_tags contains 'fashion'
+      assign has_fashion = true
+    endif
+    if of_collection.all_tags contains 'brushes'
+      assign has_brushes = true
+    endif
+    if has_fashion and has_brushes == false
+      assign world = 'fashion'
+    elsif has_brushes and has_fashion == false
+      assign world = 'brushes'
+    elsif has_fashion == false and has_brushes == false
+      if settings.collection_fashion != blank and of_collection.handle == settings.collection_fashion.handle
+        assign world = 'fashion'
+      elsif settings.collection_brushes != blank and of_collection.handle == settings.collection_brushes.handle
+        assign world = 'brushes'
+      endif
+    endif
+  endif
+  echo world
+-%}

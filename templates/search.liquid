@@ -1,0 +1,183 @@
+{%- comment -%}
+  Search (part 3): neutral. A large ruled query field, the shared ruled toolbar, product
+  results as GK product cards (rows alternate left/right on desktop, rise on phones) and
+  every other result type as ruled rows. Results live outside the <form> because product
+  cards carry their own quick-add forms; s-live-form still owns them through its partials
+  (search-content / -toolbar / -chips / -filters are contracts with s-live-form.js).
+{%- endcomment -%}
+{%- comment -%} Keep sanitized text for attribute escaping, and pre-escape the copy interpolated by plain-text translations. {%- endcomment -%}
+{%- assign search_terms_raw = search.terms | strip_html -%}
+{%- assign search_terms_escaped = search_terms_raw | escape -%}
+{%- assign fashion_url = settings.collection_fashion.url | default: routes.collections_url -%}
+{%- assign brushes_url = settings.collection_brushes.url | default: routes.collections_url -%}
+
+{% block 'container', class: 'overflow-x-clip' %}
+  <header class="px-margin pb-8 pt-10 lg:pb-10 lg:pt-16">
+    <p class="type-label text-on-surface-secondary" data-reveal="fade">{{ 'search.intro' | t }}</p>
+    <h1 class="type-display mt-4"><span class="block" data-reveal="line"><span class="block">{{ 'search.title' | t }}</span></span></h1>
+  </header>
+
+  {%- comment -%} debounce applies to text inputs: q typing coalesces to one fetch/replaceState per pause. {%- endcomment -%}
+  <s-live-form
+    class="block pb-20 lg:pb-28"
+    partial="search-content,search-toolbar,search-chips,search-filters"
+    debounce="300"
+    data-updated-message="{{ 'accessibility.results_updated' | t }}"
+    data-error-message="{{ 'accessibility.update_error' | t }}"
+  >
+    <form action="{{ routes.search_url }}" method="get" role="search" aria-label="{{ 'search.title' | t }}" class="contents">
+      <div class="px-margin pb-8" data-reveal="up" style="--d: .2s">
+        <label for="q" class="type-label text-on-surface-secondary">{{ 'search.label' | t }}</label>
+        <div class="relative mt-2 flex items-stretch border-b border-border">
+          <input
+            type="search"
+            name="q"
+            id="q"
+            value="{{ search_terms_raw | escape }}"
+            placeholder="{{ 'search.prompt' | t | escape }}"
+            autocomplete="off"
+            class="peer h-16 min-w-0 flex-1 rounded-none! border-0! bg-transparent! px-0! font-heading text-2xl! text-on-surface placeholder:text-on-surface-secondary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:h-20 lg:text-4xl! [&::-webkit-search-cancel-button]:hidden"
+          >
+          <button
+            type="button"
+            data-clear-search
+            class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center self-center text-on-surface-secondary hover:text-on-surface motion-safe:transition-colors peer-placeholder-shown:hidden"
+            aria-label="{{ 'general.clear' | t }}"
+          >
+            <span class="inline-flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{{- 'icon-x.svg' | inline_asset_content -}}</span>
+          </button>
+          {% block 'button', type: 'submit', variant: 'button-ghost', class: 'gk-cell-link h-auto! self-stretch rounded-none px-4' %}<span class="sr-only">{{ 'search.submit' | t }}</span><span class="inline-flex size-5 items-center justify-center" aria-hidden="true">{{- 'icon-search.svg' | inline_asset_content -}}</span>{% endblock %}
+        </div>
+      </div>
+
+      {% capture search_filter_trigger %}
+        {% block 'button', commandfor: 'search-filter-drawer', command: 'show-modal', variant: 'button-ghost', class: 'gk-cell-link rounded-none font-semibold! text-[13px]!' %}{{ 'collections.filter' | t }}{% endblock %}
+      {% endcapture %}
+      {% capture search_toolbar_submit %}
+        {% block 'button', type: 'submit', variant: 'button-primary', class: 'h-11 rounded-none px-4 type-cta' %}{{ 'collections.show_results' | t }}{% endblock %}
+      {% endcapture %}
+      {% capture search_filter_close_button %}
+        {%- capture close_attrs -%}aria-label="{{ 'general.close' | t }}"{%- endcapture -%}
+        {% block 'button', commandfor: 'search-filter-drawer', command: 'close', variant: 'button-ghost', class: 'size-touch-target rounded-none', autofocus: true, attributes: close_attrs %}<span class="inline-flex items-center justify-center size-5" aria-hidden="true">{{- 'icon-x.svg' | inline_asset_content -}}</span>{% endblock %}
+      {% endcapture %}
+      {% capture search_results_button %}
+        {% block 'button', commandfor: 'search-filter-drawer', command: 'close', variant: 'button-primary', class: 'h-14 w-full rounded-none type-cta font-semibold!' %}{{ 'collections.show_results' | t }}{% endblock %}
+      {% endcapture %}
+      {% capture search_drawer_submit %}
+        {% block 'button', type: 'submit', variant: 'button-primary', class: 'h-14 w-full rounded-none type-cta font-semibold!' %}{{ 'collections.show_results' | t }}{% endblock %}
+      {% endcapture %}
+      {% render 'filters', page_type: 'search', resource: search, drawer_id: 'search-filter-drawer', filter_trigger: search_filter_trigger, toolbar_submit: search_toolbar_submit, close_button: search_filter_close_button, show_results_button: search_results_button, drawer_submit: search_drawer_submit, search_terms: search_terms_raw %}
+    </form>
+
+    {%- comment -%} The query gate prevents blank editor previews from showing the full catalog. {%- endcomment -%}
+    {% partial 'search-content' %}
+      <span data-results-count hidden>{{ search.results_count }}</span>
+      {% if search.performed and search.terms != blank %}
+        {% if search.results_count > 0 %}
+          {%- assign live_announce_text = 'search.live_results_announcement' | t: count: search.results_count, terms: search_terms_escaped -%}
+        {% else %}
+          {%- assign live_announce_text = 'search.live_no_results_announcement' | t: terms: search_terms_escaped -%}
+        {% endif %}
+        <span class="sr-only" data-live-announce>{{ live_announce_text }}</span>
+        <h2 class="sr-only">{{ 'search.results_heading' | t }}</h2>
+
+        {% if search.results_count > 0 %}
+          {% paginate search.results by 24 %}
+            {%- liquid
+              assign product_count = 0
+              assign other_count = 0
+              for result in search.results
+                if result.object_type == 'product'
+                  assign product_count = product_count | plus: 1
+                else
+                  assign other_count = other_count | plus: 1
+                endif
+              endfor
+            -%}
+            {%- if product_count > 0 -%}
+              <div class="px-margin pt-8 lg:pt-12">
+                <ul id="search-results-grid" role="list" class="gk-grid m-0 grid list-none grid-cols-2 gap-x-3 gap-y-10 p-0 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-16">
+                  {%- assign grid_index = 0 -%}
+                  {%- for result in search.results -%}
+                    {%- if result.object_type == 'product' -%}
+                      {%- liquid
+                        assign grid_row = grid_index | divided_by: 4
+                        assign grid_col = grid_index | modulo: 4
+                        assign row_odd = grid_row | modulo: 2
+                        assign grid_side = 'left'
+                        if row_odd == 1
+                          assign grid_side = 'right'
+                        endif
+                        assign grid_eager = false
+                        if grid_index < 4
+                          assign grid_eager = true
+                        endif
+                      -%}
+                      <li data-reveal="{{ grid_side }}" style="--i: {{ grid_col }}">
+                        <s-view-event class="block" view-event-trigger="intersect" view-event-payload="{{ result | standard_event_data: 'view', context: 'search' | escape }}">
+                          {% block 'product-card', card_product: result, index: grid_index, sizes: '(min-width: 1024px) 23vw, 48vw', eager: grid_eager, heading_tag: 'h3' %}{% endblock %}
+                        </s-view-event>
+                      </li>
+                      {%- assign grid_index = grid_index | plus: 1 -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+            {%- if other_count > 0 -%}
+              <ul role="list" class="m-0 mx-margin mt-12 list-none border-t border-border p-0 lg:mt-16" data-reveal-group="up">
+                {%- for result in search.results -%}
+                  {%- unless result.object_type == 'product' -%}
+                    {%- liquid
+                      case result.object_type
+                        when 'article'
+                          assign result_label = 'search.article_label' | t
+                        when 'collection'
+                          assign result_label = 'search.collection_label' | t
+                        else
+                          assign result_label = 'search.page_label' | t
+                      endcase
+                    -%}
+                    <li class="border-b border-border">
+                      <a href="{{ result.url | escape }}" class="group flex min-h-16 items-center justify-between gap-6 py-5 text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+                        <span class="flex flex-col gap-1.5">
+                          <span class="type-label text-on-surface-secondary">{{ result_label }}</span>
+                          <span class="font-heading text-2xl leading-tight lg:text-3xl"><span class="gk-underline">{{ result.title | escape }}</span></span>
+                        </span>
+                        <span class="gk-arrow text-xl" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+                      </a>
+                    </li>
+                  {%- endunless -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+            <div class="px-margin">
+              {% block 'pagination', paginate: paginate, class: 'mt-14 lg:mt-20' %}{% endblock %}
+            </div>
+          {% endpaginate %}
+        {% else %}
+          <div class="px-margin pt-12 lg:pt-16">
+            <p class="type-h3 max-w-[24ch]">{{ 'search.no_results' | t: terms: search_terms_escaped }}</p>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      {%- unless search.performed and search.results_count > 0 -%}
+        <ul role="list" class="m-0 mx-margin mt-12 grid list-none border border-border p-0 sm:grid-cols-2 lg:mt-16">
+          <li data-world="fashion" class="bg-surface text-on-surface">
+            <a href="{{ fashion_url }}" class="group flex min-h-40 flex-col justify-between gap-6 p-5 text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:min-h-56 lg:p-8">
+              <span class="type-label text-on-surface-secondary">01</span>
+              <span class="type-cta flex items-center justify-between gap-4"><span class="gk-underline">{{ 'collections.shop_fashion' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></span>
+            </a>
+          </li>
+          <li data-world="brushes" class="bg-surface text-on-surface">
+            <a href="{{ brushes_url }}" class="group flex min-h-40 flex-col justify-between gap-6 p-5 text-on-surface no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:min-h-56 lg:p-8">
+              <span class="type-label text-on-surface-secondary">02</span>
+              <span class="type-cta flex items-center justify-between gap-4"><span class="gk-underline">{{ 'collections.shop_brushes' | t }}</span><span class="gk-arrow" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span></span>
+            </a>
+          </li>
+        </ul>
+      {%- endunless -%}
+    {% endpartial %}
+  </s-live-form>
+{% endblock %}

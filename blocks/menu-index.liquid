@@ -1,0 +1,108 @@
+{% doc %}
+  Ruled category index (home, brief §HOME 3). One full-width row per child link
+  of each top-level menu link (the sub-collections), then the top-level links
+  without children (The Story). A row shows its number, world, title, product
+  count and an arrow; the count reads "Soon" when the collection is empty and
+  "Read" for a page. Under html.gk-motion the rows slide in from the inline
+  start 60 ms apart, their rules draw and the counts count up from 0; on a fine
+  pointer, hover fills the row with its world colour.
+
+  @param {string} [class] - Utilities on the nav.
+  @param {string} [attributes] - Extra attributes on the nav.
+
+  @category navigation
+  @renders nav
+
+  @example
+  {% block 'menu-index' %}{% endblock %}
+{% enddoc -%}
+{%- liquid
+  assign index_menu = menu
+  if index_menu == blank
+    assign index_menu = linklists['main-menu']
+  endif
+  assign row = 0
+-%}
+<nav aria-label="{{ 'home.index.nav_label' | t | escape }}"{% if class != blank %} class="{{ class }}"{% endif %}{% if attributes != blank %} {{ attributes }}{% endif %}>
+  <span class="block h-px bg-border" data-reveal="rule" aria-hidden="true"></span>
+  <ul role="list" class="m-0 list-none p-0">
+    {%- for pass in (1..2) -%}
+      {%- for top in index_menu.links -%}
+        {%- liquid
+          assign group = nil
+          if pass == 1 and top.links.size > 0
+            assign group = top.links
+          elsif pass == 2 and top.links.size == 0
+            assign group = index_menu.links | where: 'handle', top.handle
+          endif
+        -%}
+        {%- for link in group -%}
+          {%- liquid
+            assign row = row | plus: 1
+            assign row_delay = row | minus: 1 | times: 60 | at_most: 420
+            assign row_world = 'neutral'
+            if link.type == 'collection_link' and link.object != blank
+              capture row_world
+                render 'world-of', of_collection: link.object
+              endcapture
+              assign row_world = row_world | strip
+            endif
+            assign row_label = ''
+            case row_world
+              when 'fashion'
+                assign row_label = 'world.fashion' | t
+                assign row_style = '--row-bg: var(--color-ink); --row-fg: var(--color-chalk)'
+                assign row_swatch = 'bg-ink'
+              when 'brushes'
+                assign row_label = 'world.brushes' | t
+                assign row_style = '--row-bg: var(--color-blush); --row-fg: var(--color-ink)'
+                assign row_swatch = 'border border-ink bg-blush'
+              else
+                assign row_style = '--row-bg: var(--color-concrete); --row-fg: var(--color-ink)'
+                assign row_swatch = 'bg-concrete'
+            endcase
+          -%}
+          <li class="relative" data-reveal="left" style="--d: {{ row_delay }}ms">
+            <a href="{{ link.url }}" class="gk-index-link grid min-h-16 grid-cols-[2rem_minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 py-3 md:grid-cols-[3rem_9rem_minmax(0,1fr)_auto_2rem] md:gap-x-6 md:px-2 lg:min-h-24" style="{{ row_style }}">
+              <span class="type-label" aria-hidden="true">{% if row < 10 %}0{% endif %}{{ row }}</span>
+              <span class="type-label hidden items-center gap-2.5 md:flex">
+                {%- if row_label != blank -%}
+                  <span class="size-2.5 shrink-0 {{ row_swatch }}" aria-hidden="true"></span>{{ row_label }}
+                {%- endif -%}
+              </span>
+              <span class="font-heading text-2xl leading-none text-pretty md:text-4xl lg:text-5xl"><span class="gk-underline">{{ link.title | escape }}</span></span>
+              <span class="type-label whitespace-nowrap tabular-nums">
+                {%- if link.type == 'collection_link' and link.object != blank -%}
+                  {%- assign row_count = link.object.products_count -%}
+                  {%- if row_count > 0 -%}
+                    <span data-count="{{ row_count }}">{{ row_count }}</span> {{ 'home.index.unit' | t: count: row_count }}
+                  {%- else -%}
+                    {{ 'home.index.soon' | t }}
+                  {%- endif -%}
+                {%- elsif link.type == 'page_link' or link.type == 'blog_link' -%}
+                  {{ 'home.index.read' | t }}
+                {%- endif -%}
+              </span>
+              <span class="gk-arrow justify-self-end text-xl leading-none" aria-hidden="true"><span class="inline-block rtl:-scale-x-100">&rarr;</span></span>
+            </a>
+            <span class="absolute inset-x-0 bottom-0 h-px bg-border" data-reveal="rule" style="--d: {{ row_delay }}ms" aria-hidden="true"></span>
+          </li>
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </ul>
+</nav>
+
+{%- schema %}
+  {
+    "name": "t:blocks.menu_index",
+    "settings": [
+      {
+        "type": "link_list",
+        "id": "menu",
+        "label": "t:blocks.menu_index_settings.menu",
+        "default": "main-menu"
+      }
+    ]
+  }
+{% endschema -%}

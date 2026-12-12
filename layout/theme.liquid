@@ -1,0 +1,587 @@
+<!doctype html>
+{%- comment -%} dir comes from the platform (request.locale.direction); never derive it from a theme-local RTL language list. {%- endcomment -%}
+<html lang="{{ request.locale.iso_code }}" dir="{{ request.locale.direction | default: 'ltr' }}">
+  <head>
+    {%- comment -%}
+      Motion gate (animation-spec §0). Adds gk-motion to <html> only when JS runs,
+      reduced motion is off, the browser is not automated (navigator.webdriver),
+      the theme editor is closed and the URL has no ?motion=0; ?motion=1 forces it.
+      gk-intro asks for the preloader on a session's first view. If the motion
+      engine (assets/s-reveal.js) has not set GK_MOTION_READY within 3 s, both
+      classes go, so content can never stay hidden. A classic inline script, so
+      it may precede the import map, which must precede the first module script.
+    {%- endcomment -%}
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var q = location.search;
+        var force = /[?&]motion=1(&|$)/.test(q);
+        var off = {{ request.design_mode | json }};
+        if (/[?&]motion=0(&|$)/.test(q)) off = true;
+        if (navigator.webdriver === true) off = true;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) off = true;
+        if (off && !force) return;
+        d.classList.add('gk-motion');
+        try {
+          if (!window.sessionStorage.getItem('gk-signed')) force = true;
+          if (force) d.classList.add('gk-intro');
+        } catch (e) {}
+        window.setTimeout(function () {
+          if (window.GK_MOTION_READY !== true) d.classList.remove('gk-motion', 'gk-intro');
+        }, 3000);
+      })();
+    </script>
+    {% render 'import-map' %}
+    {% render 'meta-tags' %}
+    {{ 'styles.min.css' | asset_url | stylesheet_tag: preload: true }}
+    {% render 'theme-styles' %}
+
+    {% render 'lcp-preload' %}
+
+    {%- comment -%}
+      Standard Actions configuration must register before content_for_header so
+      platform cart mutations use the theme handler instead of the full-page fallback.
+    {%- endcomment -%}
+    {% render 'standard-actions-config' %}
+
+    {{ content_for_header }}
+  </head>
+
+  {%- liquid
+    # World of the page: collections and products take theirs, everything else is neutral.
+    assign page_world = 'neutral'
+    if template.name == 'product'
+      capture page_world
+        render 'world-of', of_product: product
+      endcapture
+    elsif template.name == 'collection'
+      capture page_world
+        render 'world-of', of_collection: collection
+      endcapture
+    endif
+    assign page_world = page_world | strip
+
+    assign show_progress = false
+    if template.name == 'product' or template.suffix == 'story'
+      assign show_progress = true
+    endif
+
+    assign free_shipping_cents = settings.free_shipping_threshold | default: 50 | times: 100
+    assign free_shipping_money = free_shipping_cents | money_without_trailing_zeros
+  -%}
+  <body data-world="{{ page_world }}" class="flex flex-col min-h-svh bg-surface text-on-surface font-body antialiased">
+    {% render 'skip-link' %}
+    {% render 'preloader' %}
+
+    {% block 'container', tag: 'aside', class: 'gk-strip flex items-center justify-center border-b border-border px-margin py-1.5 text-center', attributes: 'data-world="fashion"' %}
+      <p class="type-label">{% if settings.show_prices %}{{ 'shipping.strip' | t: amount: free_shipping_money }}{% else %}{{ 'shipping.strip_plain' | t }}{% endif %}</p>
+    {% endblock %}
+
+    {% block 'header', class: 'gk-header', attributes: 'data-gk-header' %}
+      <div class="gk-header-bar" data-header-nav-group>
+        <div class="flex min-w-0 items-stretch">
+          <div class="gk-cell lg:hidden">
+            {% block 'button',
+              commandfor: 'mobile-nav-drawer',
+              command: 'show-modal',
+              variant: 'button-ghost',
+              class: 'gk-cell-link rounded-none bg-transparent font-semibold hover:bg-surface-secondary' -%}
+              <span class="gk-hc">{{ 'header.menu' | t }}</span>
+            {%- endblock %}
+          </div>
+
+          {%- capture mobile_nav_close_button -%}
+            {%- capture nav_close_button_attrs -%}aria-label="{{ 'header.close_menu' | t | escape }}"{%- endcapture -%}
+            {% block 'button', commandfor: 'mobile-nav-drawer', command: 'close', variant: 'button-ghost', class: 'gk-cell-link h-11 rounded-none bg-transparent px-4 font-semibold hover:bg-surface-secondary', attributes: nav_close_button_attrs %}{{ 'general.close' | t }}{% endblock %}
+          {%- endcapture -%}
+          {%- capture mobile_nav_localization_submit -%}
+            {% block 'button', type: 'submit', variant: 'button-secondary', class: 'h-11 rounded-button px-3 text-xs' %}{{ 'localization.update_language' | t }}{% endblock %}
+          {%- endcapture -%}
+          {% block 'main-menu', current_world: page_world, mobile_nav_close_button: mobile_nav_close_button, mobile_nav_localization_submit: mobile_nav_localization_submit %}{% endblock %}
+        </div>
+
+        <div class="flex items-center justify-center border-border px-3 lg:border-x lg:px-10">
+          {% block 'logo' %}{% endblock %}
+        </div>
+
+        <div class="flex min-w-0 items-stretch justify-end">
+          {%- capture header_localization_submit -%}
+            {% block 'button', type: 'submit', variant: 'button-secondary', class: 'h-11 rounded-button px-3 text-xs' %}{{ 'localization.update_language' | t }}{% endblock %}
+          {%- endcapture -%}
+          {% render 'localization-form', show_country: true, id: 'header-localization', class: 'hidden lg:flex items-center px-3', submit_button: header_localization_submit %}
+
+          <div class="gk-cell gk-cell-s hidden lg:flex">
+            {% block 'button',
+              commandfor: 'predictive-search',
+              command: 'show-modal',
+              variant: 'button-ghost',
+              class: 'gk-cell-link rounded-none bg-transparent font-semibold hover:bg-surface-secondary' -%}
+              <span class="gk-hc">{{ 'general.search' | t }}</span>
+            {%- endblock %}
+          </div>
+
+          {% if shop.customer_accounts_enabled %}
+            <div class="gk-cell gk-cell-s hidden items-center justify-center px-2 lg:flex">
+              {%- comment -%} This menu handle matches Shopify customer accounts' default Orders/Profile menu. {%- endcomment -%}
+              <shopify-account
+                menu="customer-account-main-menu"
+                title="{{ 'general.account' | t | escape }}"
+                class="gk-hc inline-flex h-11 min-w-11 items-center justify-center text-on-surface hover:opacity-70 motion-safe:transition motion-safe:active:scale-[0.97] [--shopify-account-avatar-size:2.75rem] [--shopify-account-signed-in-avatar-size:1.75rem] [--shopify-account-signed-in-avatar-color-background:var(--color-interactive)] [--shopify-account-signed-in-avatar-color-text:var(--color-interactive-text)] [--shopify-account-font-heading:var(--font-heading)] [--shopify-account-font-heading-weight:400] [--shopify-account-font-body:var(--font-body)] [--shopify-account-font-body-weight:400] [--shopify-account-radius-base:var(--radius-card)] [--shopify-account-radius-button:var(--radius-button)] [--shopify-account-radius-button-small:var(--radius-button)] [--shopify-account-radius-input:var(--radius-input)] [--shopify-account-color-background:var(--color-surface)] [--shopify-account-color-text:var(--color-on-surface)] [--shopify-account-color-accent:var(--color-interactive)] [--shopify-account-color-accent-text:var(--color-interactive-text)] [--shopify-account-dialog-position-top:6.5rem] not-[&:defined]:flex not-[&:defined]:h-11 not-[&:defined]:min-w-11 not-[&:defined]:items-center not-[&:defined]:justify-center"
+              >
+                {% if customer %}
+                  <div class="size-7 bg-interactive" aria-hidden="true"></div>
+                {% else %}
+                  <span
+                    slot="signed-out-avatar"
+                    class="inline-flex size-5 items-center justify-center [&_svg]:size-full"
+                    aria-hidden="true"
+                  >
+                    {{- 'icon-account.svg' | inline_asset_content -}}
+                  </span>
+                {% endif %}
+              </shopify-account>
+            </div>
+          {% endif %}
+
+          <div class="gk-cell gk-cell-s" data-bag-cell>
+            {%- comment -%}
+              The cart-count partial is swapped by s-cart.js after every cart mutation
+              to keep the header count in sync — do not remove or rename this partial.
+              The motion engine watches [data-bag-cell] to bump the count square.
+            {%- endcomment -%}
+            {% partial 'cart-count' %}
+              {%- comment -%} The label carries the live count so the trigger stays correctly named for assistive tech after each partial swap. {%- endcomment -%}
+              {%- capture cart_button_attrs -%}id="header-cart-trigger" aria-label="{{ 'cart.icon_label' | t: count: cart.item_count | escape }}"{%- endcapture -%}
+              {% block 'button',
+                commandfor: 'cart-drawer',
+                command: 'show-modal',
+                variant: 'button-ghost',
+                class: 'gk-cell-link rounded-none bg-transparent font-semibold hover:bg-surface-secondary',
+                attributes: cart_button_attrs -%}
+                <span class="gk-hc flex items-center gap-2.5" aria-hidden="true">
+                  <span>{{ 'header.bag' | t }}</span>
+                  <span class="gk-bag-box" data-bag-count="{{ cart.item_count }}"><span class="gk-bag-num">{{ cart.item_count }}</span></span>
+                </span>
+              {%- endblock %}
+              <span aria-live="polite" aria-atomic="true" class="sr-only">
+                {{ 'cart.item_count' | t: count: cart.item_count }}
+              </span>
+            {% endpartial %}
+          </div>
+        </div>
+
+        {%- if show_progress -%}
+          <span class="gk-progress" data-gk-progress aria-hidden="true"></span>
+        {%- endif -%}
+      </div>
+      {% block 'predictive-search' %}
+        {%- comment -%} These two partials are fetched together by s-live-form; keep their producers in the layout body so child usages and search data remain caller-owned. {%- endcomment -%}
+        {%- comment -%} The action is both the native GET target and the partial fetch URL. Action-scoped requests never modify a search page's URL. {%- endcomment -%}
+        <s-live-form class="block" partial="predictive-results,predictive-meta" debounce="300" data-no-url-sync data-updated-message="{{ 'accessibility.results_updated' | t }}" data-error-message="{{ 'accessibility.update_error' | t }}">
+          <form action="{{ routes.search_url }}" method="get">
+            {% partial 'predictive-meta' %}
+              <span data-results-count hidden>{{ search.results_count }}</span>
+            {% endpartial %}
+            <div class="relative flex items-center gap-1 py-3 border-b border-border shrink-0 ps-3">
+              <span class="inline-flex items-center justify-center shrink-0 size-5 text-on-surface-secondary" aria-hidden="true">{{- 'icon-search.svg' | inline_asset_content -}}</span>
+              <label for="predictive-search-input" class="sr-only">{{ 'search.placeholder' | t }}</label>
+              <input
+                id="predictive-search-input"
+                type="search"
+                name="q"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="predictive-search-listbox"
+                aria-expanded="false"
+                placeholder="{{ 'search.placeholder' | t | escape }}"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                autofocus
+                class="peer flex-1 bg-transparent text-on-surface text-base outline-none border-none placeholder:text-on-surface-secondary [&::-webkit-search-cancel-button]:hidden ps-1.5"
+              >
+              {%- comment -%} Clearing redispatches input through s-live-form's debounce/fetch flow. {%- endcomment -%}
+              <button
+                type="button"
+                data-clear-search
+                aria-label="{{ 'general.clear' | t }}"
+                class="inline-flex items-center shrink-0 min-h-6 text-sm text-on-surface-secondary hover:text-on-surface motion-safe:transition-[color,transform] motion-safe:active:scale-[0.97] cursor-pointer peer-placeholder-shown:hidden pe-2.5 me-2"
+              >{{ 'general.clear' | t }}</button>
+              {%- comment -%} Divider offset follows the close button size and margin. {%- endcomment -%}
+              <span class="absolute inset-y-0 inset-e-[calc(2.25rem+16px)] w-px bg-border peer-placeholder-shown:hidden" aria-hidden="true"></span>
+              <button
+                type="button"
+                commandfor="predictive-search"
+                command="close"
+                class="inline-flex items-center justify-center shrink-0 size-9 rounded text-on-surface-secondary hover:text-on-surface hover:bg-surface-secondary cursor-pointer motion-safe:transition-[color,background-color,transform] motion-safe:active:scale-[0.97] me-2"
+                aria-label="{{ 'general.close' | t }}"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </form>
+        </s-live-form>
+
+        {% partial 'predictive-results' %}
+          <div class="relative flex-1 min-h-0">
+            <div id="predictive-search-listbox" role="listbox" aria-label="{{ 'search.results_heading' | t }}" class="h-full overflow-y-auto p-4 pb-20">
+              {% if search.performed and search.terms != blank %}
+                {% if search.results_count > 0 %}
+                  {%- assign has_products = false -%}
+                  {%- assign option_index = 0 -%}
+                  {%- assign product_count = 0 -%}
+                  {%- comment -%} The dialog is full-width on mobile, then 90vw capped at 720px; subtract p-4 and 4px grid gaps. {%- endcomment -%}
+                  {%- assign predictive_product_sizes = '(min-width: 800px) 169px, (min-width: 768px) calc((90vw - 44px) / 4), calc((100vw - 36px) / 2)' -%}
+                  {%- capture product_items -%}{%- endcapture -%}
+
+                  {%- for result in search.results -%}
+                    {%- if result.object_type == 'product' -%}
+                      {%- assign product_count = product_count | plus: 1 -%}
+                      {%- if product_count <= 8 -%}
+                        {%- assign has_products = true -%}
+                        {%- capture product_items -%}
+                          {{- product_items -}}
+                          <li id="ps-option-{{ option_index }}" role="option" aria-selected="false" data-ps-url="{{ result.url | escape }}">
+                            <s-view-event class="block" view-event-trigger="intersect" view-event-payload="{{ result | standard_event_data: 'view', context: 'dialog' | escape }}">
+                              {%- assign card_variant = result.selected_or_first_available_variant -%}
+                              {% block 'card', block.name: 't:blocks.product_card', url: result.url, aria_label: result.title, border_radius: 'rounded-card' %}
+                                <a href="{{ result.url | escape }}" class="relative block overflow-hidden rounded-[inherit]" aria-label="{{ result.title | escape }}">
+                                  {% block 'image', fallback_image: result.featured_image, aspect_ratio: 'aspect-square', alt: result.title, sizes: predictive_product_sizes, seed: product_count, attributes: 'loading="lazy"' %}{% endblock %}
+                                </a>
+                                <div class="flex flex-col gap-0.5">
+                                  {% block 'text', tag: 'h3', variant: 'sm', class: 'font-medium text-on-surface line-clamp-2' %}{{ result.title | escape }}{% endblock %}
+                                  {% block 'price', price: card_variant.price, compare_at_price: card_variant.compare_at_price, price_min: result.price_min, price_max: result.price_max, class: 'text-sm font-medium self-start group-[.text-center]/card:self-center group-[.text-end]/card:self-end' %}{% endblock %}
+                                </div>
+                              {% endblock %}
+                            </s-view-event>
+                          </li>
+                        {%- endcapture -%}
+                        {%- assign option_index = option_index | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+
+                  {%- if has_products -%}
+                    <div role="group" aria-labelledby="ps-heading-products">
+                      <h3 id="ps-heading-products" class="text-sm font-medium text-on-surface mb-3">
+                        {{ 'search.products_heading' | t }}
+                      </h3>
+                      <ul class="grid grid-cols-2 md:grid-cols-4 gap-x-1 gap-y-3">
+                        {{ product_items }}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+
+                  <div class="sr-only" data-ps-result-count="{{ search.results_count }}">
+                    {{ 'search.results_count_announcement' | t: count: search.results_count }}
+                  </div>
+                {% else %}
+                  {%- comment -%} Search terms are untrusted query input; escape before plain-text translation interpolation. {%- endcomment -%}
+                  {%- assign clean_search_terms = search.terms | strip_html | escape -%}
+                  <p class="text-on-surface-secondary text-sm py-8 text-center">
+                    {{ 'search.no_results' | t: terms: clean_search_terms }}
+                  </p>
+                  <div class="sr-only" data-ps-result-count="0">
+                    {{ 'search.no_results_announcement' | t: terms: clean_search_terms }}
+                  </div>
+                {% endif %}
+              {% endif %}
+            </div>
+
+            {%- comment -%} Fade and link refresh with results, including the encoded native search destination. {%- endcomment -%}
+            {%- if search.performed and search.terms != blank and search.results_count > 0 -%}
+              {%- assign encoded_search_terms = search.terms | url_encode -%}
+              {%- assign view_all_results_url = routes.search_url | append: '?q=' | append: encoded_search_terms -%}
+              <div data-fade-overlay class="absolute bottom-0 inset-x-0 flex items-end justify-center px-4 pb-4 pt-20 bg-linear-to-t from-surface to-transparent pointer-events-none">
+                <div class="pointer-events-auto">
+                  {% block 'button', url: view_all_results_url, variant: 'button-primary', class: 'h-11 px-14 text-sm rounded-button' %}{{ 'search.view_all_results' | t }}{% endblock %}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        {% endpartial %}
+      {% endblock %}
+
+      <script type="module" src="{{ 's-predictive-search.js' | asset_url }}"></script>
+      <script type="module" src="{{ 's-live-form.js' | asset_url }}"></script>
+      {%- comment -%} === CART DRAWER (commerce-critical) ===
+        This <s-cart> instance manages the drawer's cart UI via partial rendering.
+        Its id ("cart-drawer-items") and data-partials values are coupled to s-cart.js —
+        renaming breaks live quantity updates and header counters. cart-drawer-footer
+        is included so the footer refreshes with cart mutations (additional checkout buttons
+        depend on cart state). The drawer is always neutral (Paper). {%- endcomment -%}
+      {%- capture cart_drawer_content -%}
+        <s-cart class="block" id="cart-drawer-items" data-partials="cart-drawer,cart-count,cart-drawer-count,cart-drawer-footer">
+          {% partial 'cart-drawer' %}
+          {%- comment -%} standard_event_data encodes the less-than character as <,
+            so a literal closing-script tag in cart line attributes (note,
+            line-item properties) cannot terminate this <script> early. {%- endcomment -%}
+          <script type="application/json" data-view-event-payload>{{ cart | standard_event_data: 'view', context: 'dialog' }}</script>
+          {% if cart.item_count > 0 %}
+            {%- liquid
+              assign ship_threshold = settings.free_shipping_threshold | default: 50 | times: 100
+              assign ship_remaining = ship_threshold | minus: cart.total_price
+              assign ship_divisor = ship_threshold | at_least: 1
+              assign ship_filled = cart.total_price | times: 10 | divided_by: ship_divisor
+              if ship_filled > 10
+                assign ship_filled = 10
+              endif
+              assign has_fashion = false
+              assign has_brushes = false
+              for item in cart.items
+                capture item_world
+                  render 'world-of', of_product: item.product
+                endcapture
+                assign item_world = item_world | strip
+                if item_world == 'fashion'
+                  assign has_fashion = true
+                elsif item_world == 'brushes'
+                  assign has_brushes = true
+                endif
+              endfor
+            -%}
+            {%- if settings.show_prices -%}
+              <div class="-mx-4 -mt-4 flex flex-col gap-2.5 border-b border-border px-5 py-4">
+                <p class="text-sm" aria-live="polite">
+                  {%- if ship_remaining > 0 -%}
+                    {%- assign ship_remaining_money = ship_remaining | money -%}
+                    {{ 'cart.free_shipping.away' | t: amount: ship_remaining_money }}
+                  {%- else -%}
+                    <span class="gk-ship-unlocked inline-block font-semibold" data-ship-unlocked>{{ 'cart.free_shipping.unlocked' | t }}</span>
+                  {%- endif -%}
+                </p>
+                <div class="grid grid-cols-10 gap-0.5" aria-hidden="true">
+                  {%- for segment in (1..10) -%}
+                    <span class="gk-seg{% if segment <= ship_filled %} is-filled{% endif %}" style="--i: {{ forloop.index0 }}"></span>
+                  {%- endfor -%}
+                </div>
+                <div class="type-label flex justify-between text-on-surface-secondary" aria-hidden="true">
+                  <span>{{ 0 | money_without_trailing_zeros }}</span>
+                  <span>{{ ship_threshold | money_without_trailing_zeros }}</span>
+                </div>
+              </div>
+            {%- endif -%}
+
+            <div class="flex flex-col divide-y divide-border">
+              {% for item in cart.items %}
+                {%- comment -%} Drawer images lazy — display:none until opened, small thumbs defer imperceptibly {%- endcomment -%}
+                {%- capture line_media -%}
+                  {% if item.image %}{% block 'image', fallback_image: item.image, sizes: '80px', widths: '80,160,240', alt: item.product.title, class: 'size-full object-cover', attributes: 'loading="lazy"' %}{% endblock %}{% endif %}
+                {%- endcapture -%}
+                {%- capture line_unit_price -%}
+                  {%- assign unit_price_money = item.original_price | money -%}
+                  <p class="type-price text-xs text-on-surface-secondary">{{ 'cart.unit_price' | t: price: unit_price_money }}</p>
+                {%- endcapture -%}
+                {%- assign remove_label = 'cart.remove' | t: title: item.product.title -%}
+                {%- capture line_remove_attributes -%}aria-label="{{ remove_label | escape }}" data-variant-id="{{ item.variant_id }}" data-line-key="{{ item.key | escape }}"{%- endcapture -%}
+                {%- capture line_remove_button -%}
+                  {% block 'button', commandfor: 'cart-drawer-items', command: '--remove', variant: 'button-ghost', class: 'h-11 rounded-none bg-transparent px-1 text-sm font-normal underline decoration-1 underline-offset-4 hover:bg-transparent hover:opacity-70', attributes: line_remove_attributes %}{{ 'cart.remove_text' | t }}{% endblock %}
+                {%- endcapture -%}
+                {% render 'cart-line-item', item: item, cart_id: 'cart-drawer-items', compact: true, index: forloop.index0, media: line_media, unit_price: line_unit_price, remove_button: line_remove_button %}
+              {% endfor %}
+            </div>
+
+            {%- if has_fashion != has_brushes -%}
+              {%- liquid
+                if has_fashion
+                  assign other_world = 'brushes'
+                  assign other_collection = settings.collection_brushes
+                else
+                  assign other_world = 'fashion'
+                  assign other_collection = settings.collection_fashion
+                endif
+                assign other_url = other_collection.url | default: routes.collections_url
+              -%}
+              <a href="{{ other_url }}" data-world="{{ other_world }}" class="gk-line -mx-4 mt-2 flex min-h-16 items-center justify-between gap-4 px-5 py-4 no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent" style="--i: {{ cart.items.size }}">
+                <span class="flex flex-col gap-1">
+                  <span class="type-label text-on-surface-secondary">{% if other_world == 'brushes' %}{{ 'world.brushes' | t }}{% else %}{{ 'world.fashion' | t }}{% endif %}</span>
+                  <span class="font-heading text-2xl leading-tight"><span class="gk-underline">{{ 'cart.other_world' | t }}</span></span>
+                </span>
+                <span class="gk-arrow text-xl" aria-hidden="true">&rarr;</span>
+              </a>
+            {%- endif -%}
+          {% else %}
+            {%- assign empty_fashion_url = settings.collection_fashion.url | default: routes.collections_url -%}
+            {%- assign empty_brushes_url = settings.collection_brushes.url | default: routes.collections_url -%}
+            <div class="flex flex-col gap-3 py-8">
+              <p class="font-heading text-4xl leading-none">{{ 'cart.empty' | t }}</p>
+              <p class="text-on-surface-secondary">{{ 'cart.empty_description' | t }}</p>
+              <div class="-mx-4 mt-6 grid grid-cols-2 border-y border-border">
+                <a href="{{ empty_fashion_url }}" data-world="fashion" class="type-cta flex h-14 items-center justify-center px-3 text-center no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent">{{ 'cart.shop_fashion' | t }}</a>
+                <a href="{{ empty_brushes_url }}" data-world="brushes" class="type-cta flex h-14 items-center justify-center px-3 text-center no-underline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent">{{ 'cart.shop_brushes' | t }}</a>
+              </div>
+            </div>
+          {% endif %}
+          {% endpartial %}
+        </s-cart>
+      {%- endcapture -%}
+
+      {%- capture cart_drawer_footer -%}
+        {% partial 'cart-drawer-footer' %}
+        {% if cart.item_count > 0 %}
+          {%- comment -%} The footer has its own s-cart so discount input events and disclosure state stay locally owned while this pinned region refreshes. {%- endcomment -%}
+          <s-cart class="block" id="cart-drawer-summary" data-partials="cart-drawer,cart-count,cart-drawer-count,cart-drawer-footer">
+            {% form 'cart', cart, class: 'flex flex-col gap-3' %}
+              {%- if settings.show_prices -%}
+                {% render 'cart-discount-list', cart: cart %}
+                <div class="flex items-baseline justify-between gap-4">
+                  <span class="type-label">{{ 'cart.subtotal' | t }}</span>
+                  <span class="type-price text-lg [view-transition-name:cart-total]" data-cart-total><bdi>{{ cart.total_price | money }}</bdi></span>
+                </div>
+              {%- endif -%}
+              <p class="text-sm text-on-surface-secondary">{{ 'cart.taxes_and_shipping_at_checkout' | t }}</p>
+              {% block 'button', type: 'submit', name: 'checkout', variant: 'button-primary', class: 'gk-fill type-cta h-14 w-full rounded-button px-4' %}{{- 'cart.checkout' | t -}}{% endblock %}
+
+              {%- comment -%} Additional checkout buttons are server-rendered by Shopify when accelerated checkout methods are available. The platform class is required by Shopify's injected markup. {%- endcomment -%}
+              {% if additional_checkout_buttons %}
+                <div class="additional-checkout-buttons border-t border-border pt-3 [--shopify-accelerated-checkout-button-block-size:var(--spacing-touch-target)] [--shopify-accelerated-checkout-button-border-radius:var(--radius-button)] [--shopify-accelerated-checkout-button-box-shadow:none] [--shopify-accelerated-checkout-skeleton-background-color:var(--color-surface-secondary)]">
+                  {{ content_for_additional_checkout_buttons }}
+                </div>
+              {% endif %}
+
+              {% render 'cart-discount-code', cart_id: 'cart-drawer-summary', input_id: 'cart-drawer-discount-input' %}
+            {% endform %}
+          </s-cart>
+        {% endif %}
+        {% endpartial %}
+      {%- endcapture -%}
+
+      {%- capture cart_drawer_header -%}
+        <div class="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border ps-5 pe-1">
+          <div class="flex items-baseline gap-2">
+            <h2 id="cart-drawer-title" class="font-heading text-3xl leading-none">{{ 'cart.title' | t }}</h2>
+            {%- comment -%} {% partial 'cart-drawer-count' %} is swapped with the drawer cart partials so the title count stays in sync after cart mutations. {%- endcomment -%}
+            {% partial 'cart-drawer-count' %}
+              {% if cart.item_count > 0 %}
+                <span class="type-label text-on-surface-secondary">({{ cart.item_count }})</span>
+              {% endif %}
+            {% endpartial %}
+          </div>
+          {%- capture cart_close_button_attrs -%}aria-label="{{ 'general.close' | t | escape }}"{%- endcapture -%}
+          {% block 'button', commandfor: 'cart-drawer', command: 'close', variant: 'button-ghost', class: 'gk-cell-link h-11 rounded-none bg-transparent px-4 font-semibold hover:bg-surface-secondary', autofocus: true, attributes: cart_close_button_attrs %}{{ 'general.close' | t }}{% endblock %}
+        </div>
+      {%- endcapture -%}
+      {% render 'cart-drawer',
+        header: cart_drawer_header,
+        content: cart_drawer_content,
+        footer: cart_drawer_footer,
+        attributes: 'aria-labelledby="cart-drawer-title" data-world="neutral"'
+      %}
+    {% endblock %}
+
+    <main class="flex-1" id="main-content" tabindex="-1" data-template="{{ request.page_type }}">
+      {{ content_for_layout }}
+    </main>
+
+    {% render 'sr-announcer' %}
+
+    {%- comment -%} The footer is the Fashion world (Ink). Offscreen rendering can be skipped; the intrinsic block-size hint reserves space until its height is known. {%- endcomment -%}
+    {% block 'footer', class: 'w-full [content-visibility:auto] [contain-intrinsic-block-size:auto_var(--section-height,760px)] [--section-height:760px]', attributes: 'data-world="fashion"' %}
+      {% render 'marquee', id: 'footer-marquee', class: 'text-sand' %}
+
+      <div class="grid gap-14 px-margin pt-16 pb-10 lg:grid-cols-12 lg:gap-12 lg:pt-24">
+        <div class="flex flex-col gap-8 lg:col-span-7" data-reveal>
+          <a href="{{ routes.root_url }}" class="block w-full max-w-[52rem] text-chalk no-underline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent">
+            <span class="sr-only">{{ 'footer.home_link' | t: shop: shop.name }}</span>
+            {% render 'signature', decorative: true, class: 'block h-auto w-full' %}
+          </a>
+          <div class="flex flex-col gap-2">
+            <p class="type-label text-sand">{{ 'footer.brand_line' | t }}</p>
+            <p class="type-label text-stone">{{ 'footer.location' | t }}</p>
+          </div>
+        </div>
+
+        <div class="grid gap-12 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 xl:grid-cols-2" data-reveal style="--i: 1">
+          {%- assign footer_menu = linklists.footer -%}
+          {%- if footer_menu.links.size > 0 -%}
+            <nav aria-label="{{ 'footer.menu_label' | t | escape }}">
+              <ul role="list" class="flex flex-col border-t border-border">
+                {%- for link in footer_menu.links -%}
+                  <li class="border-b border-border">
+                    <a href="{{ link.url }}" class="flex min-h-12 items-center justify-between gap-4 py-2 text-base no-underline text-on-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"{% if link.current %} aria-current="page"{% endif %}>
+                      <span class="gk-underline">{{ link.title | escape }}</span>
+                      <span class="gk-arrow text-stone" aria-hidden="true">&rarr;</span>
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </nav>
+          {%- endif -%}
+
+          <div class="flex flex-col gap-4">
+            <h2 class="font-heading text-3xl leading-tight">{{ 'footer.newsletter_heading' | t }}</h2>
+            <p class="text-stone">{{ 'footer.newsletter_body' | t }}</p>
+            {% form 'customer', id: 'footer-newsletter', class: 'flex flex-col gap-2' %}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+              <label for="footer-newsletter-email" class="type-label text-stone">{{ 'footer.email_label' | t }}</label>
+              <div class="flex h-12 items-stretch border border-border focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+                <input
+                  id="footer-newsletter-email"
+                  type="email"
+                  name="contact[email]"
+                  required
+                  autocomplete="email"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="{{ 'footer.email_placeholder' | t | escape }}"
+                  {% if form.errors %}aria-invalid="true" aria-describedby="footer-newsletter-error"{% endif %}
+                  class="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-4 text-base text-on-surface outline-none placeholder:text-stone"
+                >
+                {% block 'button', type: 'submit', variant: 'button-ghost', class: 'gk-fill gk-fill-invert type-cta h-full shrink-0 rounded-none border-s border-border bg-transparent px-5 text-[13px] hover:bg-transparent' %}{{ 'footer.subscribe' | t }}{% endblock %}
+              </div>
+              {%- if form.posted_successfully? -%}
+                <p class="text-sm text-chalk" role="status">{{ 'footer.subscribed' | t }}</p>
+              {%- elsif form.errors -%}
+                <p id="footer-newsletter-error" class="text-sm text-blush" role="alert">{{ 'footer.newsletter_error' | t }}</p>
+              {%- endif -%}
+            {% endform %}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 border-t border-border px-margin py-6 text-sm text-stone md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <p class="m-0">
+          &copy; {{ 'now' | date: '%Y' }}
+          {{ shop.name }}
+        </p>
+
+        {%- comment -%} Store policies ship on by default; the nav renders only when the merchant has published policies. {%- endcomment -%}
+        {% if shop.policies.size > 0 %}
+          <nav aria-label="{{ 'footer.policies' | t | escape }}">
+            <ul role="list" class="flex flex-wrap gap-x-5 gap-y-1">
+              {%- for policy in shop.policies -%}
+                {%- if policy != blank -%}
+                  <li>
+                    <a
+                      href="{{ policy.url }}"
+                      class="inline-flex min-h-touch-target items-center no-underline text-stone hover:text-chalk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:transition-colors"
+                    >
+                      {{ policy.title | escape }}
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {% endif %}
+
+        <p class="m-0 [&_a]:text-stone [&_a]:no-underline [&_a:hover]:text-chalk [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-accent [&_a]:motion-safe:transition-colors">
+          {{ powered_by_link }}
+        </p>
+      </div>
+
+      {%- comment -%} Part 3, animation-spec §19: the lockup signs itself left to right as the last row; the seal turns beside it. {%- endcomment -%}
+      <div class="flex items-end gap-4 border-t border-border px-margin pb-8 pt-10 text-chalk sm:gap-8 lg:pb-12 lg:pt-16">
+        <div class="min-w-0 flex-1" data-reveal="sign">
+          {% render 'gk-logo' %}
+        </div>
+        {% render 'gk-seal', id: 'footer-seal', class: 'shrink-0 bg-blush text-ink [--seal:4.5rem] sm:[--seal:6rem] lg:[--seal:8.25rem]' %}
+      </div>
+    {% endblock %}
+
+    <s-reveal hidden></s-reveal>
+    {% render 'notification-host' %}
+    {% render 'theme-scripts' %}
+    {% render 'command-polyfill' %}
+  </body>
+</html>
