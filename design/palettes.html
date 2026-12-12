@@ -1,0 +1,112 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><style>
+@font-face{font-family:Br;src:url(fonts/BricolageGrotesque[opsz,wdth,wght].ttf);font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:In;src:url(fonts/Inter[opsz,wght].ttf);font-weight:100 900}
+@font-face{font-family:DM;src:url(fonts/DMSans[opsz,wght].ttf);font-weight:100 1000}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;background:#F4F1EC;color:#1d1d1d;font-family:In}
+.wrap{padding:56px 56px 64px}
+.k{font:600 14px/1 In;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+h1{font:800 50px/1.05 In;letter-spacing:-.03em;margin:14px 0 12px}
+.lead{font-size:20px;line-height:1.45;max-width:900px}
+/* option card */
+.opt{--base:#fff;--ink:#000;--acc:#f0f;--tint:#eee;background:var(--base);color:var(--ink);border-radius:30px;margin-top:34px;overflow:hidden;border:2px solid rgb(0 0 0 / .06)}
+.head{display:flex;justify-content:space-between;align-items:center;padding:26px 34px 0}
+.name{font:800 29px/1.1 In;letter-spacing:-.02em}
+.pick{font:700 13px In;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--base);padding:10px 16px;border-radius:99px}
+.why{padding:8px 34px 0;font-size:18px;line-height:1.45;max-width:900px}
+.sw{display:grid;grid-template-columns:6fr 3fr 1.5fr;margin:22px 34px 0;border-radius:20px;overflow:hidden;height:150px;border:2px solid var(--ink)}
+.sw div{padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end;font-size:15px;line-height:1.3}
+.sw b{font:800 20px/1.15 In;letter-spacing:-.01em;display:block;margin-bottom:3px}
+/* logo C */
+.lc{font-family:Br;font-weight:800;font-stretch:75%;font-variation-settings:"opsz" 96,"wdth" 75;font-size:var(--s);line-height:.82;letter-spacing:-.025em;text-transform:lowercase;color:var(--ink);white-space:nowrap}
+.lc .i{position:relative;display:inline-block}
+.lc .i svg{position:absolute;left:50%;top:-.03em;width:.42em;height:.42em;transform:translateX(-50%)}
+.lc .dl{font-feature-settings:"dtls"}
+/* storefront mock */
+.site{font-family:DM;margin:24px 34px 34px;border-radius:22px;overflow:hidden;border:2px solid var(--ink);background:var(--base)}
+.bar{background:var(--ink);color:var(--base);text-align:center;font:600 14px DM;padding:9px;letter-spacing:.04em}
+.bar i{font-style:normal;color:var(--acc)}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;font:600 14px DM;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.nav .l{display:flex;gap:20px}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:0;min-height:330px}
+.hero .t{padding:40px 30px 34px}
+.hero h2{font:800 64px/.92 Br;font-stretch:78%;letter-spacing:-.025em}
+.hero h2 em{font-style:normal;position:relative;white-space:nowrap;display:inline-block;isolation:isolate}
+.hero h2 em:after{content:"";position:absolute;left:-2%;right:-2%;bottom:.04em;height:.2em;background:var(--acc);z-index:-1;border-radius:99px}
+.hero h2 span{position:relative;z-index:1}
+.hero p{font-size:17px;line-height:1.45;margin:16px 0 22px;max-width:380px}
+.btns{display:flex;gap:12px}
+.b1{background:var(--ink);color:var(--base);font:700 16px DM;padding:14px 24px;border-radius:99px}
+.b2{border:2px solid var(--ink);font:700 16px DM;padding:12px 22px;border-radius:99px}
+.art{position:relative;background:var(--tint);overflow:hidden}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;background:var(--base)}
+.tile{border-radius:16px;padding:18px 18px 16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.tile .tt{font:800 30px/1 Br;font-stretch:80%}
+.tile .s{font-size:14px;font-weight:600}
+.badge{position:absolute;top:14px;right:14px;font:700 12px DM;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:99px}
+/* small alternative cards */
+.alts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.alt{--base:#fff;--ink:#000;--acc:#f0f;--tint:#eee;background:var(--base);color:var(--ink);border-radius:26px;padding:24px 24px 26px;border:2px solid rgb(0 0 0 / .06)}
+.alt .name{font-size:24px}
+.alt .why{padding:6px 0 0;font-size:16px}
+.alt .sw{margin:16px 0 0;height:96px;grid-template-columns:6fr 3fr 1.5fr}
+.alt .sw div{padding:10px 12px;font-size:12.5px}
+.alt .sw b{font-size:14px}
+.alt .mini{font-family:DM;margin-top:16px;border-radius:16px;border:2px solid var(--ink);overflow:hidden}
+.alt .mini .nav{padding:12px 16px}
+.alt .mini .hh{padding:20px 18px 20px;background:var(--tint)}
+.alt .mini h3{font:800 38px/.92 Br;font-stretch:78%;letter-spacing:-.02em}
+.alt .mini .b1{display:inline-block;margin-top:14px;font-size:14px;padding:10px 18px}
+.foot{margin-top:28px;font-size:15px;line-height:1.5;opacity:.75}
+</style></head><body><div class="wrap">
+<div class="k">George Keramidas · Χρώματα, 2η πρόταση</div>
+<h1>Τρία χρώματα για το brand.</h1>
+<p class="lead">Από το βίντεο κράτησα μόνο τον κανόνα: <b>δύο χρώματα φτιάχνουν την ατμόσφαιρα, το τρίτο κάνει τις λεπτομέρειες να ξεχωρίζουν.</b> Τα χρώματα τα διάλεξα για ρούχα + μακιγιάζ, από την Αθήνα, με χαρά.</p>
+
+<!-- RECOMMENDED -->
+<div class="opt" style="--base:#FFF7EE;--ink:#2340B8;--acc:#FF5C9D;--tint:#FFE3EE">
+ <div class="head"><div class="name">Αιγαίο &amp; Βουκαμβίλια</div><div class="pick">Προτείνω αυτό</div></div>
+ <p class="why">Το καλοκαίρι της Αθήνας: λευκός ασβέστης, μπλε θάλασσα, ροζ βουκαμβίλια. Το μπλε δίνει στυλ μόδας χωρίς να σκοτεινιάζει το site, το ροζ είναι το χρώμα του κραγιόν.</p>
+ <div class="sw">
+  <div style="background:#FFF7EE"><b>Marble Ivory</b>#FFF7EE · ~60% · φόντα</div>
+  <div style="background:#2340B8;color:#FFF7EE"><b>Aegean Cobalt</b>#2340B8 · ~30% · κείμενα, λογότυπο, κουμπιά</div>
+  <div style="background:#FF5C9D;color:#2340B8"><b>Bougainvillea</b>#FF5C9D · ~10% · λάμψη, λεπτομέρειες</div>
+ </div>
+ <div class="site">
+  <div class="bar">Shipped across Greece from Athens <i>✦</i> New season is in</div>
+  <div class="nav"><div class="l"><span>Fashion</span><span>Brushes</span></div>
+   <div class="lc" style="--s:30px;line-height:.9">george keram<span class="i"><svg viewBox="-10 -10 20 20"><path fill="#FF5C9D" d="M0-10 C.9-3 3-.9 10 0 C3 .9 .9 3 0 10 C-.9 3-3 .9-10 0 C-3-.9-.9-3 0-10Z"/></svg><span class="dl">ı</span></span>das</div>
+   <div class="l"><span>Search</span><span>Bag</span></div></div>
+  <div class="hero">
+   <div class="t"><h2>One signature.<br><em><span>Two worlds.</span></em></h2>
+    <p>Clothing and make-up brushes with the same signature. Designed in Athens.</p>
+    <div class="btns"><span class="b1">Shop the collection</span><span class="b2">The brushes</span></div></div>
+   <div class="art" style="display:grid;place-items:center">
+    <div class="lc" style="--s:118px;text-align:left">george<br>keram<span class="i"><svg viewBox="-10 -10 20 20"><path fill="#FF5C9D" d="M0-10 C.9-3 3-.9 10 0 C3 .9 .9 3 0 10 C-.9 3-3 .9-10 0 C-3-.9-.9-3 0-10Z"/></svg><span class="dl">ı</span></span>das</div>
+   </div>
+  </div>
+  <div class="tiles">
+   <div class="tile" style="background:#2340B8;color:#FFF7EE"><span class="badge" style="background:#FFE3EE;color:#2340B8">New</span><div class="tt">Fashion</div><div class="s">Dresses, shirts, accessories →</div></div>
+   <div class="tile" style="background:#FFE3EE"><span class="badge" style="background:#2340B8;color:#FFF7EE">Best seller</span><div class="tt">Brushes</div><div class="s">Face and eye brushes →</div></div>
+  </div>
+ </div>
+</div>
+
+<div class="alts">
+ <div class="alt" style="--base:#FFEFEA;--ink:#B0124E;--acc:#FFD84A;--tint:#FFF4C7">
+  <div class="name">Βατόμουρο &amp; Λεμόνι</div>
+  <p class="why">Πιο «beauty»: ρουζ, κραγιόν και κίτρινο λεμονιού. Γλυκό και παιχνιδιάρικο.</p>
+  <div class="sw"><div style="background:#FFEFEA"><b>Blush</b>#FFEFEA</div><div style="background:#B0124E;color:#FFEFEA"><b>Raspberry</b>#B0124E</div><div style="background:#FFD84A"><b>Lemon</b>#FFD84A</div></div>
+  <div class="mini"><div class="nav"><div class="lc" style="--s:24px;line-height:.9">george keram<span class="i"><svg viewBox="-10 -10 20 20"><path fill="#FFD84A" stroke="#B0124E" stroke-width=".8" d="M0-10 C.9-3 3-.9 10 0 C3 .9 .9 3 0 10 C-.9 3-3 .9-10 0 C-3-.9-.9-3 0-10Z"/></svg><span class="dl">ı</span></span>das</div><span>Bag</span></div>
+   <div class="hh"><h3>One signature.<br>Two worlds.</h3><span class="b1">Shop the collection</span></div></div>
+ </div>
+ <div class="alt" style="--base:#F1FAFA;--ink:#0C4A57;--acc:#FF6F61;--tint:#85CED1">
+  <div class="name">Aqua Splash &amp; Κοράλλι</div>
+  <p class="why">Με το χρώμα της χρονιάς 2027 της Pantone (Aqua Splash). Πισίνα, θάλασσα, κοραλλί κραγιόν.</p>
+  <div class="sw"><div style="background:#F1FAFA"><b>Aqua Mist</b>#F1FAFA</div><div style="background:#0C4A57;color:#F1FAFA"><b>Deep Lagoon</b>#0C4A57</div><div style="background:#FF6F61"><b>Coral</b>#FF6F61</div></div>
+  <div class="mini"><div class="nav"><div class="lc" style="--s:24px;line-height:.9">george keram<span class="i"><svg viewBox="-10 -10 20 20"><path fill="#FF6F61" d="M0-10 C.9-3 3-.9 10 0 C3 .9 .9 3 0 10 C-.9 3-3 .9-10 0 C-3-.9-.9-3 0-10Z"/></svg><span class="dl">ı</span></span>das</div><span>Bag</span></div>
+   <div class="hh"><h3>One signature.<br>Two worlds.</h3><span class="b1">Shop the collection</span></div></div>
+ </div>
+</div>
+<p class="foot">Όλα τα κείμενα του site περνούν τον έλεγχο αναγνωσιμότητας (WCAG AA). Το τρίτο χρώμα μπαίνει μόνο σε λεπτομέρειες και γεμίσματα, ποτέ ως γράμματα σε ανοιχτό φόντο. Λογότυπο: η πρόταση C, «η λάμψη», που διάλεξες.</p>
+</div></body></html>
