@@ -68,7 +68,7 @@ Scale (desktop / mobile): 72/44 display, 48/34 h2, 32/26 h3, 22/20 h4, 18 lead, 
 
 ## Logo
 
-Option C, "the sparkle": "george keramidas" in lowercase Bricolage Grotesque ExtraBold at 75% width, converted to outlines; the dot of the i is a pink four-point sparkle. Cobalt wordmark on light backgrounds, ivory wordmark on cobalt; the sparkle stays pink on both. Stacked version (george / keramidas) for the hero and the footer, one-line version for the header, the sparkle alone (or "gk" plus sparkle) for the favicon.
+To be designed in Canva (the client's request). Brief: "george keramidas", fashion and make-up brushes from Athens, happy and confident, in cobalt `#2340B8` on ivory `#FFF7EE` with one pink `#FF5C9D` detail; must work in one line for the header, stacked for the hero and footer, and as a small square icon for the favicon. Rejected so far: the GK seam monogram (v1, too dark), and the Bricolage "sparkle i" wordmark (option C).
 
 ## Alternatives shown to the client
 
