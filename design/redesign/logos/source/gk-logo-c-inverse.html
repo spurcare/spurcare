@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"NSD";src:url(../fonts/NotoSerifDisplay-400.ttf) format("truetype");font-weight:400;font-style:normal}
+@font-face{font-family:"NSD";src:url(../fonts/NotoSerifDisplay-400i.ttf) format("truetype");font-weight:400;font-style:italic}
+@font-face{font-family:"MR";src:url(../fonts/Manrope-600.ttf) format("truetype");font-weight:600;font-style:normal}
+html,body{margin:0;padding:0;background:transparent}
+*{box-sizing:border-box}
+body{font-kerning:normal;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+#logo{position:absolute;left:200px;top:150px;display:inline-flex;align-items:center;font-size:100px;color:#FAF6F1}
+       #mono{display:block;margin-right:0.42em}
+       .name{font:400 1em/1 NSD;letter-spacing:0.02em;margin-right:-0.02em;white-space:nowrap;padding-top:.08em;padding-bottom:.02em}</style></head>
+<body><div id="logo"><canvas id="mono"></canvas><div class="name">George Keramidas</div></div><script>
+async function fontsReady(){
+  await Promise.all([document.fonts.load('400 100px NSD'),document.fonts.load('italic 400 100px NSD'),document.fonts.load('600 100px MR')]);
+  await document.fonts.ready;
+  return [...document.fonts].map(f=>f.family+' '+f.style+' '+f.weight+' '+f.status);
+}
+// Returns an ink-tight canvas with italic "GK", K overlapping G with a hairline knockout.
+function makeMono(fontPx, color, overlapEm, knockEm){
+  const c=document.createElement('canvas'); const x=c.getContext('2d');
+  const font='italic 400 '+fontPx+'px NSD';
+  x.font=font; x.fontKerning='normal';
+  const mG=x.measureText('G'), mK=x.measureText('K');
+  const kx=mG.width - overlapEm*fontPx;
+  const left=Math.min(-mG.actualBoundingBoxLeft, kx-mK.actualBoundingBoxLeft);
+  const right=Math.max(mG.actualBoundingBoxRight, kx+mK.actualBoundingBoxRight);
+  const asc=Math.max(mG.actualBoundingBoxAscent, mK.actualBoundingBoxAscent);
+  const desc=Math.max(mG.actualBoundingBoxDescent, mK.actualBoundingBoxDescent);
+  const m=Math.ceil(fontPx*0.06);
+  c.width=Math.ceil(right-left)+2*m; c.height=Math.ceil(asc+desc)+2*m;
+  const ox=m-left, oy=m+asc;
+  x.font=font; x.fontKerning='normal'; x.fillStyle=color; x.lineJoin='round';
+  x.fillText('G',ox,oy);
+  x.globalCompositeOperation='destination-out';
+  x.lineWidth=knockEm*fontPx*2; x.strokeStyle='#000';
+  x.strokeText('K',ox+kx,oy);
+  x.globalCompositeOperation='source-over';
+  x.fillText('K',ox+kx,oy);
+  return {canvas:c, inkW:right-left, inkH:asc+desc, m};
+}
+function monoAtHeight(inkH, color, overlapEm, knockEm){
+  const probe=makeMono(100,color,overlapEm,knockEm);
+  const fpx=100*inkH/probe.inkH;
+  return makeMono(fpx,color,overlapEm,knockEm);
+}
+
+window.__layout = async function(){ const fonts = await fontsReady(); const L=document.getElementById('logo'), cv=document.getElementById('mono');
+       function draw(){
+         const f=parseFloat(getComputedStyle(L).fontSize);
+         const D=Math.round(f*1.62); const sw=Math.max(2,f*0.022);
+         cv.width=D; cv.height=D; cv.style.width=D+'px'; cv.style.height=D+'px';
+         const x=cv.getContext('2d'); x.clearRect(0,0,D,D);
+         x.strokeStyle='#C6A76E'; x.lineWidth=sw; x.beginPath(); x.arc(D/2,D/2,D/2-sw/2-0.5,0,Math.PI*2); x.stroke();
+         const mo=monoAtHeight(D*0.4, '#FAF6F1', 0.11, 0.045);
+         x.drawImage(mo.canvas, Math.round(D/2-mo.canvas.width/2), Math.round(D/2-mo.canvas.height/2));
+         return {f,D,sw};
+       }
+       draw();
+       let w=L.getBoundingClientRect().width;
+       L.style.fontSize=(100*1480/w)+'px';
+       const d=draw();
+       return {fonts, ...d, box:L.getBoundingClientRect().toJSON()}; };
+</script></body></html>
