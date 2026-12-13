@@ -7,17 +7,10 @@
   dir="{{ request.locale.direction | default: 'ltr' }}"
 >
   <head>
-    {%- if settings.favicon != blank -%}
-      <link
-        rel="icon"
-        type="image/png"
-        href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
-      >
-    {%- endif -%}
-
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- render 'gk-head-icons' -%}
     {%- render 'stylesheets' -%}
     {%- render 'card-hover-effect-styles' -%}
     {%- render 'scripts' -%}
@@ -26,6 +19,9 @@
     {%- render 'gk-tokens' -%}
     {%- render 'gk-fonts' -%}
     {{ 'gk-theme.css' | asset_url | stylesheet_tag }}
+    {%- if settings.gk_logo_kit -%}
+      {{ 'gk-logo.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
     {%- render 'gk-motion' -%}
 
     {% if request.design_mode %}

@@ -1,0 +1,73 @@
+/*
+  GK logo kit: CSS for the inline SVG logo (snippets/gk-logo-svg.liquid).
+  Loaded by layout/theme.liquid and layout/password.liquid when the theme setting
+  "Use the GK logo kit" is on. The header heights come from the Logo height settings,
+  passed as custom properties on the logo link in blocks/_header-logo.liquid.
+*/
+
+:where(.gk-logo-svg) {
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- Header: GIORGOS + KERAMIDAS from 750px, KERAMIDAS alone below ---------- */
+.header-logo--gk {
+  min-inline-size: 0;
+}
+
+.header-logo--gk .header-logo__svg {
+  block-size: var(--header-logo-svg-height-mobile, 18px);
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+.header-logo--gk .header-logo__svg--wide {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .header-logo--gk .header-logo__svg {
+    block-size: var(--header-logo-svg-height, 40px);
+  }
+
+  .header-logo--gk .header-logo__svg--wide {
+    display: block;
+  }
+
+  .header-logo--gk .header-logo__svg--compact {
+    display: none;
+  }
+}
+
+/* Clear space: the kit asks for X = 54 % of the lock-up height on every side (about 22 px
+   at the 40 px header). Fabric's standard header padding (0.7rem) leaves 13-14 px, so from
+   750px the top row gets 1.25rem: about 84 px tall, 22 px above and below the logo. It is set
+   on the row, not on the logo, so the row keeps one height when the logo is hidden at the top
+   of the home page and then appears in the sticky header. The Compact header height is left
+   as the merchant set it. */
+@media screen and (min-width: 750px) {
+  .header:not(.header--compact) .header__row--top:has(.header-logo--gk) {
+    --header-padding: 1.25rem;
+  }
+}
+
+/* Transparent header: same selector header.liquid uses for its transparent text colour.
+   The stroke turns dusty rose only when that text colour is light (set in the block). */
+.header[transparent]:not([data-sticky-state='active']):not(:has(.menu-list__link:hover)):not(
+    :has(header-menu[aria-expanded='true'])
+  )
+  .header-logo--gk {
+  --gk-logo-stroke: var(--gk-logo-stroke-transparent, #7a2e44);
+}
+
+/* ---------- Logo block (password page, and any section that adds it) ---------- */
+.logo-block__svg {
+  width: 100%;
+  height: auto;
+}
+
+@media (forced-colors: active) {
+  .gk-logo-svg path {
+    fill: CanvasText !important;
+  }
+}

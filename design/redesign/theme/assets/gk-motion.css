@@ -86,6 +86,9 @@ html.gk-motion.gk-intro .gk-preloader {
   width: min(56vw, 420px);
   height: auto;
 }
+.gk-pre-sign img.gk-pre-sign__stacked {
+  width: min(36vw, 320px);
+}
 .gk-pre-rule {
   display: block;
   width: 120px;

@@ -1,0 +1,27 @@
+{
+  "name": "Giorgos Keramidas",
+  "short_name": "Keramidas",
+  "icons": [
+    {
+      "src": "https://cdn.shopify.com/s/files/1/1059/4693/9727/files/gk2-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.shopify.com/s/files/1/1059/4693/9727/files/gk2-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.shopify.com/s/files/1/1059/4693/9727/files/gk2-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#FAF6F1",
+  "background_color": "#FAF6F1",
+  "display": "browser"
+}

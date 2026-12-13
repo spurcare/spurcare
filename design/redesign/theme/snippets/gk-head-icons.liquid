@@ -1,0 +1,40 @@
+{% doc %}
+  Browser and home-screen icons for the GK logo (the monogram tile), for the <head> of
+  layout/theme.liquid and layout/password.liquid. This follows the logo kit's head spec:
+  - assets/gk-favicon.ico (16 + 32 + 48) is the kit's ICO, for browsers without SVG icons.
+    Its link says sizes="32x32" so that browsers which read SVG icons pick the SVG.
+  - assets/gk-favicon.svg is the same tile as a vector. It switches to the ivory tile with a
+    berry stroke when the browser is in dark mode.
+  - No PNG rel="icon" links: Chromium prefers an icon whose declared size matches exactly,
+    so a 16/32 px PNG would win over the SVG and the dark-mode tile would never show.
+  - The apple-touch icon (180) comes from Content > Files (gk2-apple-touch-icon.png).
+  - assets/gk-site.webmanifest lists the 192, 512 and maskable 512 icons (Files CDN URLs).
+  The Favicon theme setting (gk2-favicon-32.png) is still used by the gift card template.
+
+  @example
+  {% render 'gk-head-icons' %}
+{% enddoc %}
+{%- liquid
+  assign gk_touch_icon = images['gk2-apple-touch-icon.png']
+-%}
+<link
+  rel="icon"
+  href="{{ 'gk-favicon.ico' | asset_url }}"
+  sizes="32x32"
+>
+<link
+  rel="icon"
+  type="image/svg+xml"
+  href="{{ 'gk-favicon.svg' | asset_url }}"
+>
+{%- if gk_touch_icon != blank -%}
+  <link
+    rel="apple-touch-icon"
+    sizes="180x180"
+    href="{{ gk_touch_icon | image_url: width: 180, height: 180 }}"
+  >
+{%- endif -%}
+<link
+  rel="manifest"
+  href="{{ 'gk-site.webmanifest' | asset_url }}"
+>

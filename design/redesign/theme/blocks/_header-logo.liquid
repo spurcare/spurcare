@@ -1,0 +1,234 @@
+
+
+{% liquid
+  assign block_settings = block.settings
+  assign use_inverse_logo = false
+
+  if section.settings.enable_transparent_header_home and template.name == 'index' and section.settings.home_inverse_logo == true
+    assign use_inverse_logo = true
+  elsif section.settings.enable_transparent_header_product and template.name == 'product' and section.settings.product_inverse_logo == true
+    assign use_inverse_logo = true
+  elsif section.settings.enable_transparent_header_collection and template.name == 'collection' and section.settings.collection_inverse_logo == true
+    assign use_inverse_logo = true
+  endif
+
+  if use_inverse_logo
+    if settings.logo_inverse != blank
+      assign inverse_logo = settings.logo_inverse
+    else
+      assign inverse_logo = settings.logo
+    endif
+  endif
+
+  assign alt_text_fallback = 'accessibility.home_logo_alt' | t: store_name: shop.name
+
+  # GK logo kit: the link's accessible name must contain the words the logo shows (WCAG 2.5.3,
+  # label in name). That is the drawn wordmark, Giorgos Keramidas, not shop.name.
+  assign gk_logo_label = 'accessibility.home_logo_alt' | t: store_name: 'Giorgos Keramidas'
+
+  # GK logo kit (inline SVG). In the transparent header the letters follow the transparent text
+  # colour. The brush stroke turns dusty rose only when that colour is light, so the logo is always
+  # one of its two colourways: espresso + berry, or ivory + dusty rose. Same test as header.liquid.
+  assign gk_stroke_rose = false
+  if settings.gk_logo_kit
+    assign gk_transparent = false
+    if section.settings.enable_transparent_header_home and template.name == 'index'
+      assign gk_transparent = true
+      assign gk_transparent_text = section.settings.text_color_transparent_home
+    elsif section.settings.enable_transparent_header_product and template.name == 'product'
+      assign gk_transparent = true
+      assign gk_transparent_text = section.settings.text_color_transparent_product
+    elsif section.settings.enable_transparent_header_collection and template.name == 'collection'
+      assign gk_transparent = true
+      assign gk_transparent_text = section.settings.text_color_transparent_collection
+    endif
+    if gk_transparent
+      assign gk_transparent_text = gk_transparent_text | default: settings.page_text_color
+      assign gk_transparent_brightness = gk_transparent_text | color_brightness
+      if gk_transparent_brightness > 128
+        assign gk_stroke_rose = true
+      endif
+    endif
+  endif
+%}
+
+{% comment %}
+  Output all logo variants, use CSS to hide/show the appropriate one
+  based on the .header[transparent] selector
+{% endcomment %}
+<a
+  {% if template.name == 'index' and block_settings.hide_logo_on_home_page %}
+    data-hidden-on-home-page
+  {% endif %}
+  href="{{ routes.root_url }}"
+  class="size-style spacing-style header-logo{% if settings.gk_logo_kit %} header-logo--gk{% endif %}"
+  style="
+    {% render 'size-style', settings: block_settings %}
+    {% render 'spacing-style', settings: block_settings %}
+    --font-family: var(--font-body--family);
+    --font-style: var(--font-body--style);
+    --font-weight: 600;
+    {% if settings.gk_logo_kit %}
+      --header-logo-svg-height: {{ settings.logo_height }}px;
+      --header-logo-svg-height-mobile: {{ settings.logo_height_mobile }}px;
+      {% if gk_stroke_rose %}
+        --gk-logo-stroke-transparent: #D9A9A0;
+      {% endif %}
+    {% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- if settings.gk_logo_kit -%}
+    {% comment %} Desktop: GIORGOS above KERAMIDAS. Phones: KERAMIDAS alone, which reads at 18-20 px. {% endcomment %}
+    <span class="visually-hidden">{{ gk_logo_label | escape }}</span>
+    {% render 'gk-logo-svg', variant: 'horizontal', class: 'header-logo__svg header-logo__svg--wide' %}
+    {% render 'gk-logo-svg', variant: 'compact', class: 'header-logo__svg header-logo__svg--compact' %}
+  {%- else -%}
+    {% liquid
+      assign logo_width = settings.logo_height | times: settings.logo.aspect_ratio | ceil
+      assign logo_width_mobile = settings.logo_height_mobile | times: settings.logo.aspect_ratio | ceil
+      assign inverse_logo_width = settings.logo_height | times: inverse_logo.aspect_ratio | ceil
+      assign inverse_logo_width_mobile = settings.logo_height_mobile | times: inverse_logo.aspect_ratio | ceil
+      assign logo_style = '--header-logo-image-width: ' | append: logo_width | append: 'px;' | append: '--header-logo-image-width-mobile: ' | append: logo_width_mobile | append: 'px; --header-logo-image-height: ' | append: settings.logo_height | append: 'px; --header-logo-image-height-mobile: ' | append: settings.logo_height_mobile | append: 'px;'
+      assign inverse_logo_style = '--header-logo-image-width: ' | append: inverse_logo_width | append: 'px;' | append: '--header-logo-image-width-mobile: ' | append: inverse_logo_width_mobile | append: 'px; --header-logo-image-height: ' | append: settings.logo_height | append: 'px; --header-logo-image-height-mobile: ' | append: settings.logo_height_mobile | append: 'px;'
+    %}
+
+    <span
+      {% if use_inverse_logo %}
+        class="header-logo__solid-header-image-container"
+      {% endif %}
+      data-testid="header-logo"
+    >
+      {% render 'image',
+        image: settings.logo,
+        class: 'header-logo__image',
+        height: settings.logo_height,
+        alt_text_fallback: alt_text_fallback,
+        text_fallback: shop.name,
+        style: logo_style
+      %}
+    </span>
+
+    {% if use_inverse_logo %}
+      <span
+        class="header-logo__transparent-header-image-container"
+        data-testid="header-logo-inverse"
+      >
+        {% render 'image',
+          image: inverse_logo,
+          class: 'header-logo__image',
+          height: settings.logo_height,
+          alt_text_fallback: alt_text_fallback,
+          text_fallback: shop.name,
+          style: inverse_logo_style
+        %}
+      </span>
+    {% endif %}
+  {%- endif -%}
+</a>
+
+{% stylesheet %}
+  .header-logo {
+    display: flex;
+    height: 100%;
+    font-size: var(--font-size--md);
+    font-family: var(--font-family);
+    font-weight: var(--font-weight);
+    font-style: var(--font-style);
+    color: var(--color-foreground);
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+
+    &[data-hidden-on-home-page] {
+      display: none;
+
+      #header-component:is(
+          [sticky='always']:not([data-scroll-direction='none']),
+          [sticky='scroll-up'][data-scroll-direction='up']
+        )
+        & {
+        display: flex;
+      }
+    }
+
+    @media screen and (max-width: 749px) {
+      padding: 0;
+    }
+
+    @media screen and (min-width: 750px) {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .header-logo__image {
+    object-fit: contain;
+    height: var(--header-logo-image-height-mobile);
+    width: var(--header-logo-image-width-mobile);
+
+    @media screen and (min-width: 750px) {
+      height: var(--header-logo-image-height);
+      width: var(--header-logo-image-width);
+    }
+  }
+
+  .header-logo__solid-header-image-container {
+    display: var(--header-logo-display, block);
+  }
+
+  .header-logo__transparent-header-image-container {
+    display: var(--header-logo-inverse-display, none);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.logo",
+  "tag": null,
+  "class": "header-logo",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:content.edit_logo_in_theme_settings"
+    },
+    {
+      "type": "header",
+      "content": "t:content.visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_logo_on_home_page",
+      "label": "t:settings.hide_logo_on_home_page",
+      "info": "t:info.hide_logo_on_home_page_help"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

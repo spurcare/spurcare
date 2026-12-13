@@ -53,6 +53,17 @@
         "type": "image_picker",
         "id": "favicon",
         "label": "t:settings.favicon"
+      },
+      {
+        "type": "header",
+        "content": "GK logo"
+      },
+      {
+        "type": "checkbox",
+        "id": "gk_logo_kit",
+        "label": "Use the GK logo kit",
+        "info": "On: the header and the password page draw the approved GK logo as crisp SVG (KERAMIDAS alone on phones) and the intro shows the stacked lock-up. Off: they use the Logo image above. The two heights above size both. Search engines and the gift card always use the Logo image.",
+        "default": true
       }
     ]
   },

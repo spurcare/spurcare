@@ -1,7 +1,7 @@
 {
   "current": {
-    "logo_height": 44,
-    "logo_height_mobile": 32,
+    "logo_height": 40,
+    "logo_height_mobile": 18,
     "page_background_color": "{{ settings.color_palette.background }}",
     "page_width": "wide",
     "page_text_color": "{{ settings.color_palette.foreground }}",
@@ -115,9 +115,10 @@
     "gk_welcome_delay": 8,
     "gk_welcome_exit": true,
     "gk_moods": true,
-    "logo": "shopify://shop_images/gk-logo-a.png",
-    "logo_inverse": "shopify://shop_images/gk-logo-a-inverse.png",
-    "favicon": "shopify://shop_images/gk-favicon-512.png"
+    "logo": "shopify://shop_images/gk2-logo-horizontal.png",
+    "logo_inverse": "shopify://shop_images/gk2-logo-horizontal-on-dark.png",
+    "favicon": "shopify://shop_images/gk2-favicon-32.png",
+    "gk_logo_kit": true
   },
   "presets": {
     "Fabric": {

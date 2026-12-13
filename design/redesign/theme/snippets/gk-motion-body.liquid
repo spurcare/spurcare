@@ -1,6 +1,6 @@
 {% doc %}
-  GK motion, body part: the preloader (the shop's name, or its logo, signs itself
-  and the page parts) and the reading-progress bar. Both are display:none unless
+  GK motion, body part: the preloader (the GK stacked logo, the shop's logo or its name signs
+  itself and the page parts) and the reading-progress bar. Both are display:none unless
   the head gate in snippets/gk-motion.liquid allowed motion, and both are
   decorative (aria-hidden, nothing focusable). Render once, first thing in <body>.
 
@@ -9,12 +9,15 @@
 {% enddoc %}
 {%- if settings.gk_motion -%}
   {%- if settings.gk_preloader -%}
+    {%- assign gk_pre_logo = images['gk2-logo-stacked.png'] -%}
     <div class="gk-preloader" data-gk-preloader aria-hidden="true">
       <div class="gk-pre-panel gk-pre-top"></div>
       <div class="gk-pre-panel gk-pre-bottom"></div>
       <div class="gk-pre-mark">
         <span class="gk-pre-sign">
-          {%- if settings.logo != blank -%}
+          {%- if settings.gk_logo_kit and gk_pre_logo != blank -%}
+            {{ gk_pre_logo | image_url: width: 840 | image_tag: alt: '', loading: 'eager', class: 'gk-pre-sign__stacked' }}
+          {%- elsif settings.logo != blank -%}
             {{ settings.logo | image_url: width: 840 | image_tag: alt: '', loading: 'eager' }}
           {%- else -%}
             {{ shop.name | escape }}
