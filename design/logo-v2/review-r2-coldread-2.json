@@ -1,0 +1,102 @@
+{
+ "sheet": "review-r2-coldread-2.png",
+ "note": "Second blind read after the fix round; reader did not know the brand or the labels.",
+ "readings": [
+  {
+   "n": 1,
+   "large": "A thin K with a vertical bar to its left joined by a flat top bar over the K's stem. It reads as \"ΓK\", \"ГК\" or \"IK\" with a lid, maybe \"FK\".",
+   "small": "At 32 px it still reads \"ΓK\"/\"IK\". At 16 px it is a K with an extra line and a top bar, closer to \"IK\" or \"lK\". The roof stroke is only just visible.",
+   "other_associations": "A door frame or doorway around a K, a square bracket, a gallows or post-and-beam shape",
+   "confidence": 3,
+   "mark": "a2-gonia/greek"
+  },
+  {
+   "n": 2,
+   "large": "\"GK\" in thin strokes, with a maroon diagonal slash through the K's lower leg",
+   "small": "At 32 px it reads \"GK\", with the slash a pale pink line that is easy to miss. At 16 px it is a muddy \"GK\" that could pass for \"CK\" or \"GIK\", and the slash reads as noise or a smudge.",
+   "other_associations": "The slash looks like a scalpel, a pen nib or a knife stroke. A crossed-out letter.",
+   "confidence": 4,
+   "mark": "p2-eleftheri/latin"
+  },
+  {
+   "n": 3,
+   "large": "A K with a rounded arch from the far left over the top of it. It reads as \"rK\", \"fK\" or a rounded \"ΓK\".",
+   "small": "At 32 px it reads \"rK\"/\"ΓK\". At 16 px it reads \"fK\"/\"rK\" and the curve becomes a stepped corner.",
+   "other_associations": "An awning, a cane or umbrella handle, a street lamp or a roof eave over a K",
+   "confidence": 3,
+   "mark": "a1-kyklos/greek"
+  },
+  {
+   "n": 4,
+   "large": "A maroon disc with a white \"GK\" ligature, the G and K joined",
+   "small": "At 32 px it still reads \"GK\". At 16 px it is a blurry \"GK\" that could be \"CK\" or \"GX\", since the join closes up.",
+   "other_associations": "A badge, pin or app button. A generic circle-monogram sticker. A goalkeeper or sports-club badge.",
+   "confidence": 4,
+   "mark": "p1-sfragida/latin"
+  },
+  {
+   "n": 5,
+   "large": "A white K inside a maroon rounded block, with a tab running right along the top. The overall shape is a Γ or an upside-down L.",
+   "small": "At 32 px it is a K in a box with a flag-like tab. At 16 px the K is small but readable and the tab dominates the shape.",
+   "other_associations": "A folder tab or file-folder icon, a flag, a gas pump or water spigot, a tetromino block, a sideways speech bubble or a pipe elbow",
+   "confidence": 3,
+   "mark": "p3-silouetta/greek"
+  },
+  {
+   "n": 6,
+   "large": "A heavy G with a K inside it, the K's arms meeting the G's crossbar. It reads as \"G\" first, then \"KG\"/\"GK\".",
+   "small": "At 32 px it reads \"G\" with something inside, roughly \"KG\". At 16 px it is a G, maybe a \"6\", and the K is mostly lost in the counter.",
+   "other_associations": "The digit 6, a G in a bold geometric style, a plug or socket shape",
+   "confidence": 3,
+   "mark": "a3-glypti/latin"
+  },
+  {
+   "n": 7,
+   "large": "A Γ (Cyrillic Г) then a K, with a maroon diagonal slash through the K. It reads as \"ГК\", \"ΓK\" or \"rK\".",
+   "small": "At 32 px it reads \"ΓK\"/\"rK\" with a pink slash. At 16 px it reads \"rK\"/\"TK\" and the slash blurs into the K's leg, so the K looks odd or doubled.",
+   "other_associations": "The slash looks like a scalpel or blade. Cyrillic initials. The Γ looks like a gallows or post.",
+   "confidence": 3,
+   "mark": "p2-eleftheri/greek"
+  },
+  {
+   "n": 8,
+   "large": "A K inside a squared frame that runs round the left, bottom and right with a short inward bar, i.e. a square G round a K. It reads as \"KG\" or \"G with K\", and could also be \"[K\".",
+   "small": "At 32 px it reads as a boxed K, roughly \"KG\". At 16 px it is a K in a bracket or box. The G is hard to see, and it looks more like \"[K]\" or a K inside a frame.",
+   "other_associations": "A \"kg\" weight symbol, a keyboard key, a circuit-board or maze glyph, a framed or boxed letter",
+   "confidence": 3,
+   "mark": "a2-gonia/latin"
+  },
+  {
+   "n": 9,
+   "large": "A maroon disc with a white \"ГK\"/\"ΓK\". It reads as Cyrillic \"ГК\", \"rK\" or \"TK\".",
+   "small": "At 32 px it reads \"ГK\"/\"rK\". At 16 px it reads \"rK\"/\"FK\" and is slightly fuzzy, but the two strokes stay apart.",
+   "other_associations": "A coin, a button or app icon, a Russian or Cyrillic company monogram",
+   "confidence": 4,
+   "mark": "p1-sfragida/greek"
+  },
+  {
+   "n": 10,
+   "large": "A thin open circular G with a K inside, the K's leg joining the G's bar. It reads as \"G\" with a K, i.e. \"KG\"/\"GK\".",
+   "small": "At 32 px it reads as a G round a K. At 16 px it is mostly \"G\" or \"©\"-like, and the K is a few pixels inside.",
+   "other_associations": "The copyright symbol ©, a refresh or reload arrow, a power or rotate icon, a generic circular G logo",
+   "confidence": 3,
+   "mark": "a1-kyklos/latin"
+  },
+  {
+   "n": 11,
+   "large": "A bold K with a vertical bar to its left, whose top has an angled, flag-like cap. It reads as \"ΓK\", \"FK\", \"IK\" or \"PK\".",
+   "small": "At 32 px it reads \"ΓK\"/\"IK\". At 16 px it reads \"IK\"/\"FK\" and the angled cap becomes a small stepped blob.",
+   "other_associations": "A flag on a pole, a house roof line, a hockey-stick or pennant shape",
+   "confidence": 3,
+   "mark": "a3-glypti/greek"
+  },
+  {
+   "n": 12,
+   "large": "A maroon disc with a notch and an inward bar at the right, making a solid G, with a white K inside. It reads as \"G\" with a K, i.e. \"KG\".",
+   "small": "At 32 px it reads as a G or a disc with a K. At 16 px it reads as a K in a circle with a notch, or a Pac-Man-like shape. The G is only just implied.",
+   "other_associations": "Pac-Man, a pie chart with a slice missing, a coin or button, a \"G\" badge",
+   "confidence": 3,
+   "mark": "p3-silouetta/latin"
+  }
+ ]
+}
