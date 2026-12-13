@@ -449,7 +449,7 @@ CONCEPT = {
         'brush kept for small sizes (1.12x at 36%, tip radius 0.38); the same 35-unit Latin mouth; the Greek arm 58 '
         'deep, the K\'s arm end 21 units from the inner corner, the tip 17 clear. Wordmark in espresso: Inter Tight '
         '400, +0.23 em, kerned by eye pair by pair; the K / Κ keeps the font\'s stem, arm and junction and its leg is '
-        'the brush stroke at 1.06x the font\'s leg width, laid on the font\'s own leg angle (about 54 deg), swelling '
+        'the brush stroke at 1.06x the font\'s leg width, laid on the font\'s own leg angle (about 53 deg), swelling '
         '1.08x and narrowing over its last 40% into a fine round tip (radius 0.22 of the leg), 1.2% of the cap below '
         'the baseline. primary-*.svg (header): a horizontal lock-up, berry mark and espresso surname, surname cap '
         '0.43 of the mark\'s height, gap 0.34 of the mark, 5.41:1 Latin and 5.32:1 Greek; surname cap 16.3 px in the '

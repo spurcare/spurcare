@@ -366,10 +366,10 @@ REG = dict(w=11.8, h=9.4, W=84.0, o=1.5, k_out=0.565, k_in=0.60, term=42.0, term
            am=38.0, a1=48.0, k0=0.35, kc=0.35, kc2=0.36, k1=0.30, leg=52.0,
            prof=dict(w0=6.5, wmax=14.0, swell=0.83, tip=4.6,
                      leg=[(0.375, 14.0), (0.69, 11.4), (0.89, 7.6)]))
-SMALL = dict(REG, w=16.0, h=13.0, W=82.0, term=42.0, y_bar=-40.0, bar_h=12.8, w_jaw=16.0,
+SMALL = dict(REG, w=16.0, h=13.0, W=82.0, term=44.0, y_bar=-38.0, bar_h=12.8, w_jaw=16.0,
              h_arm=13.2, gam_arm=40.0, kw=50.0, arm_neck=10.6, arm_top=16.0, yV=-57.0,
              g={'latin': 8.0, 'greek': 24.0}, halo=4.6, clear=0.6, leg=50.0,
-             A_latin=(0.0, 8.0), A_greek=(-4.0, 11.0), a0_latin=24.0, a0_greek=41.0,
+             A_latin=(4.0, 8.0), A_greek=(2.0, 11.0), a0_latin=18.0, a0_greek=41.0,
              prof=dict(w0=8.0, wmax=17.5, swell=0.8, tip=6.6,
                        leg=[(0.45, 17.5), (0.74, 14.6), (0.91, 10.0)]))
 PAD = 0.05
@@ -540,12 +540,13 @@ def build(verbose=True):
     if verbose:
         for script in ('latin', 'greek'):
             info, infos, bb, bbs, sside = rep[script]
-            for nm, i, b in (('regular', info, bb), ('small', infos, bbs)):
+            for nm, i, b, sp_ in (('regular', info, bb, REG), ('small', infos, bbs, SMALL)):
                 C = Curve(i['segs'])
-                s_in = C.s_at_x(i['xk'])
+                s_in = C.s_at_x(i['xk'] - sp_['halo']); s_out = C.s_at_x(i['xk'] + sp_['w'] + sp_['halo'])
+                vis = s_in + C.L - s_out
                 print(f"{script:5} {nm:7} K stem x={i['xk']:.1f}, vertex y={i['V'][1]:.1f}, "
                       f"mark {b[2]-b[0]:.1f} x {b[3]-b[1]:.1f} = {(b[2]-b[0])/(b[3]-b[1]):.2f}:1, "
-                      f"centreline run {C.L:.1f}, start->stem {s_in:.1f} ({s_in / C.L:.0%})")
+                      f"start {i['A'][0]:.1f},{i['A'][1]:.1f}; visible run {vis:.1f}, lead-in {s_in:.1f} ({s_in / vis:.0%})")
             print(f"{script:5} tile side {sside:.1f}: letters {(bbs[3]-bbs[1]) / sside * 16:.1f} px tall at 16 px")
             r, rc = rep[script + '-ratio']
             print(f"{script:5} primary {r:.2f}:1, compact {rc:.2f}:1")
