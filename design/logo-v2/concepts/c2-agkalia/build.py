@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """c2-agkalia «Αγκαλιά»: the first letter holds the K.
 
-Latin: a geometric ring G whose jaw carries the K's foot; the K's arm slips out
-through the G's mouth, under a terminal cut parallel to it.
+Latin: a geometric ring G whose bar (at a normal G-bar height, entering from the right)
+is also the foot of a shortened K; the K's arm slips out through the G's mouth, under a
+terminal cut parallel to it.
 Greek: a corner-bracket Γ with a full Κ nested under its arm at an even gap.
 Wordmark: Manrope (OFL), spaced capitals, optically kerned.
 
@@ -73,11 +74,15 @@ def blunt(shape, apex, e1, e2, flat):
 # ------------------------------------------------------------------ monograms
 
 def mono_latin(w=7.5, g=None, sx=32, arm_deg=32, leg_deg=45, ring_k=1.03, jaw_k=0.94, arm_x=100,
-               arm_end="circle", spur=True, tip=0.4):
-    """Ring G (outer diameter 100, centre 50,50) holding a K at one even gap g.
+               arm_end="circle", spur=True, tip=0.4, jaw=0.60, waist=0.5):
+    """Ring G (outer diameter 100, centre 50,50) holding a K that stands on the G's bar.
 
-    - the K's stem corners sit exactly g inside the ring (an inner circle of radius r_in - g);
-    - the K's leg lands on the G's jaw, which is the K's foot (shared stroke);
+    - the G's bar sits at a normal G-bar height (its centre line at `jaw` x height from the top) and
+      enters the bowl from the right, where the ring's lower arc ends;
+    - the K is as tall as the space above the bar allows: its stem's top corner sits exactly g inside
+      the ring (on an inner circle of radius r_in - g) and its baseline is the bar's lower edge;
+    - the K's vertex sits at `waist` of the K's height; its leg lands on the bar's inner end, so the
+      bar is also the K's foot (shared stroke, one clean miter);
     - the K's arm slips out through the mouth, under a terminal cut parallel to it, also g away;
     - the arm stops on the ring's outer circle, so the silhouette stays a pure circle;
     - the terminal's acute outer tip is cut to a small flat (tip x stroke) so it never goes knife-thin.
@@ -90,10 +95,10 @@ def mono_latin(w=7.5, g=None, sx=32, arm_deg=32, leg_deg=45, ring_k=1.03, jaw_k=
     r_in = R - wr
     dx = cx - (sx - w / 2)
     dy = math.sqrt((r_in - g) ** 2 - dx ** 2)
-    ktop, kbot = cy - dy, cy + dy
-    vy = cy
-    jtop = kbot - wj
-    jy = kbot - wj / 2
+    jy = jaw * 2 * R                        # bar centre line
+    jtop = jy - wj / 2
+    ktop, kbot = cy - dy, jy + wj / 2       # the K stands on the bar's lower edge
+    vy = ktop + waist * (kbot - ktop)
     t45 = math.tan(math.radians(leg_deg))
     # leg band: centre line from (sx, vy) at leg_deg; edges offset by w/2 perpendicular
     off = (w / 2) / math.cos(math.radians(leg_deg))   # vertical offset of the edges
@@ -192,6 +197,11 @@ KERN = {  # first pass from a profile-area metric (kern.py), then judged pair by
 FN_FONT, FN_VAR, FN_TRACK = 'Manrope', {'wght': 600}, 0.48
 LOCK_W = 6.6   # mark stroke in the lock-ups: within ~10 % of the Manrope 600 stem (6.1 at cap 42)
 RING = (0.0, 0.0, 100.0, 100.0)   # the Latin mark is centred on its ring, not on its (open-mouthed) bbox
+# Latin GK: the G's bar at a normal G-bar height (centre line 0.60 of the height from the top, entering
+# the bowl from the right), the K shortened to stand on it. The -small version (heavier stroke, a slightly
+# smaller gap) moves the stem in a little and lifts the arm 2 degrees so the K's notch stays open at 16 px.
+LATIN = dict(jaw=0.60, sx=32, arm_deg=30, leg_deg=40, waist=0.5)
+LATIN_SMALL = dict(w=10, g=7, jaw=0.60, sx=34, arm_deg=32, leg_deg=40, waist=0.5)
 
 
 def word(s, cap, font=WM_FONT, var=WM_VAR, tracking=WM_TRACK, kern=None):
@@ -240,8 +250,8 @@ CONCEPT = {
     "key": "c2-agkalia",
     "name": "Αγκαλιά",
     "idea_el": ("Το πρώτο γράμμα αγκαλιάζει το Κ: ο κύκλος του G (ή η γωνία του Γ) το κρατά μέσα του, και το χέρι "
-                "του Κ βγαίνει από το άνοιγμα προς τα έξω. Είναι σχεδιασμένο με μία καθαρή γραμμή σταθερού πάχους, "
-                "ώστε να διαβάζεται από το μικρό εικονίδιο της καρτέλας μέχρι την ταμπέλα."),
+                "του Κ βγαίνει από το άνοιγμα προς τα έξω. Το σήμα σχεδιάζεται με γραμμή σταθερού πάχους, ώστε να "
+                "διαβάζεται από το μικρό εικονίδιο της καρτέλας μέχρι την ταμπέλα."),
     "fonts": [
         {"family": "Manrope", "settings": "wght 600, tracking 0.30 em, optical kerning per pair (surname)",
          "license": "OFL"},
@@ -252,13 +262,18 @@ CONCEPT = {
     "colors": {"main": ESP, "accent": BERRY},
     "construction": (
         "Monoline, one stroke weight per size: 7.5 % of the mark for the standalone monogram, 6.6 % in the lock-ups "
-        "(to sit within about 10 % of the Manrope 600 stem), 11-11.5 % in the -small favicon versions. "
-        "Latin GK: a geometric ring G (outer diameter = mark height) holds a K. The K sits at one even gap g = stroke "
-        "inside the ring (its stem corners lie on a circle g inside the bowl). The G's jaw is the K's foot: the K's "
-        "45-degree leg lands on the jaw with one clean miter and the jaw runs on into the bowl, ending in a vertical "
-        "spur. The K's 32-degree arm slips out through the G's mouth and stops exactly on the ring's outer circle, so "
-        "the silhouette is a pure circle and the file is centred on the ring. The G's upper terminal is cut parallel to "
-        "that arm, again g away, and its acute outer tip is trimmed to a 0.4-stroke flat. "
+        "(to sit within about 10 % of the Manrope 600 stem), 10 % (Latin) and 11.5 % (Greek) in the -small favicon "
+        "versions. "
+        "Latin GK: a geometric ring G (outer diameter = mark height) with a horizontal bar at a normal G-bar height: "
+        "its centre line sits at 0.60 of the height from the top (the bar spans 0.565-0.635) and it enters the bowl "
+        "from the right, where the lower arc ends in a short vertical spur. A shortened K stands on that bar: its "
+        "stem's top corner sits one even gap g = stroke inside the ring, its baseline is the bar's lower edge (K height "
+        "0.41 of the mark), and its 40-degree leg lands on the bar's inner end with one clean miter, so the G's bar is "
+        "also the K's foot. The K's 30-degree arm (vertex at half the K's height) slips out through the G's mouth and "
+        "stops exactly on the ring's outer circle, so the silhouette is a pure circle and the file is centred on the "
+        "ring. The G's upper terminal is cut parallel to that arm, again g away, and its acute outer tip is trimmed to "
+        "a 0.4-stroke flat. The Latin -small keeps the bar at 0.60, moves the K's stem 2 units in and lifts the arm to "
+        "32 degrees so the K's notch stays open at 16 px. "
         "Greek ΓΚ: a corner-bracket Γ with a square-cut arm that stops at 0.62 of the width holds a whole Κ in its "
         "corner at one even gap (2 x stroke) from both the stem and the arm; the Κ's arm rises out from under the Γ's "
         "arm. The Κ's arm tip and foot are cut level and both stop on one vertical, each with a 0.3-stroke flat, so the "
@@ -269,15 +284,19 @@ CONCEPT = {
     "weaknesses": [
         "The Latin and Greek monograms are different shapes (a ring and a square bracket); they share the K's reaching "
         "arm, the even gap and the monoline weight, but they read as two marks, so the client should pick one script.",
-        "At a real 16 px the Latin -small reads as a ring with a K inside, close to a circled letter or a ©-type "
-        "symbol. It is acceptable, but the Greek -small is clearly the stronger favicon: worth saying if the client "
-        "is torn between scripts. 32 px is clean for both.",
-        "If the G's jaw is overlooked, the Latin mark could be read as C + K (a Calvin Klein association); the jaw "
-        "and its vertical spur are there to prevent this, but it is the mark's main reading risk. Do a five-person "
-        "cold read before the client meeting; if anyone says CK, raise the jaw toward 0.62-0.65 of the height "
-        "(shorter K) so it sits where a G's bar is expected. Not done yet, because it shrinks the K and the even-gap "
-        "nest is the idea.",
-        "The Latin K is drawn asymmetric (arm 32 degrees, leg 45 degrees) because its leg must land on the jaw, so in "
+        "At a real 16 px the Latin -small reads first as a G; the shortened K inside is only a small arrow-like "
+        "shape there (32 px shows both letters cleanly). The Greek -small is clearly the stronger favicon: worth "
+        "saying if the client is torn between scripts.",
+        "Main reading risk, Latin: C + K (a Calvin Klein association in fashion). The earlier jaw sat at 0.70-0.77 of "
+        "the height and, with the K's leg, read as an underline under the K. The bar now sits at a normal G-bar "
+        "height and enters the bowl from the right, which should fix this, but the five-person cold read (the mark "
+        "alone, no wordmark: 'which letters do you see?'; unlabelled card in coldread-latin.png) has NOT been done "
+        "yet: it needs five real people and must happen before the client meeting. If anyone still says CK, or sees the bar as the K's foot, lead this "
+        "concept with the Greek mark.",
+        "Raising the bar cost the K size: it is now 0.41 of the mark height (it was 0.54) and stands in the upper "
+        "part of the bowl, so the lower bowl is empty and the even gap to the ring holds only at the K's top corner. "
+        "The nest is less tight than before, and the K, with its long arm, is wider than it is tall.",
+        "The Latin K is drawn asymmetric (arm 30 degrees, leg 40 degrees) because its leg must land on the bar, so in "
         "the lock-up its angles differ from the wordmark's K.",
         "With the arm stopping on the circle the Latin mark is calm and round, but the arm's exit through the mouth is "
         "short; the 'leaving' gesture is quieter than in a free arm.",
@@ -285,22 +304,22 @@ CONCEPT = {
         "the Latin: the Κ stands in the Γ's corner rather than inside a closed form.",
         "In the Greek lock-up the monogram's Κ sits next to the surname's Κ (ΓΚ ΚΕΡΑΜΙΔΑΣ), so the K appears twice "
         "at the join.",
-        "The mark exists in three weights (7.5 standalone, 6.6 in lock-ups, 11-11.5 small). This is normal optical "
+        "The mark exists in three weights (7.5 standalone, 6.6 in lock-ups, 10-11.5 small). This is normal optical "
         "sizing, but final files must keep them apart (never scale the lock-up's mark up for a sign).",
         "The header lock-up leaves the first name out (it would be illegible at 26 px), so berry and the first name "
         "appear only in the stacked version.",
         "The wordmark is Manrope, the site's body face: coherent, but the distinctiveness rests on the monogram and "
         "the kerning, not on the letters.",
-        "'Initials in a ring' is a familiar logo type; the originality rests on the construction (the shared jaw/foot, "
+        "'Initials in a ring' is a familiar logo type; the originality rests on the construction (the shared bar/foot, "
         "the even gap, the arm leaving through the mouth), so it is a middle-of-the-range option on originality.",
     ],
 }
 
 
 def main():
-    ml, mg = mono_latin(), mono_greek()
-    mls, mgs = mono_latin(w=11, g=7.5, sx=37, arm_deg=35), mono_greek(w=11.5, g=17)
-    lml, lmg = mono_latin(w=LOCK_W), mono_greek(w=LOCK_W)
+    ml, mg = mono_latin(**LATIN), mono_greek()
+    mls, mgs = mono_latin(**LATIN_SMALL), mono_greek(w=11.5, g=17)
+    lml, lmg = mono_latin(**{**LATIN, 'w': LOCK_W}), mono_greek(w=LOCK_W)
     gk.write(f'{OUT}/monogram-latin.svg', mark_svg(ml, 0.04, RING))
     gk.write(f'{OUT}/monogram-greek.svg', mark_svg(mg, 0.04))
     gk.write(f'{OUT}/monogram-latin-small.svg', mark_svg(mls, 0.02, RING))

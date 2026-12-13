@@ -4,9 +4,11 @@
 Latin GK: the G's jaw is the K's stem; the G's crossbar and the K's arms meet at
 one point on that line. Greek ΓΚ: the Γ's stem is the K's stem; the K hangs lower
 on the same line, its arms clear of the Γ's bar, which reaches past them.
-Wordmark: Sofia Sans Extra Condensed in open capitals. The surname K's stem rises
-past the cap line and the first name hangs from it; in Greek its top is the Γ of
-ΓΙΩΡΓΟΣ, so the ΓΚ monogram sits inside the name. Gold only on the label frame.
+Wordmark: Sofia Sans Extra Condensed in open capitals. The surname K's stem is the
+lock-up's axis. In Greek it rises past the cap line and its top is the Γ of ΓΙΩΡΓΟΣ,
+so the ΓΚ monogram sits inside the name. In Latin the K stays a plain K (a rising stem
+read as 'I' or lowercase 'k' there) and GIORGOS starts on the stem's left edge.
+Gold only on the label frame.
 
 Run: python3 build.py   (writes every SVG next to this file)
 """
@@ -78,10 +80,14 @@ def k_arms(xs, top, bot, jy, reach_top, reach_bot, wd, ws):
 # Units: cap height 100, y down, top of caps y=0.
 
 # gap: slot between the G's top terminal and the shared line; rx: corner size of the
-# G (share of its half-width); cb: crossbar length (share of the counter); join: bowl
-# thickness where it enters the line (share of the stroke); kt/kb: K arm reach.
-LAT = dict(w=10.0, gw=46.0, gap=7.0, jy=53.0, cb=0.55, rx=0.42, ry=1.25, kt=32.0, kb=35.0, join=0.62)
-LAT_SMALL = dict(LAT, w=15.0, gw=49.0, gap=7.0, kt=35.0, kb=38.0)
+# G (share of its half-width); cb: crossbar length (share of the counter); kt/kb: K arm
+# reach. The G's foot runs at full stroke into the line with a square join.
+LAT = dict(w=10.0, gw=46.0, gap=7.0, jy=53.0, cb=0.55, rx=0.42, ry=1.25, kt=32.0, kb=35.0)
+# Small cut (16-32 px, viewBox 104 u = 16 px, so 6.5 u per pixel): heavier stroke, a
+# 13 u slot (2 px at 16 px) so the G stays open, and a wider G so its top arm still
+# reaches past the corner. kb 35.21 instead of 35 centres the mark so that both edges
+# of the slot fall on whole pixels at 16 and 32 px (a crisp 2 px gap, not 3 grey ones).
+LAT_SMALL = dict(LAT, w=15.0, gw=57.0, gap=13.0, kt=32.0, kb=35.21)
 
 # drop: how much lower the K hangs on the shared stem; bar: the Γ's bar length.
 GRE = dict(w=10.0, bar=58.0, drop=20.0, jy=55.0, kt=42.0, kb=46.0)
@@ -96,15 +102,12 @@ def g_outer(x1, H, Rx, Ry):
             f"L0 {f(Ry)}C0 {f(Ry - k * Ry)} {f(Rx - k * Rx)} 0 {f(Rx)} 0Z")
 
 
-def g_counter(x0, y0, x1, y1, rx, ry, sl, L, tj, H):
-    """Counter of the G. Near the shared line (x=sl) its floor slopes down from y1 to
-    H-tj in a parabola: the bowl's foot tapers as it enters the line, as in a 'd'."""
+def g_counter(x0, y0, x1, y1, rx, ry):
+    """Counter of the G: rounded on the left, square on the right, where the bowl's
+    top, crossbar and foot meet the shared line. Its floor is flat all the way to the
+    line, so the foot keeps the full stroke and joins the stem in a square corner."""
     k = KAPPA
-    L = min(L, sl - (x0 + rx))
-    yj = H - tj
-    return (f"M{f(x0 + rx)} {f(y0)}L{f(x1)} {f(y0)}L{f(x1)} {f(yj)}L{f(sl)} {f(yj)}"
-            f"C{f(sl - L / 3)} {f(yj - 2 / 3 * (yj - y1))} {f(sl - 2 * L / 3)} {f(y1)} {f(sl - L)} {f(y1)}"
-            f"L{f(x0 + rx)} {f(y1)}"
+    return (f"M{f(x0 + rx)} {f(y0)}L{f(x1)} {f(y0)}L{f(x1)} {f(y1)}L{f(x0 + rx)} {f(y1)}"
             f"C{f(x0 + rx - k * rx)} {f(y1)} {f(x0)} {f(y1 - ry + k * ry)} {f(x0)} {f(y1 - ry)}"
             f"L{f(x0)} {f(y0 + ry)}C{f(x0)} {f(y0 + ry - k * ry)} {f(x0 + rx - k * rx)} {f(y0)} {f(x0 + rx)} {f(y0)}Z")
 
@@ -120,8 +123,7 @@ def mono_latin(p):
     rx = (s - w / 2) * p['rx']
     ry = rx * p['ry']
     Rx, Ry = rx + w / 2, ry + w / 2
-    bowl = gk.subtract(g_outer(s, H, Rx, Ry),
-                       g_counter(w, th, s, H - th, Rx - w, Ry - th, sl, 2.0 * w, p['join'] * th, H))
+    bowl = gk.subtract(g_outer(s, H, Rx, Ry), g_counter(w, th, s, H - th, Rx - w, Ry - th))
     jy = p['jy']
     # the slot that keeps the G open: its top arm stops short of the shared line
     bowl = gk.subtract(bowl, rect(sl - p['gap'], -20, sl, jy - wh / 2 - 6))
@@ -151,10 +153,9 @@ FONT_FIRST = 'SofiaSansCondensed'
 WGHT = 330
 TRACK = 0.34
 COMPACT = dict(wght=390, track=0.30)          # surname-only header below ~30 px
-FIRST = dict(size=33.0, track=0.26, wght=430, gap=11.0, lead=12.0)
-# Above the surname the line takes the weight of the letter it belongs to: in Greek it
-# is the Γ's stem (first-name weight); in Latin it is still the K's stem (full weight).
-STEP = {'greek': True, 'latin': False}
+# ovs: the round G of GIORGOS overshoots the K stem's straight left edge by this much
+# (units at surname size 100) so it looks aligned rather than indented.
+FIRST = dict(size=33.0, track=0.26, wght=430, gap=11.0, ovs=0.5)
 # optical kerning by eye, px at size 100 (extra space after glyph i)
 KERN = {
     'KERAMIDAS': {0: -3.0, 1: -6.0, 2: -1.0, 3: -2.5, 4: -2.0, 5: -2.0, 6: -1.0, 7: -2.0},
@@ -188,24 +189,26 @@ def surname(sur, wght=WGHT, track=TRACK, ext=None):
 
 
 def wordmark(sur, first, greek):
-    """The K's stem is the common line: it rises past the surname and the first name
-    hangs from it. In Greek the line's top becomes the Γ of ΓΙΩΡΓΟΣ (the ΓΚ monogram
-    inside the name); in Latin GIORGOS starts right after it."""
+    """The K's stem is the common line. Greek: it rises past the surname and its top
+    is the Γ of ΓΙΩΡΓΟΣ (above the cap line it takes the first name's stroke weight,
+    being the Γ's stem), so the ΓΚ monogram sits inside the name. Latin: the stem stops
+    at the cap line (a rising stem read as 'IGIORGOS' or 'kERAMIDAS') and GIORGOS is
+    left-aligned to its left edge, so the same line is the lock-up's axis."""
     cap = gk.font_metrics(FONT, 100, {'wght': WGHT})['cap_height']
     fcap = gk.font_metrics(FONT_FIRST, FIRST['size'], {'wght': FIRST['wght']})['cap_height']
-    fsw = stem_w(FONT_FIRST, FIRST['size'], FIRST['wght'])
-    lw = fsw if STEP['greek' if greek else 'latin'] else stem_w(FONT, 100, WGHT)
     fy = -cap - FIRST['gap']                 # first-name baseline
     top = fy - fcap
-    d, cap, k0 = surname(sur, ext=(top, lw))
     fn = gk.text(first, FONT_FIRST, FIRST['size'], tracking=FIRST['track'],
                  variations={'wght': FIRST['wght']}, adjust=KERN.get(first))
     g0 = gk.bbox(fn['glyphs'][0]['d'])
     if greek:
+        fsw = stem_w(FONT_FIRST, FIRST['size'], FIRST['wght'])
+        d, cap, k0 = surname(sur, ext=(top, fsw))
         # the font's own Γ, its stem laid exactly on the line
         first_d = gk.translate(fn['d'], k0 - g0[0], fy)
     else:
-        first_d = gk.translate(fn['d'], k0 + lw + FIRST['lead'] - g0[0], fy)
+        d, cap, k0 = surname(sur)
+        first_d = gk.translate(fn['d'], k0 - FIRST['ovs'] - g0[0], fy)
     return [(gk.union(d, first_d), ESP)], cap
 
 

@@ -43,6 +43,7 @@ def foil(svg):  # gold foil on an espresso box
 
 VARIANTS = ["primary-latin", "primary-greek", "primary-latin-header", "primary-greek-header",
             "header-compact-latin", "header-compact-greek",
+            "primary-latin-header-small", "primary-greek-header-small",
             "monogram-latin", "monogram-greek", "monogram-latin-small", "monogram-greek-small",
             "stacked-latin", "stacked-greek"]
 
@@ -65,9 +66,22 @@ def build_assets():
 
 # ------------------------------------------------------------------ boards
 
+# Short client-facing idea lines (1-2 sentences, as the brief asks). The designers'
+# longer explanations stay in each concept.json.
+IDEA_SHORT = {
+    "c1-maison": "Το ψηλό Κ του επωνύμου περνά μέσα από το αρχικό του ονόματος, μία φορά από πάνω και μία από κάτω, σαν βελονιά. Κλασικά, αραιά κεφαλαία με λεπτές και χοντρές γραμμές, όπως στις ετικέτες των οίκων μόδας.",
+    "c2-agkalia": "Το πρώτο γράμμα αγκαλιάζει το Κ: ο κύκλος του G ή η γωνία του Γ το κρατά μέσα του, και το χέρι του Κ βγαίνει από το άνοιγμα. Γραμμή σταθερού πάχους, καθαρή από το favicon μέχρι την ταμπέλα.",
+    "c3-pinelia": "Τα αρχικά είναι κομμένα μέσα σε μια μπορντό σφραγίδα και δένουν μεταξύ τους, γιατί η γραμμή του πρώτου γράμματος απλώνεται ως το Κ. Το πόδι του Κ είναι μια πινελιά με στρογγυλή μύτη, σαν την άκρη πινέλου μακιγιάζ.",
+    "c4-koini-grammi": "Τα δύο αρχικά μοιράζονται μία κάθετη γραμμή, σαν τη ραφή που ενώνει δύο κομμάτια ενός ρούχου. Στο ελληνικό λογότυπο η ίδια γραμμή ψηλώνει και γίνεται το Γ του ΓΙΩΡΓΟΣ.",
+}
+
+
 def concept_meta(key):
     p = os.path.join(CONCEPTS, key, "concept.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"name": key, "idea_el": ""}
+    m = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"name": key, "idea_el": ""}
+    if key in IDEA_SHORT:
+        m["idea_el"] = IDEA_SHORT[key]
+    return m
 
 
 def has(key, name):
@@ -151,8 +165,10 @@ def header_name(key, sc):  # optional optical cut for 26-38 px headers
 
 
 def mobile_name(key, sc):  # optional surname-only cut for headers under about 30 px
-    n = f"header-compact-{sc}"
-    return n if has(key, n) else header_name(key, sc)
+    for n in (f"header-compact-{sc}", f"primary-{sc}-header-small"):
+        if has(key, n):
+            return n
+    return header_name(key, sc)
 
 
 def small_name(key, sc):
