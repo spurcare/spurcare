@@ -217,8 +217,10 @@ def brush_box(img, key, sc):
 def concept_board(img, key, idx, mode):
     m = concept_meta(key)
     fonts = " · ".join(dict.fromkeys(f["family"] for f in m.get("fonts", []) if isinstance(f, dict) and f.get("family")))
-    back = "" if mode == "local" else f'<a href="Main.dc.html" style="font: 500 13px/1 {SANS}; color: {BERRY}">← Όλες οι προτάσεις</a>'
-    return f'''<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 40px; font-family: {SANS}; color: {ESP}">
+    # same link in both modes so local heights match the canvas boards
+    back_href = "Main.dc.html" if mode == "canvas" else "#overview"
+    back = f'<a href="{back_href}" style="font: 500 13px/1 {SANS}; color: {BERRY}">← Όλες οι προτάσεις</a>'
+    return f'''<div id="{key}" style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 40px; font-family: {SANS}; color: {ESP}">
 <div style="display: flex; flex-direction: column; gap: 12px">
 {back}
 <p style="{CAP}; margin: 0">Πρόταση {idx}</p>
@@ -247,8 +249,8 @@ def overview_board(img, mode):
     cols = ""
     for i, key in enumerate(KEYS, 1):
         m = concept_meta(key)
-        link = (f'<a href="C{i}.dc.html" style="font: 600 13px/1 {SANS}; color: {BERRY}">Δες την πρόταση {i} σε χρήση →</a>'
-                if mode == "canvas" else "")
+        href = f"C{i}.dc.html" if mode == "canvas" else f"#{key}"
+        link = f'<a href="{href}" style="font: 600 13px/1 {SANS}; color: {BERRY}">Δες την πρόταση {i} σε χρήση →</a>'
         cols += f'''<div style="display: flex; flex-direction: column; gap: 20px; background: {IVORY}; border: 1px solid #E2D9D0; padding: 28px 24px">
 <p style="{CAP}; margin: 0">Πρόταση {i}</p>
 <h2 style="margin: 0; font: 400 30px/1.1 {SERIF}">{html.escape(m.get("name", key))}</h2>
@@ -257,7 +259,7 @@ def overview_board(img, mode):
 <p style="margin: 0; font: 400 15px/1.5 {SANS}">{html.escape(m.get("idea_el", ""))}</p>
 {link}
 </div>'''
-    return f'''<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 32px; font-family: {SANS}; color: {ESP}">
+    return f'''<div id="overview" style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 32px; font-family: {SANS}; color: {ESP}">
 <div style="display: flex; flex-direction: column; gap: 12px">
 <p style="{CAP}; margin: 0">Γιώργος Κεραμίδας</p>
 <h1 style="margin: 0; font: 400 52px/1.1 {SERIF}">Λογότυπο: 4 προτάσεις</h1>

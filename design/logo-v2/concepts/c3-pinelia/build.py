@@ -3,10 +3,11 @@
 brush-tip stroke (swells early, then narrows with convex sides into a domed tip).
 
 Construction of the pair (one system, not two typed letters):
-  * one channel width g: the G–K gap (Γ–K gap), and the channel that separates the brush leg from the
-    K's arm and stem, are all exactly g wide;
   * the G's crossbar top and the K's arm-to-stem crotch sit on one horizontal line;
-  * the G's upper terminal (and the end of the Γ's arm) is cut parallel to the K's arm.
+  * the G's upper terminal (and the end of the Γ's arm) is cut parallel to the K's arm;
+  * one gap width g for G–K and Γ–K.
+(A g-wide channel between the K's arm and leg was tested two ways: `slot` in build_K, and a leg freed
+from arm and stem. Both made the leg read as a blade, so REG keeps slot_e=None.)
 The same brush leg, scaled to the wordmark weight, replaces the K / Κ leg in KERAMIDAS / ΚΕΡΑΜΙΔΑΣ.
 
 All geometry lives here: `python3 build.py` regenerates every SVG and concept.json."""
@@ -39,10 +40,6 @@ def _u(dx, dy):
 
 def centroid(d):
     p = StatisticsPen(); parse_path(d, p); return p.meanX, p.meanY
-
-def dilate(d, g):
-    """grow a shape by exactly g on every side (mitred corners)."""
-    return gk.union(d, gk.stroke(d, 2 * g, 'butt', 'miter', 8.0))
 
 def run(d, y, x0=-50, x1=400):
     """ink of d on the horizontal line y (between x0 and x1) -> bbox or None."""
@@ -323,9 +320,10 @@ def build(verbose=True):
 CONCEPT = {
     'key': 'c3-pinelia',
     'name': 'Πινελιά',
-    'idea_el': ('Τα αρχικά ΓΚ είναι κομμένα μέσα σε έναν μπορντό κύκλο, σαν σφραγίδα σε ετικέτα. '
-                'Το πόδι του Κ είναι μια ξεχωριστή πινελιά που φουσκώνει λίγο και κλείνει σε στρογγυλή μύτη, '
-                'σαν την άκρη ενός πινέλου μακιγιάζ· η ίδια πινελιά υπάρχει και στο Κ του ονόματος.'),
+    'idea_el': ('Τα αρχικά ΓΚ είναι κομμένα μέσα σε έναν μπορντό κύκλο, σαν σφραγίδα σε ετικέτα, και δένουν '
+                'μεταξύ τους με κοινά ύψη και παράλληλες λοξές κοπές. Το πόδι του Κ είναι μια πινελιά που '
+                'φουσκώνει λίγο και κλείνει σε στρογγυλή μύτη, σαν την άκρη ενός πινέλου μακιγιάζ· η ίδια '
+                'πινελιά υπάρχει και στο Κ του ονόματος.'),
     'fonts': [
         {'family': 'Ysabeau', 'settings': 'wordmark: surname wght 420, tracking +0.28 em, optical kerning per pair, '
                                           'K / Κ leg redrawn as the brush stroke; first name (stacked version only) '
@@ -337,17 +335,36 @@ CONCEPT = {
     ],
     'colors': {'main': ESP, 'accent': BERRY},
     'construction': '',      # filled in below
-    'weaknesses': [],
+    'weaknesses': [
+        'The pair is tied by alignments (bar top on the crotch line, terminal and Γ arm cut parallel to the K arm, '
+        'one 9-unit gap in both scripts), not by a shared stroke. These read as careful drawing more than as a '
+        'visible trick. A 9-unit channel between the K\'s arm and leg was tried two ways (leg freed from arm and '
+        'stem; lower crotch opened into a slot under the G-bar band). The first made the leg a detached blade, '
+        'the second a knife-hilt shape, so both were dropped.',
+        'Two initials in a solid circle is still a familiar format; the character rests on the brush leg, the '
+        'recut terminals and the berry colour.',
+        'The brush tip shows from about 48 px up. At 16-32 px the small version keeps a joined, blunter leg, so '
+        'the brush idea is mostly gone in the favicon.',
+        'The leg is now symmetric with a domed tip (radius 3.6% of the cap); at very large sizes a few viewers may '
+        'still see a tapered blade rather than a brush.',
+        'The header logo is the surname alone, about 11.4:1, wider than the brief\'s rough 9:1. In the 26 px '
+        'mobile mock it is width-limited to 190 px (surname cap about 17 px); on desktop it is about 430 px wide.',
+        'Small versions: the circle is sized per script to keep every part of the letters at least 7% of the '
+        'diameter from the rim (Latin D 257, Greek D 233 at cap 100), so at 16 px GK is about 9% smaller than ΓΚ '
+        'and the G counter partly fills in. Gaps: Γ-K 22 units (1.5 px at 16 px), G-K 17 units (1.1 px).',
+        'The brush K in the wordmark is subtle: its rounded tip shows from about a 30 px cap height up; below that '
+        'the wordmark reads as plain Ysabeau.',
+    ],
 }
 
 CONCEPT['construction'] = (
     'A solid berry circle with G+K / Γ+Κ cut out as negative space (on dark backgrounds the seal turns dusty '
     'rose and the letters show the background). Letters are Ysabeau 640, cap height 0.40 of the circle, centred '
-    'halfway between their ink box and their ink centroid and set 2 units high. One construction ties the pair: '
-    '(1) one channel width (9 units at cap 100): the G-K gap (Γ-K gap) and the channel that frees the K\'s leg '
-    'from its arm and stem are the same 9; (2) the G\'s crossbar is moved so its top edge is on the same line as '
-    'the K\'s arm-to-stem crotch; (3) the G\'s upper terminal and the end of the Γ arm are cut parallel to the K\'s '
-    'arm. The K leg is one brush-tip stroke drawn as clean cubics (9 nodes): it swells early to 1.14x the stem at a '
+    'halfway between their ink box and their ink centroid (dx +1.3 Latin, +3.1 Greek) and set 2 units high. One '
+    'construction ties the pair: (1) the G\'s crossbar is moved (and the K\'s arm lowered) so the bar\'s top edge '
+    'and the K\'s arm-to-stem crotch are on one horizontal line (y -51.9 at cap 100); (2) the G\'s upper terminal '
+    'and the end of the Γ arm are cut parallel to the K\'s arm; (3) one gap width, 9 units at cap 100, for G-K and '
+    'Γ-K. The K leg is one brush-tip stroke drawn as clean cubics (9 nodes): it swells early to 1.14x the stem at a '
     'quarter of its length, then narrows with convex sides into a domed tip (radius 3.6% of the cap height) that '
     'sits on the baseline just inside the arm\'s right extent. A -small version for 16-32 px uses wght 820, keeps '
     'the leg joined (no channel), a blunter dome, a 22-unit Γ-K gap with the Γ arm 10% shorter, and a circle sized '
