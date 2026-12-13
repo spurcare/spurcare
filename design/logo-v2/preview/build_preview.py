@@ -255,8 +255,16 @@ def hang_tag(img, key, sc):
 </div>'''
 
 
+def one_colour(key, name):
+    """True when an asset exists and uses a single fill, as a one-colour foil must."""
+    if not has(key, name):
+        return False
+    svg = open(os.path.join(OUT, "assets", key, name + ".svg"), encoding="utf-8").read()
+    return len({c.upper() for c in re.findall(r'fill="(#[0-9A-Fa-f]{6})"', svg)}) == 1
+
+
 def brush_box(img, key, sc):
-    mono = small_name(key, sc) if has(key, small_name(key, sc) + "-foil") else "monogram-" + sc
+    mono = small_name(key, sc) if one_colour(key, small_name(key, sc) + "-foil") else "monogram-" + sc
     return f'''<div style="width: 600px; height: 132px; box-sizing: border-box; background: {ESP}; border-radius: 3px; position: relative; display: grid; grid-template-columns: 1fr 96px; align-items: center">
 <div style="position: absolute; left: 0; right: 0; top: 30px; border-top: 1px solid #3D3230"></div>
 <div style="display: flex; justify-content: center; padding-top: 20px">{img(key, "primary-" + sc + "-foil", "Κουτί πινέλων, " + TXT[sc]["label"], "height: 26px; width: auto; max-width: 400px")}</div>
