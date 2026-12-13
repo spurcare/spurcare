@@ -1,0 +1,203 @@
+{%- comment -%}
+  GK Boutique: two large category cards (Fashion / Brushes).
+  Each card is one link: image, name, short text and a call to action.
+{%- endcomment -%}
+<section
+  class="gk-duo"
+  {% if section.settings.heading != blank %}aria-labelledby="GkDuoTitle-{{ section.id }}"{% else %}aria-label="{{ 'gk.shop_now' | t }}"{% endif %}
+>
+  <div class="gk-wrap">
+    {%- if section.settings.heading != blank or section.settings.eyebrow != blank -%}
+      <div class="gk-duo__head">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="gk-eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="GkDuoTitle-{{ section.id }}" class="gk-duo__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="gk-duo__grid">
+      {%- for block in section.blocks -%}
+        <a
+          class="gk-duo__card gk-duo__card--{{ block.settings.mood }}"
+          href="{{ block.settings.link | default: routes.all_products_collection_url }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="gk-duo__media">
+            {%- if block.settings.image != blank -%}
+              {{
+                block.settings.image
+                | image_url: width: 1400
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '400, 600, 800, 1000, 1200, 1400',
+                  sizes: '(min-width: 750px) 50vw, 100vw',
+                  class: 'gk-duo__img',
+                  alt: block.settings.image.alt
+              }}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'gk-duo__img' }}
+            {%- endif -%}
+          </div>
+          <div class="gk-duo__body">
+            <h3 class="gk-duo__name">{{ block.settings.title }}</h3>
+            {%- if block.settings.text != blank -%}
+              <p class="gk-duo__text">{{ block.settings.text }}</p>
+            {%- endif -%}
+            {%- if block.settings.link_label != blank -%}
+              <span class="gk-duo__cta">{{ block.settings.link_label }} <span aria-hidden="true">&rarr;</span></span>
+            {%- endif -%}
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .gk-duo {
+    padding-block: var(--gk-section-y);
+  }
+
+  .gk-duo__head {
+    margin-bottom: var(--gk-space-7);
+    text-align: center;
+  }
+
+  .gk-duo__title {
+    margin: 0;
+  }
+
+  .gk-duo__grid {
+    display: grid;
+    gap: var(--gk-space-4);
+  }
+
+  @media (min-width: 750px) {
+    .gk-duo__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gk-space-5);
+    }
+  }
+
+  .gk-duo__card {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--gk-radius-lg);
+    background: var(--gk-greige-tint);
+    color: var(--gk-espresso);
+    text-decoration: none;
+  }
+
+  .gk-duo__card--warm {
+    background: var(--gk-rose-tint);
+  }
+
+  .gk-duo__card:focus-visible {
+    outline: 2px solid var(--gk-focus);
+    outline-offset: 4px;
+  }
+
+  .gk-duo__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .gk-duo__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--gk-dur-slow) var(--gk-ease);
+  }
+
+  .gk-duo__card:hover .gk-duo__img {
+    transform: scale(1.04);
+  }
+
+  .gk-duo__body {
+    padding: var(--gk-space-5) var(--gk-space-5) var(--gk-space-6);
+  }
+
+  .gk-duo__name {
+    margin: 0 0 var(--gk-space-2);
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .gk-duo__text {
+    max-width: 42ch;
+    margin: 0 0 var(--gk-space-4);
+    color: var(--gk-muted);
+  }
+
+  .gk-duo__cta {
+    display: inline-block;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentcolor;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: var(--gk-button-tracking);
+    text-transform: uppercase;
+    transition: color var(--gk-dur-fast) var(--gk-ease-soft);
+  }
+
+  .gk-duo__card:hover .gk-duo__cta {
+    color: var(--gk-berry);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gk-duo__card:hover .gk-duo__img {
+      transform: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "GK category cards",
+  "tag": "div",
+  "class": "gk-section",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Two worlds, one hand" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by category" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Fashion" },
+        { "type": "textarea", "id": "text", "label": "Text" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop now" },
+        {
+          "type": "select",
+          "id": "mood",
+          "label": "Card tone",
+          "options": [
+            { "value": "neutral", "label": "Neutral (fashion)" },
+            { "value": "warm", "label": "Warm (brushes)" }
+          ],
+          "default": "neutral"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GK category cards",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Fashion", "mood": "neutral" } },
+        { "type": "category", "settings": { "title": "Brushes", "mood": "warm" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

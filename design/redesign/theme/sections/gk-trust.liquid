@@ -1,0 +1,113 @@
+{%- comment -%}
+  GK Boutique: trust strip. Only real store facts belong here
+  (shipping threshold, returns window, checkout, where orders ship from).
+{%- endcomment -%}
+<section class="gk-trust" aria-label="{{ section.settings.label | escape }}">
+  <ul class="gk-wrap gk-trust__list" role="list">
+    {%- for block in section.blocks -%}
+      <li class="gk-trust__item" {{ block.shopify_attributes }}>
+        <span class="gk-trust__icon" aria-hidden="true">
+          {%- case block.settings.icon -%}
+            {%- when 'truck' -%}
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h11v9H3zM14 9.5h3.6l3.4 3.4v2.6h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
+            {%- when 'return' -%}
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 5 11l4 4"/><path d="M5 11h9.5a4.5 4.5 0 0 1 0 9H11"/></svg>
+            {%- when 'lock' -%}
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+            {%- else -%}
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          {%- endcase -%}
+        </span>
+        <span class="gk-trust__title">{{ block.settings.title }}</span>
+        {%- if block.settings.text != blank -%}
+          <span class="gk-trust__text">{{ block.settings.text }}</span>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+<style>
+  .gk-trust {
+    padding-block: var(--gk-space-8);
+    border-block: 1px solid var(--gk-line);
+  }
+
+  .gk-trust__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gk-space-6) var(--gk-space-4);
+    margin: 0 auto;
+    list-style: none;
+  }
+
+  @media (min-width: 990px) {
+    .gk-trust__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .gk-trust__item {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--gk-space-2);
+    text-align: center;
+  }
+
+  .gk-trust__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--gk-space-1);
+    border-radius: var(--gk-radius-pill);
+    background: var(--gk-rose-tint);
+    color: var(--gk-espresso);
+  }
+
+  .gk-trust__title {
+    font-weight: 600;
+  }
+
+  .gk-trust__text {
+    max-width: 28ch;
+    font-size: 0.875rem;
+    color: var(--gk-muted);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "GK trust strip",
+  "tag": "div",
+  "class": "gk-section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "label", "label": "Accessible label", "default": "Why shop with us" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "return", "label": "Returns" },
+            { "value": "lock", "label": "Secure checkout" },
+            { "value": "pin", "label": "Location" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "text", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "GK trust strip" }]
+}
+{% endschema %}

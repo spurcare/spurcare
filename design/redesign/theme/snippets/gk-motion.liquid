@@ -1,0 +1,37 @@
+{% doc %}
+  GK motion (Ατζέντης style), head part. Adds gk-motion to <html> only when the
+  "GK motion" theme setting is on, JS runs, reduced motion is off, the browser is
+  not automated, the theme editor is closed and the URL has no ?motion=0
+  (?motion=1 forces it). gk-intro asks for the preloader on a session's first
+  view. If assets/gk-motion.js has not added gk-ready within 3 s, both classes go,
+  so content can never stay hidden. Render once in <head>; the body part is
+  snippets/gk-motion-body.liquid.
+
+  @example
+  {% render 'gk-motion' %}
+{% enddoc %}
+{%- if settings.gk_motion -%}
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var q = location.search;
+      var force = /[?&]motion=1(&|$)/.test(q);
+      var off = {{ request.design_mode | json }};
+      if (/[?&]motion=0(&|$)/.test(q)) off = true;
+      if (navigator.webdriver === true) off = true;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) off = true;
+      if (off && !force) return;
+      d.classList.add('gk-motion');
+      {%- if settings.gk_preloader %}
+      try {
+        if (force || (!window.sessionStorage.getItem('gk-signed') && window.matchMedia('(min-width: 990px) and (pointer: fine)').matches)) d.classList.add('gk-intro');
+      } catch (e) {}
+      {%- endif %}
+      window.setTimeout(function () {
+        if (!d.classList.contains('gk-ready')) d.classList.remove('gk-motion', 'gk-intro');
+      }, 3000);
+    })();
+  </script>
+  {{ 'gk-motion.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'gk-motion.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- endif -%}

@@ -1,0 +1,33 @@
+{% doc %}
+  GK motion, body part: the preloader (the shop's name, or its logo, signs itself
+  and the page parts) and the reading-progress bar. Both are display:none unless
+  the head gate in snippets/gk-motion.liquid allowed motion, and both are
+  decorative (aria-hidden, nothing focusable). Render once, first thing in <body>.
+
+  @example
+  {% render 'gk-motion-body' %}
+{% enddoc %}
+{%- if settings.gk_motion -%}
+  {%- if settings.gk_preloader -%}
+    <div class="gk-preloader" data-gk-preloader aria-hidden="true">
+      <div class="gk-pre-panel gk-pre-top"></div>
+      <div class="gk-pre-panel gk-pre-bottom"></div>
+      <div class="gk-pre-mark">
+        <span class="gk-pre-sign">
+          {%- if settings.logo != blank -%}
+            {{ settings.logo | image_url: width: 840 | image_tag: alt: '', loading: 'eager' }}
+          {%- else -%}
+            {{ shop.name | escape }}
+          {%- endif -%}
+        </span>
+        <span class="gk-pre-rule"></span>
+        {%- if settings.gk_preloader_label != blank -%}
+          <span class="gk-pre-label">{{ settings.gk_preloader_label | escape }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+  {%- if settings.gk_progress -%}
+    <div class="gk-progress" data-gk-progress aria-hidden="true"></div>
+  {%- endif -%}
+{%- endif -%}

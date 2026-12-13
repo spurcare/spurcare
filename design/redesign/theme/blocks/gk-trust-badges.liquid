@@ -1,0 +1,67 @@
+{%- comment -%}
+  GK Boutique: trust badges under the buy buttons. Real store facts only.
+{%- endcomment -%}
+<ul class="gk-badges" role="list" {{ block.shopify_attributes }}>
+  {%- if block.settings.shipping != blank -%}
+    <li class="gk-badges__item">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h11v9H3zM14 9.5h3.6l3.4 3.4v2.6h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
+      <span>{{ block.settings.shipping }}</span>
+    </li>
+  {%- endif -%}
+  {%- if block.settings.returns != blank -%}
+    <li class="gk-badges__item">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 5 11l4 4"/><path d="M5 11h9.5a4.5 4.5 0 0 1 0 9H11"/></svg>
+      <span>{{ block.settings.returns }}</span>
+    </li>
+  {%- endif -%}
+  {%- if block.settings.checkout != blank -%}
+    <li class="gk-badges__item">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+      <span>{{ block.settings.checkout }}</span>
+    </li>
+  {%- endif -%}
+  {%- if block.settings.origin != blank -%}
+    <li class="gk-badges__item">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+      <span>{{ block.settings.origin }}</span>
+    </li>
+  {%- endif -%}
+</ul>
+
+<style>
+  .gk-badges {
+    list-style: none;
+    margin: 0;
+    padding: var(--gk-space-4, 16px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    background: var(--gk-mood-surface, #F6EAE6);
+    border-radius: var(--gk-radius-md, 12px);
+    color: var(--gk-espresso, #2B2220);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .gk-badges__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gk-badges__item svg {
+    flex: none;
+    color: var(--gk-gold-ink, #7D5F28);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "GK trust badges",
+  "settings": [
+    { "type": "text", "id": "shipping", "label": "Shipping", "default": "Free shipping in Greece over €50" },
+    { "type": "text", "id": "returns", "label": "Returns", "default": "Returns within 14 days" },
+    { "type": "text", "id": "checkout", "label": "Checkout", "default": "Secure checkout by Shopify" },
+    { "type": "text", "id": "origin", "label": "Origin", "default": "Ships from Athens" }
+  ],
+  "presets": [{ "name": "GK trust badges" }]
+}
+{% endschema %}

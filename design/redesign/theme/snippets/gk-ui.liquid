@@ -1,0 +1,161 @@
+{%- comment -%}
+  GK Boutique UI layer: add-to-cart toast, welcome pop-up, "Complete the look" modal.
+  gk-ui.js shows one pop-up at a time. Real data only: no countdowns, no stock claims, no reviews.
+{%- endcomment -%}
+{%- liquid
+  assign gk_welcome_on = settings.gk_welcome
+  if request.design_mode or template.name == 'cart' or template.name == 'password' or template.name == 'gift_card'
+    assign gk_welcome_on = false
+  endif
+  assign gk_subscribed = false
+  if customer and customer.accepts_marketing
+    assign gk_subscribed = true
+  endif
+  capture gk_close_icon
+    echo '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  endcapture
+-%}
+
+<p class="visually-hidden" role="status" aria-live="polite" data-gk-live></p>
+
+{%- if settings.gk_toast -%}
+  <div class="gk-toast" data-gk-toast data-state="hidden">
+    <svg aria-hidden="true" class="gk-toast__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg>
+    <p class="gk-toast__text">{{ 'gk.added_toast' | t }}</p>
+    <button type="button" class="gk-toast__action" data-gk-open-cart>{{ 'gk.view_bag' | t }}</button>
+  </div>
+{%- endif -%}
+
+{%- if gk_welcome_on -%}
+  <dialog
+    class="gk-modal gk-modal--welcome{% if settings.gk_welcome_image != blank %} gk-modal--has-media{% endif %}"
+    data-gk-welcome
+    data-delay="{{ settings.gk_welcome_delay }}"
+    data-exit="{{ settings.gk_welcome_exit }}"
+    {% if gk_subscribed %}
+      data-subscribed
+    {% endif %}
+    aria-labelledby="GkWelcomeTitle"
+  >
+    <div class="gk-modal__panel">
+      <button type="button" class="gk-modal__close" data-gk-close aria-label="{{ 'gk.close' | t }}">{{ gk_close_icon }}</button>
+      {%- if settings.gk_welcome_image != blank -%}
+        <div class="gk-modal__media">
+          {{ settings.gk_welcome_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 320px, 100vw', alt: '' }}
+        </div>
+      {%- endif -%}
+      <div class="gk-modal__body">
+        {%- form 'customer', id: 'GkWelcomeForm', class: 'gk-welcome__form' -%}
+          <div data-gk-welcome-view="form">
+            <p class="gk-eyebrow">{{ settings.gk_welcome_eyebrow | escape }}</p>
+            <h2 id="GkWelcomeTitle" class="gk-modal__title">{{ settings.gk_welcome_heading | escape }}</h2>
+            {%- if settings.gk_welcome_code != blank and settings.gk_welcome_offer != blank -%}
+              <p class="gk-welcome__offer">{{ settings.gk_welcome_offer | escape }}</p>
+            {%- endif -%}
+            <p class="gk-modal__text">{{ settings.gk_welcome_text | escape }}</p>
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="gk-welcome__row">
+              <label class="visually-hidden" for="GkWelcomeEmail">{{ 'gk.email_label' | t }}</label>
+              <input
+                id="GkWelcomeEmail"
+                class="gk-welcome__input"
+                type="email"
+                name="contact[email]"
+                required
+                autocomplete="email"
+                spellcheck="false"
+                autocapitalize="off"
+                placeholder="{{ 'gk.email_placeholder' | t }}"
+              >
+              <button type="submit" class="button gk-welcome__submit">{{ 'gk.join' | t }}</button>
+            </div>
+            {%- if form.errors -%}
+              <p id="GkWelcomeError" class="gk-welcome__error" data-gk-welcome-error hidden>
+                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+              </p>
+            {%- endif -%}
+            <button type="button" class="gk-modal__quiet" data-gk-close>{{ 'gk.no_thanks' | t }}</button>
+          </div>
+          {%- if form.posted_successfully? -%}
+            <div data-gk-welcome-view="success" hidden>
+              <p class="gk-eyebrow">{{ settings.gk_welcome_eyebrow | escape }}</p>
+              <h2 id="GkWelcomeThanks" class="gk-modal__title">{{ 'gk.welcome_thanks_heading' | t }}</h2>
+              <p class="gk-modal__text">{{ 'gk.welcome_thanks_text' | t }}</p>
+              {%- if settings.gk_welcome_code != blank -%}
+                <p class="gk-modal__text">
+                  {{ 'gk.welcome_code_text' | t }} <strong class="gk-code">{{ settings.gk_welcome_code | escape }}</strong>
+                </p>
+              {%- endif -%}
+              <button type="button" class="button gk-modal__cta" data-gk-close>{{ 'gk.continue_shopping' | t }}</button>
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </dialog>
+{%- endif -%}
+
+{%- if settings.gk_complete_look and template.name != 'cart' -%}
+  <dialog class="gk-modal gk-modal--look" data-gk-look aria-labelledby="GkLookTitle">
+    <div class="gk-modal__panel">
+      <button type="button" class="gk-modal__close" data-gk-close aria-label="{{ 'gk.close' | t }}">{{ gk_close_icon }}</button>
+      <div class="gk-modal__body">
+        <p class="gk-eyebrow">{{ 'gk.added_toast' | t }}</p>
+        <h2 id="GkLookTitle" class="gk-modal__title">{{ 'gk.complete_look_heading' | t }}</h2>
+        <p class="gk-modal__text">{{ 'gk.complete_look_text' | t }}</p>
+        <ul class="gk-cl" role="list">
+          {%- comment -%} paginate resets collections.all, which the header search empty state limits to 4 {%- endcomment -%}
+          {%- paginate collections.all.products by 50 -%}
+          {%- for p in collections.all.products -%}
+            {%- unless p.available -%}{%- continue -%}{%- endunless -%}
+            {%- liquid
+              assign gk_cols = ''
+              for c in p.collections
+                if c.handle != 'frontpage'
+                  assign gk_cols = gk_cols | append: c.handle | append: ' '
+                endif
+              endfor
+            -%}
+            <li
+              class="gk-cl__item"
+              data-gk-look-item
+              data-variants=",{{ p.variants | map: 'id' | join: ',' }},"
+              data-collections="{{ gk_cols | strip }}"
+              data-featured="{% if p.tags contains 'featured' %}true{% else %}false{% endif %}"
+              hidden
+            >
+              <a class="gk-cl__link" href="{{ p.url }}">
+                <span class="gk-cl__media">
+                  {%- if p.featured_image -%}
+                    {{ p.featured_image | image_url: width: 360 | image_tag: loading: 'lazy', width: 180, height: 225, alt: '' }}
+                  {%- endif -%}
+                </span>
+                <span class="gk-cl__title">{{ p.title }}</span>
+                {%- if p.type != blank -%}<span class="gk-cl__type">{{ p.type }}</span>{%- endif -%}
+                <span class="gk-amount">{{ p.price | money }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+          {%- endpaginate -%}
+        </ul>
+        <div class="gk-modal__actions">
+          <button type="button" class="button" data-gk-open-cart>{{ 'gk.view_bag' | t }}</button>
+          <button type="button" class="button button-secondary" data-gk-close>{{ 'gk.continue_shopping' | t }}</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+{%- endif -%}
+
+<script
+  type="application/json"
+  data-gk-ui-config
+>
+  {
+    "toast": {{ settings.gk_toast | json }},
+    "look": {{ settings.gk_complete_look | json }},
+    "addedText": {{ 'gk.added_toast' | t | json }},
+    "root": {{ routes.root_url | json }}
+  }
+</script>
+<script type="module" src="{{ 'gk-ui.js' | asset_url }}"></script>

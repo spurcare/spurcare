@@ -1,0 +1,32 @@
+{%- comment -%}
+  GK Boutique fonts. Self-hosted subsets from Google Fonts (SIL Open Font License):
+  Noto Serif Display 400 + 400 italic for headings, Manrope for body and UI: Latin from the Shopify font library (theme setting), Greek from the self-hosted subset.
+  Latin and Greek subsets load only when a page uses those characters (unicode-range).
+  Unique family names so they never merge with Shopify's own "Manrope" font_face.
+{%- endcomment -%}
+{%- liquid
+  assign gk_latin = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'
+  assign gk_greek = 'U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF'
+-%}
+<link rel="preload" href="{{ 'gk-noto-serif-display-400-latin.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+<style id="gk-fonts">
+  @font-face { font-family: "GK Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url({{ 'gk-noto-serif-display-400-latin.woff2' | asset_url }}) format("woff2"); unicode-range: {{ gk_latin }}; }
+  @font-face { font-family: "GK Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url({{ 'gk-noto-serif-display-400-greek.woff2' | asset_url }}) format("woff2"); unicode-range: {{ gk_greek }}; }
+  @font-face { font-family: "GK Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url({{ 'gk-noto-serif-display-400i-latin.woff2' | asset_url }}) format("woff2"); unicode-range: {{ gk_latin }}; }
+  @font-face { font-family: "GK Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url({{ 'gk-noto-serif-display-400i-greek.woff2' | asset_url }}) format("woff2"); unicode-range: {{ gk_greek }}; }
+  @font-face { font-family: "GK Sans"; font-style: normal; font-weight: 200 800; font-display: swap; src: url({{ 'gk-manrope-var-greek.woff2' | asset_url }}) format("woff2"); unicode-range: {{ gk_greek }}; }
+
+  :root {
+    --gk-font-serif: "GK Serif", Georgia, "Times New Roman", serif;
+    --gk-font-sans: "GK Sans", "{{ settings.type_body_font.family }}", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-heading--family: var(--gk-font-serif);
+    --font-heading--weight: 400;
+    --font-heading--style: normal;
+    --font-accent--family: var(--gk-font-serif);
+    --font-accent--weight: 400;
+    --font-accent--style: normal;
+    --font-body--family: var(--gk-font-sans);
+    --font-subheading--family: var(--gk-font-sans);
+    --font-subheading--weight: 500;
+  }
+</style>

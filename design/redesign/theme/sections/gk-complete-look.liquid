@@ -1,0 +1,207 @@
+{%- comment -%}
+  GK Boutique: "Complete the look". One editorial image and the pieces that make
+  the look (chosen in the editor). Prices carry .gk-amount so the "Hide prices"
+  setting hides them.
+{%- endcomment -%}
+<section class="gk-look" aria-labelledby="GkLookTitle-{{ section.id }}">
+  <div class="gk-wrap gk-look__grid">
+    <div class="gk-look__media">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1400
+          | image_tag:
+            loading: 'lazy',
+            widths: '400, 600, 800, 1000, 1200, 1400',
+            sizes: '(min-width: 990px) 50vw, 100vw',
+            class: 'gk-look__img',
+            alt: section.settings.image.alt
+        }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'gk-look__img' }}
+      {%- endif -%}
+    </div>
+
+    <div class="gk-look__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="gk-eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      <h2 id="GkLookTitle-{{ section.id }}" class="gk-look__title">{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}
+        <div class="gk-look__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.products != blank -%}
+        <ul class="gk-look__list" role="list">
+          {%- for product in section.settings.products -%}
+            <li>
+              <a class="gk-look__item" href="{{ product.url }}">
+                <span class="gk-look__thumb">
+                  {%- if product.featured_image -%}
+                    {{
+                      product.featured_image
+                      | image_url: width: 240
+                      | image_tag: loading: 'lazy', widths: '120, 240', sizes: '96px', alt: ''
+                    }}
+                  {%- endif -%}
+                </span>
+                <span class="gk-look__info">
+                  <span class="gk-look__name">{{ product.title }}</span>
+                  {%- if product.type != blank -%}
+                    <span class="gk-look__type">{{ product.type }}</span>
+                  {%- endif -%}
+                  <span class="gk-look__price gk-amount">{{ product.price | money }}</span>
+                </span>
+                <span class="gk-look__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a class="button-secondary gk-look__button" href="{{ section.settings.button_link }}">
+          {{- section.settings.button_label -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .gk-look {
+    padding-block: var(--gk-section-y);
+    background: var(--gk-greige-tint);
+  }
+
+  .gk-look__grid {
+    display: grid;
+    gap: var(--gk-space-6);
+    align-items: center;
+  }
+
+  @media (min-width: 990px) {
+    .gk-look__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--gk-space-8);
+    }
+  }
+
+  .gk-look__media {
+    overflow: hidden;
+    border-radius: var(--gk-radius-lg);
+    aspect-ratio: 4 / 5;
+  }
+
+  .gk-look__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gk-look__title {
+    margin: 0 0 var(--gk-space-3);
+  }
+
+  .gk-look__text {
+    max-width: 46ch;
+    margin-bottom: var(--gk-space-5);
+    color: var(--gk-muted);
+  }
+
+  .gk-look__list {
+    display: grid;
+    gap: var(--gk-space-2);
+    margin: 0 0 var(--gk-space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .gk-look__item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: var(--gk-space-4);
+    align-items: center;
+    padding: var(--gk-space-2);
+    border-radius: var(--gk-radius-md);
+    background: var(--gk-ivory);
+    color: var(--gk-espresso);
+    text-decoration: none;
+    transition: box-shadow var(--gk-dur) var(--gk-ease), transform var(--gk-dur) var(--gk-ease);
+  }
+
+  .gk-look__item:hover {
+    box-shadow: var(--gk-shadow-sm);
+    transform: translateY(-2px);
+  }
+
+  .gk-look__item:focus-visible {
+    outline: 2px solid var(--gk-focus);
+    outline-offset: 2px;
+  }
+
+  .gk-look__thumb {
+    overflow: hidden;
+    border-radius: var(--gk-radius-sm);
+    aspect-ratio: 4 / 5;
+    background: var(--gk-rose-tint);
+  }
+
+  .gk-look__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gk-look__info {
+    display: grid;
+    gap: 2px;
+  }
+
+  .gk-look__name {
+    font-weight: 500;
+  }
+
+  .gk-look__type,
+  .gk-look__price {
+    font-size: 0.875rem;
+    color: var(--gk-muted);
+  }
+
+  .gk-look__arrow {
+    padding-inline-end: var(--gk-space-3);
+    transition: transform var(--gk-dur-fast) var(--gk-ease);
+  }
+
+  .gk-look__item:hover .gk-look__arrow {
+    transform: translateX(3px);
+    color: var(--gk-berry);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gk-look__item:hover,
+    .gk-look__item:hover .gk-look__arrow {
+      transform: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "GK complete the look",
+  "tag": "div",
+  "class": "gk-section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Complete the look" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "From wardrobe to vanity" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "product_list", "id": "products", "label": "Products", "limit": 4 },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "GK complete the look" }]
+}
+{% endschema %}

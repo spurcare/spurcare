@@ -1,0 +1,234 @@
+/*
+  GK motion for Fabric (Ατζέντης style). Loaded by snippets/gk-motion.liquid only
+  when the "GK motion" theme setting is on. Every rule that HIDES content for an
+  entrance is scoped under html.gk-motion, which the head gate adds only when
+  motion is allowed, so the page is complete and static without it.
+  assets/gk-motion.js tags Fabric's markup with data-reveal.
+*/
+
+:root {
+  --gk-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --gk-ease-line: cubic-bezier(0.19, 1, 0.22, 1);
+  --gk-ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@keyframes gk-sign {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes gk-rise {
+  from { opacity: 0; transform: translateY(var(--gk-rise, 18px)); }
+}
+@keyframes gk-scalex {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes gk-progress {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+
+/* Main content waits (at most 3 s, see the gate) until the module has tagged it. */
+html.gk-motion:not(.gk-ready) #MainContent {
+  opacity: 0;
+}
+
+/* ---------- Preloader: the name signs itself, then the page parts ---------- */
+.gk-preloader {
+  display: none;
+}
+html.gk-motion.gk-intro .gk-preloader {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+.gk-pre-panel {
+  position: absolute;
+  inset-inline: 0;
+  height: 50.5%;
+  background: var(--color-background);
+  transition: transform 0.85s var(--gk-ease-inout);
+}
+.gk-pre-top {
+  inset-block-start: 0;
+}
+.gk-pre-bottom {
+  inset-block-end: 0;
+}
+.gk-pre-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-inline: 1.5rem;
+  text-align: center;
+  transition: opacity 0.35s var(--gk-ease-expo);
+}
+.gk-pre-sign {
+  display: block;
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-style: var(--font-heading--style);
+  font-size: clamp(2.5rem, 8vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  clip-path: inset(0 100% 0 0);
+  animation: gk-sign 1.1s var(--gk-ease-inout) 0.05s forwards;
+}
+.gk-pre-sign img {
+  display: block;
+  width: min(56vw, 420px);
+  height: auto;
+}
+.gk-pre-rule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: gk-scalex 0.6s var(--gk-ease-inout) 0.9s forwards;
+}
+.gk-pre-label {
+  font-family: var(--font-body--family);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  --gk-rise: 8px;
+  animation: gk-rise 0.6s var(--gk-ease-expo) 1s both;
+}
+.gk-preloader.is-out {
+  pointer-events: none;
+}
+.gk-preloader.is-out .gk-pre-top {
+  transform: translateY(-100%);
+}
+.gk-preloader.is-out .gk-pre-bottom {
+  transform: translateY(100%);
+}
+.gk-preloader.is-out .gk-pre-mark {
+  opacity: 0;
+}
+
+/* ---------- Scroll reveals ---------- */
+html.gk-motion [data-reveal] {
+  transition: opacity 1s var(--gk-ease-expo), transform 1s var(--gk-ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms);
+}
+html.gk-motion [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(32px);
+}
+html.gk-motion [data-reveal='fade']:not(.is-in) {
+  transform: none;
+}
+
+/* Plate: the frame wipes bottom to top, the image settles from 1.08. */
+html.gk-motion [data-reveal='plate'] {
+  transition: clip-path 1.25s var(--gk-ease-inout);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms);
+}
+html.gk-motion [data-reveal='plate']:not(.is-in) {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0);
+}
+html.gk-motion [data-reveal='plate'] > :is(img, video) {
+  transition: transform 1.5s var(--gk-ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms);
+}
+html.gk-motion [data-reveal='plate']:not(.is-in) > :is(img, video) {
+  transform: scale(1.08);
+}
+
+/* Card: a lighter fade-up, its image settling from 1.04. */
+html.gk-motion [data-reveal='card'] img {
+  transition: transform 1.2s var(--gk-ease-expo), opacity 0.45s var(--gk-ease-expo);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms), 0s;
+}
+html.gk-motion [data-reveal='card']:not(.is-in) img {
+  transform: scale(1.04);
+}
+
+/* Words: each word is clipped by its own span and rises out of it. */
+html.gk-motion [data-reveal='words'],
+html.gk-motion [data-reveal='words']:not(.is-in) {
+  opacity: 1;
+  transform: none;
+}
+html.gk-motion [data-reveal='words'] .gk-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block-end: 0.12em;
+  margin-block-end: -0.12em;
+}
+html.gk-motion [data-reveal='words'] .gk-w > span {
+  display: inline-block;
+  transition: transform 1.1s var(--gk-ease-line);
+  transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms + min(var(--w, 0), 14) * 55ms);
+}
+html.gk-motion [data-reveal='words']:not(.is-in) .gk-w > span {
+  transform: translateY(110%);
+}
+
+/* Keyboard focus never waits for an entrance. */
+html.gk-motion [data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+}
+
+/* ---------- Reading progress ---------- */
+.gk-progress {
+  display: none;
+}
+html.gk-motion .gk-progress {
+  display: block;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2147482999;
+  height: 2px;
+  background: var(--color-foreground);
+  transform-origin: 0 50%;
+  scale: 0 1;
+  pointer-events: none;
+}
+html.gk-motion[dir='rtl'] .gk-progress {
+  transform-origin: 100% 50%;
+}
+@supports (animation-timeline: scroll()) {
+  html.gk-motion .gk-progress {
+    animation: gk-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ---------- Desktop extras ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 990px) {
+  html.gk-motion [data-parallax] > :is(img, video) {
+    scale: 1.1;
+  }
+  /* Keeps the entrance transition of a revealed button and adds the pull. */
+  html.gk-motion [data-magnetic] {
+    transition: opacity 1s var(--gk-ease-expo), transform 1s var(--gk-ease-expo),
+      translate 0.4s var(--gk-ease-expo), color 0.3s var(--gk-ease-expo),
+      background-color 0.3s var(--gk-ease-expo), border-color 0.3s var(--gk-ease-expo);
+    transition-delay: calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms),
+      calc(var(--d, 0s) + min(var(--i, 0), 6) * 60ms), 0s, 0s, 0s, 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-preloader,
+  .gk-progress {
+    display: none !important;
+  }
+}

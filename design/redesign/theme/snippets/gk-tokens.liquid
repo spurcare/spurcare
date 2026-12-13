@@ -1,0 +1,86 @@
+{%- comment -%}
+  GK design tokens — the single source of truth for the boutique look.
+  The four base colours come from Theme settings → Colors (color_palette):
+    background = ivory, foreground = espresso, color1 = taupe, color2 = dusty rose.
+  The berry action colour comes from Theme settings → Buttons → Primary background.
+  Everything else (tints, gold, terracotta, radii, spacing, motion) is defined here.
+  Contrast (WCAG): see design/redesign/contrast.py in the repo.
+{%- endcomment -%}
+<style id="gk-tokens">
+  :root {
+    /* Base palette (from settings) */
+    --gk-ivory: {{ settings.color_palette.background }};
+    --gk-espresso: {{ settings.color_palette.foreground }};
+    --gk-taupe: {{ settings.color_palette.color1 }};
+    --gk-rose: {{ settings.color_palette.color2 }};
+    --gk-berry: {{ settings.palette_primary_button_background }};
+
+    /* Extended palette */
+    --gk-white: #ffffff;
+    --gk-rose-tint: #f6eae6;      /* brushes world surfaces */
+    --gk-greige-tint: #f1ece6;    /* fashion world surfaces */
+    --gk-page-warm: #fbf2ee;      /* brush pages background */
+    --gk-page-neutral: #f7f3ee;   /* fashion pages background */
+    --gk-line: #e6ded5;           /* hairlines (decorative) */
+    --gk-gold: #c6a76e;           /* lines, icons, badge outlines — never body text */
+    --gk-gold-ink: #7d5f28;       /* gold for small text, 5.5:1 on ivory */
+    --gk-berry-hover: #5f2235;
+    --gk-terracotta: #a9533a;     /* sale badge + sale price, 4.9:1 on ivory */
+    --gk-muted: #6b5d57;          /* secondary text, 5.9:1 on ivory */
+    --gk-control: #8c7d73;        /* form control borders, 3.7:1 (WCAG 1.4.11) */
+    --gk-focus: var(--gk-espresso);
+
+    /* Radii */
+    --gk-radius-sm: 6px;
+    --gk-radius-md: 12px;
+    --gk-radius-lg: 18px;
+    --gk-radius-pill: 999px;
+
+    /* Spacing (8pt) */
+    --gk-space-1: 4px;
+    --gk-space-2: 8px;
+    --gk-space-3: 12px;
+    --gk-space-4: 16px;
+    --gk-space-5: 24px;
+    --gk-space-6: 32px;
+    --gk-space-7: 48px;
+    --gk-space-8: 64px;
+    --gk-space-9: 96px;
+    --gk-section-y: clamp(48px, 7vw, 112px);
+
+    /* Type */
+    --gk-label-size: 0.75rem;
+    --gk-label-tracking: 0.14em;
+    --gk-button-tracking: 0.1em;
+
+    /* Shadows */
+    --gk-shadow-sm: 0 1px 2px rgb(43 34 32 / 0.06);
+    --gk-shadow-md: 0 18px 40px -18px rgb(43 34 32 / 0.28);
+    --gk-shadow-cta: 0 10px 22px -12px rgb(122 46 68 / 0.6);
+
+    /* Motion */
+    --gk-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --gk-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+    --gk-dur-fast: 160ms;
+    --gk-dur: 320ms;
+    --gk-dur-slow: 650ms;
+
+    /* Mood (per category); body classes switch these */
+    --gk-mood-surface: var(--gk-greige-tint);
+    --gk-mood-accent: var(--gk-taupe);
+
+    /* Fabric overrides: borders use taupe, drawers/modals get the GK curve */
+    --border-color: var(--gk-taupe);
+    --animation-easing: var(--gk-ease);
+    --drawer-animation-speed: 0.32s;
+  }
+
+  body.gk-mood--warm {
+    --gk-mood-surface: var(--gk-rose-tint);
+    --gk-mood-accent: var(--gk-rose);
+  }
+  body.gk-mood--neutral {
+    --gk-mood-surface: var(--gk-greige-tint);
+    --gk-mood-accent: var(--gk-taupe);
+  }
+</style>

@@ -1,0 +1,49 @@
+{%- comment -%}
+  GK Boutique: free-shipping progress in the cart drawer.
+  Threshold = theme setting gk_free_shipping_threshold (store currency), matching the real
+  "free standard shipping in Greece" rate. When prices are hidden it shows the published rule
+  and a visual bar only: no amount, no percentage.
+{%- endcomment -%}
+{%- if settings.gk_free_shipping_bar and settings.gk_free_shipping_threshold > 0 and cart.item_count > 0 -%}
+  {%- liquid
+    assign gk_threshold = settings.gk_free_shipping_threshold | times: 100 | round
+    assign gk_total = cart.total_price
+    assign gk_remaining = gk_threshold | minus: gk_total
+    assign gk_pct = gk_total | times: 100 | divided_by: gk_threshold | floor
+    if gk_pct > 100
+      assign gk_pct = 100
+    endif
+    if gk_pct < 0
+      assign gk_pct = 0
+    endif
+    assign gk_threshold_money = gk_threshold | money_without_trailing_zeros
+    assign gk_remaining_money = gk_remaining | money
+  -%}
+  <div class="gk-ship{% if gk_remaining <= 0 %} gk-ship--done{% endif %}">
+    <p class="gk-ship__text">
+      {%- if gk_remaining <= 0 -%}
+        {{ 'gk.free_shipping_reached' | t }}
+      {%- elsif settings.gk_hide_prices -%}
+        {{ 'gk.free_shipping_info' | t: amount: gk_threshold_money }}
+      {%- else -%}
+        {{ 'gk.free_shipping_remaining' | t: amount: gk_remaining_money }}
+      {%- endif -%}
+    </p>
+    {%- if settings.gk_hide_prices -%}
+      <div class="gk-ship__track" aria-hidden="true">
+        <span class="gk-ship__fill" style="width: {{ gk_pct }}%;"></span>
+      </div>
+    {%- else -%}
+      <div
+        class="gk-ship__track"
+        role="progressbar"
+        aria-label="{{ 'gk.free_shipping_progress' | t }}"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ gk_pct }}"
+      >
+        <span class="gk-ship__fill" style="width: {{ gk_pct }}%;"></span>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
