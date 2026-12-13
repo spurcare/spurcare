@@ -20,6 +20,32 @@ ROOT = os.path.dirname(HERE)
 CONCEPTS = os.environ.get("GK_CONCEPTS", os.path.join(ROOT, "concepts"))
 KEYS = os.environ.get("GK_KEYS", "c1-maison,c2-agkalia,c3-pinelia,c4-koini-grammi").split(",")
 CANVAS_ROOT = os.environ.get("CANVAS_ROOT", "/tmp/claude-0/s/756132378163/scratchpad/logo-v2/canvas")
+OUT = os.environ.get("GK_PREVIEW_OUT", HERE)  # where assets/, boards/, index.html and heights.json go
+ROUND = os.environ.get("GK_ROUND", "1")
+if ROUND == "2":
+    CONCEPTS = os.environ.get("GK_CONCEPTS", os.path.join(ROOT, "concepts-r2"))
+    KEYS = os.environ.get("GK_KEYS", "a1-kyklos,a2-gonia,a3-glypti,p1-sfragida,p2-eleftheri,p3-silouetta").split(",")
+    GROUPS = [("Αγκαλιά", [k for k in KEYS if k.startswith("a")]), ("Πινελιά", [k for k in KEYS if k.startswith("p")])]
+    TITLE = "Λογότυπο, 2ος γύρος: 3 + 3 εναλλακτικές"
+    CANVAS_TITLE = "Keramidas logo, round 2"
+else:
+    GROUPS = [("", KEYS)]
+    TITLE = "Λογότυπο: 4 προτάσεις"
+    CANVAS_TITLE = "Keramidas logo concepts"
+
+
+def label(key):
+    """Client-facing label of a board: 'Πρόταση 2' (round 1) or 'Αγκαλιά 2' (round 2)."""
+    for g, ks in GROUPS:
+        if key in ks:
+            return f"{g} {ks.index(key) + 1}" if g else f"Πρόταση {KEYS.index(key) + 1}"
+    return key
+
+
+def short_name(key):
+    """The alternative's own name without the direction prefix ('Αγκαλιά · Κύκλος' -> 'Κύκλος')."""
+    n = concept_meta(key).get("name", key)
+    return n.split("·", 1)[1].strip() if "·" in n else n
 
 ESP, IVORY, GOLD, BERRY, ROSE, TAUPE = "#2B2220", "#FAF6F1", "#C6A76E", "#7A2E44", "#D9A9A0", "#D8CEC4"
 MUTED = "#6B5D57"
@@ -51,7 +77,7 @@ VARIANTS = ["primary-latin", "primary-greek", "primary-latin-header", "primary-g
 def build_assets():
     for key in KEYS:
         src = os.path.join(CONCEPTS, key)
-        out = os.path.join(HERE, "assets", key)
+        out = os.path.join(OUT, "assets", key)
         os.makedirs(out, exist_ok=True)
         for v in VARIANTS:
             p = os.path.join(src, v + ".svg")
@@ -85,7 +111,7 @@ def concept_meta(key):
 
 
 def has(key, name):
-    return os.path.exists(os.path.join(HERE, "assets", key, name + ".svg"))
+    return os.path.exists(os.path.join(OUT, "assets", key, name + ".svg"))
 
 
 class Img:
@@ -97,7 +123,7 @@ class Img:
     def __call__(self, key, name, alt, style):
         rel = f"assets/{key}/{name}.svg"
         if self.mode == "local":
-            data = open(os.path.join(HERE, rel), "rb").read()
+            data = open(os.path.join(OUT, rel), "rb").read()
             src = "data:image/svg+xml;base64," + base64.b64encode(data).decode()
         else:
             src = self.urls[rel]
@@ -235,12 +261,12 @@ def concept_board(img, key, idx, mode):
     fonts = " · ".join(dict.fromkeys(f["family"] for f in m.get("fonts", []) if isinstance(f, dict) and f.get("family")))
     # same link in both modes so local heights match the canvas boards
     back_href = "Main.dc.html" if mode == "canvas" else "#overview"
-    back = f'<a href="{back_href}" style="font: 500 13px/1 {SANS}; color: {BERRY}">← Όλες οι προτάσεις</a>'
+    back = f'<a href="{back_href}" style="font: 500 13px/1 {SANS}; color: {BERRY}">← Όλες οι {"εναλλακτικές" if ROUND == "2" else "προτάσεις"}</a>'
     return f'''<div id="{key}" style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 40px; font-family: {SANS}; color: {ESP}">
 <div style="display: flex; flex-direction: column; gap: 12px">
 {back}
-<p style="{CAP}; margin: 0">Πρόταση {idx}</p>
-<h1 style="margin: 0; font: 400 48px/1.1 {SERIF}">{html.escape(m.get("name", key))}</h1>
+<p style="{CAP}; margin: 0">{html.escape(label(key))}</p>
+<h1 style="margin: 0; font: 400 48px/1.1 {SERIF}">{html.escape(short_name(key) if ROUND == "2" else m.get("name", key))}</h1>
 <p style="margin: 0; max-width: 900px; font: 400 19px/1.5 {SANS}">{html.escape(m.get("idea_el", ""))}</p>
 <p style="margin: 0; font: 400 13px/1.4 {SANS}; color: {MUTED}">Γραμματοσειρές: {html.escape(fonts)} (άδεια OFL, ελληνικά και λατινικά)</p>
 </div>
@@ -261,27 +287,46 @@ def concept_board(img, key, idx, mode):
 </div>'''
 
 
-def overview_board(img, mode):
-    cols = ""
-    for i, key in enumerate(KEYS, 1):
-        m = concept_meta(key)
-        href = f"C{i}.dc.html" if mode == "canvas" else f"#{key}"
-        link = f'<a href="{href}" style="font: 600 13px/1 {SANS}; color: {BERRY}">Δες την πρόταση {i} σε χρήση →</a>'
-        cols += f'''<div style="display: flex; flex-direction: column; gap: 20px; background: {IVORY}; border: 1px solid #E2D9D0; padding: 28px 24px">
-<p style="{CAP}; margin: 0">Πρόταση {i}</p>
-<h2 style="margin: 0; font: 400 30px/1.1 {SERIF}">{html.escape(m.get("name", key))}</h2>
+def overview_card(img, key, i, mode):
+    m = concept_meta(key)
+    href = f"C{i}.dc.html" if mode == "canvas" else f"#{key}"
+    lab = label(key)
+    link = f'<a href="{href}" style="font: 600 13px/1 {SANS}; color: {BERRY}">Δες την {html.escape(lab)} σε χρήση →</a>'
+    title = short_name(key) if ROUND == "2" else m.get("name", key)
+    return f'''<div style="display: flex; flex-direction: column; gap: 20px; background: {IVORY}; border: 1px solid #E2D9D0; padding: 28px 24px">
+<p style="{CAP}; margin: 0">{html.escape(lab)}</p>
+<h2 style="margin: 0; font: 400 30px/1.1 {SERIF}">{html.escape(title)}</h2>
 <div style="height: 150px; display: flex; gap: 16px; align-items: center; justify-content: center">{img(key, "monogram-latin", "Monogram GK", "width: 120px; height: 120px")}{img(key, "monogram-greek", "Monogram ΓΚ", "width: 120px; height: 120px")}</div>
 <div style="height: 76px; display: flex; flex-direction: column; justify-content: space-between; align-items: center">{img(key, "primary-latin", "Λογότυπο, λατινικά", "height: 30px; width: auto; max-width: 280px")}{img(key, "primary-greek", "Λογότυπο, ελληνικά", "height: 30px; width: auto; max-width: 280px")}</div>
 <p style="margin: 0; font: 400 15px/1.5 {SANS}">{html.escape(m.get("idea_el", ""))}</p>
 {link}
 </div>'''
-    return f'''<div id="overview" style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 32px; font-family: {SANS}; color: {ESP}">
+
+
+def overview_board(img, mode):
+    if ROUND == "2":
+        intro = ("Σου άρεσαν η «Αγκαλιά» και η «Πινελιά», οπότε για την καθεμία έφτιαξα τρεις εναλλακτικές. "
+                 "Όλες φαίνονται σε λατινικά και σε ελληνικά. Διάλεξε μία, και μετά την τελειοποιώ και βγάζω όλα τα αρχεία.")
+        rows = ""
+        for g, ks in GROUPS:
+            cards = "".join(overview_card(img, k, KEYS.index(k) + 1, mode) for k in ks)
+            rows += f'''<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font: 400 34px/1.1 {SERIF}">{html.escape(g)}</h2>
+<div style="display: grid; grid-template-columns: repeat({len(ks)}, minmax(0, 1fr)); gap: 20px">{cards}</div>
+</div>'''
+        body = rows
+    else:
+        intro = ("Κάθε πρόταση έχει wordmark με κυρίαρχο το επώνυμο και monogram για favicon, avatar, ετικέτες και συσκευασίες. "
+                 "Όλες φαίνονται σε λατινικά και σε ελληνικά. Διάλεξε μία, και μετά την τελειοποιώ και βγάζω όλα τα αρχεία.")
+        cards = "".join(overview_card(img, k, i, mode) for i, k in enumerate(KEYS, 1))
+        body = f'<div style="display: grid; grid-template-columns: repeat({len(KEYS)}, minmax(0, 1fr)); gap: 20px">{cards}</div>'
+    return f'''<div id="overview" style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 40px; font-family: {SANS}; color: {ESP}">
 <div style="display: flex; flex-direction: column; gap: 12px">
 <p style="{CAP}; margin: 0">Γιώργος Κεραμίδας</p>
-<h1 style="margin: 0; font: 400 52px/1.1 {SERIF}">Λογότυπο: 4 προτάσεις</h1>
-<p style="margin: 0; max-width: 920px; font: 400 18px/1.5 {SANS}">Κάθε πρόταση έχει wordmark με κυρίαρχο το επώνυμο και monogram για favicon, avatar, ετικέτες και συσκευασίες. Όλες φαίνονται σε λατινικά και σε ελληνικά. Διάλεξε μία, και μετά την τελειοποιώ και βγάζω όλα τα αρχεία.</p>
+<h1 style="margin: 0; font: 400 52px/1.1 {SERIF}">{html.escape(TITLE)}</h1>
+<p style="margin: 0; max-width: 920px; font: 400 18px/1.5 {SANS}">{intro}</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">{cols}</div>
+{body}
 </div>'''
 
 
@@ -334,17 +379,17 @@ def local_page(title, body):
 
 def build_local():
     img = Img("local")
-    os.makedirs(os.path.join(HERE, "boards"), exist_ok=True)
+    os.makedirs(os.path.join(OUT, "boards"), exist_ok=True)
     parts = [overview_board(img, "local")]
-    with open(os.path.join(HERE, "boards", "overview.html"), "w", encoding="utf-8") as fh:
-        fh.write(local_page("Λογότυπο: 4 προτάσεις", parts[0]))
+    with open(os.path.join(OUT, "boards", "overview.html"), "w", encoding="utf-8") as fh:
+        fh.write(local_page(TITLE, parts[0]))
     for i, key in enumerate(KEYS, 1):
         b = concept_board(img, key, i, "local")
         parts.append(b)
-        with open(os.path.join(HERE, "boards", f"{key}.html"), "w", encoding="utf-8") as fh:
-            fh.write(local_page(f"Πρόταση {i}", b))
-    with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(local_page("Λογότυπο: 4 προτάσεις", "\n".join(parts)))
+        with open(os.path.join(OUT, "boards", f"{key}.html"), "w", encoding="utf-8") as fh:
+            fh.write(local_page(label(key), b))
+    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(local_page(TITLE, "\n".join(parts)))
     print("local ok")
 
 
@@ -356,7 +401,7 @@ def build_canvas(urls_path, heights):
     boards, order = {}, []
     ov_h = heights.get("overview", 900)
     with open(os.path.join(proj, "Main.dc.html"), "w", encoding="utf-8") as fh:
-        fh.write(dc_page("Λογότυπο: 4 προτάσεις", overview_board(img, "canvas"), 1440, ov_h))
+        fh.write(dc_page(TITLE, overview_board(img, "canvas"), 1440, ov_h))
     boards["Main.dc.html"] = {"x": 0, "y": 0, "w": 1440, "h": ov_h, "title": "Επισκόπηση"}
     order.append("Main.dc.html")
     y = ov_h + 120
@@ -365,15 +410,19 @@ def build_canvas(urls_path, heights):
         name = f"C{i}.dc.html"
         m = concept_meta(key)
         with open(os.path.join(proj, name), "w", encoding="utf-8") as fh:
-            fh.write(dc_page(f"Πρόταση {i}: {m.get('name', key)}", concept_board(img, key, i, "canvas"), 1440, h))
-        col, row = (i - 1) % 2, (i - 1) // 2
+            fh.write(dc_page(f"{label(key)}: {short_name(key)}", concept_board(img, key, i, "canvas"), 1440, h))
+        if ROUND == "2":  # one row per direction, three boards across
+            row = next(r for r, (g, ks) in enumerate(GROUPS) if key in ks)
+            col = GROUPS[row][1].index(key)
+        else:
+            col, row = (i - 1) % 2, (i - 1) // 2
         boards[name] = {"x": col * (1440 + 80), "y": y + row * (max(heights.get(k, 1700) for k in KEYS) + 120),
-                        "w": 1440, "h": h, "title": f"Πρόταση {i}: {m.get('name', key)}"}
+                        "w": 1440, "h": h, "title": f"{label(key)}: {short_name(key)}"}
         order.append(name)
     index = {
         "v": 3,
         "createdOnFiles": {"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
-        "title": "Keramidas logo concepts",
+        "title": CANVAS_TITLE,
         "launch": {"view": "canvas"},
         "pages": [],
         "boards": boards,
@@ -393,5 +442,5 @@ if __name__ == "__main__":
     elif cmd == "local":
         build_local()
     elif cmd == "canvas":
-        hp = os.path.join(HERE, "heights.json")
+        hp = os.path.join(OUT, "heights.json")
         build_canvas(sys.argv[2], json.load(open(hp)) if os.path.exists(hp) else {})

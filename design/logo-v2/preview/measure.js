@@ -1,7 +1,7 @@
 // Measure each local board's height -> heights.json, and render PNGs of the boards.
 const fs = require('fs'); const path = require('path'); const { chromium } = require('playwright');
 (async () => {
-  const dir = path.join(__dirname, 'boards'); const out = {}; const pngDir = process.argv[2];
+  const base = process.env.GK_PREVIEW_OUT || __dirname; const dir = path.join(base, 'boards'); const out = {}; const pngDir = process.argv[2];
   const b = await chromium.launch();
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.html'))) {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: +(process.argv[3] || 1) });
@@ -13,5 +13,5 @@ const fs = require('fs'); const path = require('path'); const { chromium } = req
     await p.close();
   }
   await b.close();
-  fs.writeFileSync(path.join(__dirname, 'heights.json'), JSON.stringify(out, null, 1)); console.log(out);
+  fs.writeFileSync(path.join(base, 'heights.json'), JSON.stringify(out, null, 1)); console.log(out);
 })();
