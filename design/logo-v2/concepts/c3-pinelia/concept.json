@@ -1,0 +1,23 @@
+{
+  "key": "c3-pinelia",
+  "name": "Πινελιά",
+  "idea_el": "Τα αρχικά ΓΚ είναι κομμένα μέσα σε έναν μπορντό κύκλο, σαν σφραγίδα σε ετικέτα. Το πόδι του Κ είναι μια ξεχωριστή πινελιά που φουσκώνει λίγο και κλείνει σε στρογγυλή μύτη, σαν την άκρη ενός πινέλου μακιγιάζ· η ίδια πινελιά υπάρχει και στο Κ του ονόματος.",
+  "fonts": [
+    {
+      "family": "Ysabeau",
+      "settings": "wordmark: surname wght 420, tracking +0.28 em, optical kerning per pair, K / Κ leg redrawn as the brush stroke; first name (stacked version only) wght 600 at 0.40 of the surname size, tracking +0.50 em, above",
+      "license": "OFL"
+    },
+    {
+      "family": "Ysabeau",
+      "settings": "monogram letters G, Γ, K stem and arm from wght 640 (small version wght 820); G bar moved, G terminal and Γ arm end recut, K leg redrawn as a brush-tip stroke",
+      "license": "OFL"
+    }
+  ],
+  "colors": {
+    "main": "#2B2220",
+    "accent": "#7A2E44"
+  },
+  "construction": "A solid berry circle with G+K / Γ+Κ cut out as negative space (on dark backgrounds the seal turns dusty rose and the letters show the background). Letters are Ysabeau 640, cap height 0.40 of the circle, centred halfway between their ink box and their ink centroid and set 2 units high. One construction ties the pair: (1) one channel width (9 units at cap 100): the G-K gap (Γ-K gap) and the channel that frees the K's leg from its arm and stem are the same 9; (2) the G's crossbar is moved so its top edge is on the same line as the K's arm-to-stem crotch; (3) the G's upper terminal and the end of the Γ arm are cut parallel to the K's arm. The K leg is one brush-tip stroke drawn as clean cubics (9 nodes): it swells early to 1.14x the stem at a quarter of its length, then narrows with convex sides into a domed tip (radius 3.6% of the cap height) that sits on the baseline just inside the arm's right extent. A -small version for 16-32 px uses wght 820, keeps the leg joined (no channel), a blunter dome, a 22-unit Γ-K gap with the Γ arm 10% shorter, and a circle sized per script so every part of the letters stays at least 7% of the diameter from the rim. Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Ysabeau 420 with wide tracking and optical kerning, the K / Κ leg rebuilt as the same brush stroke (no heavier than the font's leg); espresso; the header logo is the surname alone. Stacked version: seal (4 caps across), first name, surname, for labels and packaging.",
+  "weaknesses": []
+}

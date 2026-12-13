@@ -1,0 +1,29 @@
+{
+  "key": "c1-maison",
+  "name": "Maison",
+  "idea_el": "Τα δύο αρχικά πλέκονται σαν ραφή: το ψηλό Κ του επωνύμου περνά μέσα από το αρχικό του ονόματος, μία φορά από πάνω και μία από κάτω. Η εναλλαγή λεπτής και χοντρής γραμμής θυμίζει διακριτικά πινελιά, και το επώνυμο γράφεται σε κλασικά, αραιά κεφαλαία, όπως στις ετικέτες των οίκων μόδας.",
+  "fonts": [
+    {
+      "family": "GFS Didot",
+      "settings": "Regular; surname tracking 0.20 em with optical kerning per pair; monogram K/Κ at 1.46x the initial",
+      "license": "OFL"
+    },
+    {
+      "family": "Manrope",
+      "settings": "wght 600, tracking 0.45 em, cap height 40% of the surname, kerned per pair; first name above the surname",
+      "license": "OFL"
+    }
+  ],
+  "colors": {
+    "main": "#2B2220",
+    "accent": "#C6A76E"
+  },
+  "construction": "Wordmark: GFS Didot Regular capitals, tracking 0.20 em, kerned by eye pair by pair at 1300 px and checked blurred (units/1000: K-E -15, E-R -15, A-M -42, M-I -10, D-A -45; Ε-Ρ -15, Ρ-Α -160, Μ-Ι -10, Ι-Δ -20, Δ-Α -45, Α-Σ -32); the first name in Manrope 600 at 40% of the surname cap height, 0.45 em, centred above, gap 0.32 cap (about 6 px first name, 15 px surname cap in the 26 px mobile header). primary-*-header.svg: the same lock-up with the surname grown 7 u (hairlines about 1 px at 26 px) for the site header. Monogram, one geometry for both scripts: the K/Κ at 1.46x is centred on the initial (about 155 u above and below) and its stem passes through the initial's horizontal; 24 u gaps are cut from the letter underneath. Latin: K stem over the G's top arc, under the G's jaw (lengthened 30 u past the stem) and over the bowl: over-under-over. Greek: the Γ's arm (31 to 47 u) is lengthened so it runs under the Κ stem and over the Κ's upper diagonal, ending in the Γ's full beak (about 190 u) in the Κ's upper notch: under-over; the Γ sits 25 u below centre so the arm crosses the straight part of the diagonal. Small cut (-small.svg, 16-32 px): K serifs 15% shorter, every stroke grown 16 u with sharp corners (hairlines about 1 px at 16 px), gaps 40 u, the G's beak shortened, the Κ diagonal stub under its top serif removed, pieces under 4000 u2 dropped and a 12 u opening that removes spikes and chips. Stacked: monogram above the lock-up and the one gold detail, a 24 u champagne hairline rule broken by the first name. Marks and headers are espresso only.",
+  "weaknesses": [
+    "At a real 16 px both marks are recognisable monograms (a G/Γ shape with a big K) but the over-under gaps close to grey; the weave itself only shows from about 24-32 px.",
+    "Greek: the Γ's arm is about twice a normal Γ arm so it can reach the Κ's diagonal; the Κ stem covers its middle, but side by side the Greek mark is wider (about 1.37:1) than the Latin (1.15:1), so it looks slightly smaller in a square avatar.",
+    "Greek at 16 px: the Κ's top serifs and the Γ's arm, 50-80 u apart, merge into one grey band at the top of the mark.",
+    "The wordmark itself is restrained typography (didone + spaced sans); the design content sits in the monogram, the kerning and the stacked gold rule, which a client who rejected \"just the name in a font\" may still find quiet in the header.",
+    "The surname cap is about 15 px in the 26 px mobile header (the first name now takes a larger share); a surname-only header would give 26 px if the client prefers."
+  ]
+}

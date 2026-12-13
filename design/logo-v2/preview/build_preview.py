@@ -41,8 +41,10 @@ def foil(svg):  # gold foil on an espresso box
 
 # ------------------------------------------------------------------ assets
 
-VARIANTS = ["primary-latin", "primary-greek", "monogram-latin", "monogram-greek",
-            "monogram-latin-small", "monogram-greek-small", "stacked-latin", "stacked-greek"]
+VARIANTS = ["primary-latin", "primary-greek", "primary-latin-header", "primary-greek-header",
+            "header-compact-latin", "header-compact-greek",
+            "monogram-latin", "monogram-greek", "monogram-latin-small", "monogram-greek-small",
+            "stacked-latin", "stacked-greek"]
 
 
 def build_assets():
@@ -119,7 +121,7 @@ def header_desktop(img, key, sc, width=1312):
 <div style="background: {ESP}; color: {IVORY}; font: 500 11px/32px {SANS}; letter-spacing: 0.14em; text-align: center; text-transform: uppercase">{t["ship"]}</div>
 <div style="height: 88px; background: {IVORY}; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 32px; gap: 24px">
 <div style="display: flex; gap: 28px; font: 500 14px/1 {SANS}; color: {ESP}">{nav}</div>
-{img(key, "primary-" + sc, "Λογότυπο, " + t["label"], "height: 38px; width: auto; max-width: 560px")}
+{img(key, header_name(key, sc), "Λογότυπο, " + t["label"], "height: 38px; width: auto; max-width: 560px")}
 <div style="display: flex; gap: 20px; justify-content: flex-end">{icon(I_SEARCH)}{icon(I_USER)}{icon(I_BAG)}</div>
 </div></div>'''
 
@@ -130,7 +132,7 @@ def header_mobile(img, key, sc):
 <div style="background: {ESP}; color: {IVORY}; font: 500 10px/28px {SANS}; letter-spacing: 0.1em; text-align: center; text-transform: uppercase">{t["ship"]}</div>
 <div style="height: 64px; background: {IVORY}; display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; padding: 0 14px">
 <div style="display: flex; gap: 14px">{icon(I_MENU)}{icon(I_SEARCH)}</div>
-<div style="display: flex; justify-content: center">{img(key, "primary-" + sc, "Λογότυπο στο κινητό, " + t["label"], "height: 26px; width: auto; max-width: 210px")}</div>
+<div style="display: flex; justify-content: center">{img(key, mobile_name(key, sc), "Λογότυπο στο κινητό, " + t["label"], "height: 26px; width: auto; max-width: 210px")}</div>
 <div style="display: flex; gap: 14px; justify-content: flex-end">{icon(I_USER)}{icon(I_BAG)}</div>
 </div></div>'''
 
@@ -141,6 +143,16 @@ def dark_panel(img, key):
 {img(key, "primary-greek-inv", "Λογότυπο σε σκούρο φόντο, ελληνικά", "height: 34px; width: auto; max-width: 420px")}
 <div style="display: flex; gap: 20px">{img(key, "monogram-latin-inv", "Monogram GK σε σκούρο φόντο", "width: 72px; height: 72px")}{img(key, "monogram-greek-inv", "Monogram ΓΚ σε σκούρο φόντο", "width: 72px; height: 72px")}</div>
 </div>'''
+
+
+def header_name(key, sc):  # optional optical cut for 26-38 px headers
+    n = f"primary-{sc}-header"
+    return n if has(key, n) else f"primary-{sc}"
+
+
+def mobile_name(key, sc):  # optional surname-only cut for headers under about 30 px
+    n = f"header-compact-{sc}"
+    return n if has(key, n) else header_name(key, sc)
 
 
 def small_name(key, sc):
@@ -204,7 +216,7 @@ def brush_box(img, key, sc):
 
 def concept_board(img, key, idx, mode):
     m = concept_meta(key)
-    fonts = " · ".join(f["family"] for f in m.get("fonts", []) if isinstance(f, dict) and f.get("family"))
+    fonts = " · ".join(dict.fromkeys(f["family"] for f in m.get("fonts", []) if isinstance(f, dict) and f.get("family")))
     back = "" if mode == "local" else f'<a href="Main.dc.html" style="font: 500 13px/1 {SANS}; color: {BERRY}">← Όλες οι προτάσεις</a>'
     return f'''<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F4EFE9; display: flex; flex-direction: column; gap: 40px; font-family: {SANS}; color: {ESP}">
 <div style="display: flex; flex-direction: column; gap: 12px">

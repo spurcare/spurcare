@@ -1,0 +1,31 @@
+{
+  "key": "c4-koini-grammi",
+  "name": "Κοινή γραμμή",
+  "idea_el": "Τα δύο αρχικά μοιράζονται μία κάθετη γραμμή, σαν τη ραφή που ενώνει δύο κομμάτια ενός ρούχου: στο GK η άκρη του G είναι και ο κορμός του K, στο ΓΚ ο κορμός του Γ συνεχίζει ως κορμός του Κ. Στο λογότυπο η ίδια γραμμή, ο κορμός του Κ, ψηλώνει και κρατά το μικρό όνομα (στα ελληνικά γίνεται το Γ του ΓΙΩΡΓΟΣ), έτσι το μονόγραμμα ζει μέσα στο όνομα.",
+  "fonts": [
+    {
+      "family": "Sofia Sans Extra Condensed",
+      "settings": "wght 330, tracking +0.34 em, optical kerning by eye (K-E, E-R/Ε-Ρ, R-A/Ρ-Α, A-M, M-I, I-D/Ι-Δ, D-A/Δ-Α, A-S/Α-Σ); K redrawn with both arms leaving the stem from one point, its stem extended as the common line. Compact mobile header: wght 390, +0.30 em, surname only",
+      "license": "OFL"
+    },
+    {
+      "family": "Sofia Sans Condensed",
+      "settings": "wght 430, cap height 33% of the surname, tracking +0.26 em (first name)",
+      "license": "OFL"
+    }
+  ],
+  "colors": {
+    "main": "#2B2220",
+    "accent": "#C6A76E"
+  },
+  "construction": "Monograms drawn in code as monoline condensed capitals (cap 100, stroke 10; small version stroke 15 for 16-32 px). Latin GK (about 0.76:1): the G's right side is the K's full-height stem. The G is a rounded-left bowl with a real top arm that stops 7 units short of the stem (a slot of about 1 px at 16 px), a crossbar pointing left that meets the stem at the same point as the K's two arms pointing right, and a flat foot that tapers to 62% of the stroke as it enters the stem (the counter's floor slopes down), so bowl and stem bottom out together with no step. Greek ΓΚ (about 1:1.9): one stem is both the Γ's and the Κ's; the Κ hangs 20 units lower (25 in the small version), leaving 11-12 units between the Γ's bar and the Κ's arm tip, and the bar reaches 16 units past that tip so it reads as its own letter. Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Sofia Sans Extra Condensed 330 at +0.34 em with pair kerning. The surname K's stem rises to the first name's cap line and the first name hangs from it: in Greek the line's top is the Γ of ΓΙΩΡΓΟΣ (above the cap line it takes the first name's stroke weight), so the ΓΚ monogram sits inside the name; in Latin it stays at the K's weight and GIORGOS starts just right of it. No separate rule and no gold in the header. header-compact-*.svg (surname only, wght 390) is the header below about 30 px. Stacked versions use a lighter drawing (stroke 8) of the monogram; label-*.svg puts the stacked mark in a thin champagne-gold frame like a woven clothing label, the only gold in the system. extras.png shows the compact headers and labels.",
+  "weaknesses": [
+    "The Greek ΓΚ is still a ligature on one stem: the longer Γ bar now reads as its own letter in our renders, but at 16 px some Greek readers may still see a K with a flag. It needs a test with fresh Greek readers. The longer bar also moves it closer to 'Κ under the Γ's arm'; the Κ hanging lower and the tall condensed proportions keep it in this direction.",
+    "The Latin G's opening is a 7-unit slot, about 1 px at 16 px. In our renders the 16 px mark reads GK, but on some renderers the slot may close and the G drift toward C or O. Not yet tested with someone who has not seen the mark.",
+    "The Latin and Greek monograms share the idea and the strokes but not the silhouette (about 0.76:1 against 1:1.9), so they do not look like one mark redrawn.",
+    "In the Latin header the tall K stem can read for a moment as a lowercase k or as an I before GIORGOS. The rising line also differs between scripts: in Greek it steps down to the first name's weight above the cap line (it is the Γ's stem), in Latin it keeps the K's weight.",
+    "In the full lock-up the first name is about 6 px tall in a 26 px header: legible but small. Below about 30 px the site should use header-compact-*.svg (surname only). proof.png's mobile mock still shows the full lock-up; see extras.png for the compact one.",
+    "The taper where the G's foot enters the stem is a fine detail, visible from about 64 px up. At favicon sizes the join is simply solid.",
+    "The wordmark is a careful setting of an existing typeface (one redrawn K with an extended stem), not a fully custom alphabet."
+  ]
+}
