@@ -10,7 +10,10 @@ Construction (unit: mark height S = 100):
   bias, parallel to the arm, one channel c away: the same top half in both scripts.
 - Latin only: the G's bar is a plain rectangle that runs in from the right side and ends in a vertical
   face, placed so both its corners sit exactly one channel c from the K's arm and leg.
-- Greek only: the Γ's inner corner is crisp (radius below c), so the Κ's stem gets a square top.
+- Greek only: the Γ's shoulder is a near-square corner (outer radius Rg = the channel, inner radius below c),
+  so it reads as Γ and never as a lower-case r, a hook or a pipe elbow; the Κ's stem gets a square top.
+- The -small cut (16-32 px) is drawn on the pixel grid (a 14 px mark in a 16 px square, 1 px = 7.14 units),
+  so strokes, channels and the G's bar land on whole pixels at 16 and 32 px.
 - In both, the K's leg ends in a square cut perpendicular to the leg, tangent to the corner curve.
 - The K is drawn first as a full letter and then cut back by the first letter grown by c:
   K = K_raw within the block, minus (first letter dilated by c). So the channel is even everywhere
@@ -112,12 +115,18 @@ def bias_cut(k, c, xmin):
 # corner radius, ws/wd = the K's stem and diagonal weights, q = the K's notch apex right of the stem,
 # vk = the K's vertex as a fraction of its height, arm/leg = angles, bar = the G's bar.
 MARK = dict(S=100, W=17, Wh=15.6, c=8, R=36, ws=15, wd=13, q=4, vk=0.53, arm=42, leg=40, bar=15)
-# optical cut for 16-32 px: heavier strokes and a wider channel so it stays open at 1.6 px
-SMALL = dict(MARK, W=18, Wh=16.6, c=11, wd=13.5, q=6, bar=13, vk=0.5)
-# Greek: crisp inner Γ corner (ri < c), the Κ's vertex a touch higher so its arm leaves the corner
-# close to where the Latin's does, and the leg's square toe cut tangent to the Latin's corner radius R
-GREEK = dict(MARK, vk=0.48, ri=5, toe=True)
-GREEK_SMALL = dict(SMALL, vk=0.46, ri=5, toe=True)
+# optical cut for 16-32 px, drawn on the pixel grid: the mark is 14 px inside a 16 px square (1 px margin, so
+# the ivory mark keeps a dark rim on espresso), PX = one pixel at 16 px. Ring 3 px, the G's horizontals 2 px
+# (so the K gets 8 of the 14 px), channel 1 px (crisp because it sits on the grid), K stem 2 px, the G's bar
+# 2 px on whole pixel rows (vertex at mid-height). The K's notch sits on its stem (q = 0) so the bar shows as a
+# 2 px stub inside the ring at 16 px and the G never reads as a C.
+PX = 100 / 14
+SMALL = dict(MARK, W=3 * PX, Wh=2 * PX, c=PX, ws=2 * PX, wd=2 * PX, q=0, bar=2 * PX, vk=0.5)
+# Greek: a near-square Γ shoulder (outer radius = the channel, inner ri < c) so the Γ reads as Γ, not r;
+# the Κ's vertex a touch higher so its arm leaves the corner close to where the Latin's does, and the leg's
+# square toe cut tangent to the Latin's corner radius R. Small: the Γ's arm is 3 px, its corner 1 px.
+GREEK = dict(MARK, vk=0.48, ri=5, toe=True, Rg=8)
+GREEK_SMALL = dict(SMALL, Wh=3 * PX, vk=0.46, ri=5, toe=True, Rg=PX)
 
 
 def bar_face_x(k, c, yb, bar):
@@ -162,16 +171,18 @@ def mono_latin(S=100, W=17, Wh=None, c=8, R=36, ws=15, wd=13, q=4, vk=0.53, arm=
 
 
 def mono_greek(S=100, W=17, Wh=None, c=8, R=36, ws=15, wd=13, q=4, vk=0.53, arm=42, leg=40, bar=15,
-               ri=5, br=None, toe=False, parts=False):
-    """Same block, same outer shoulder, same bias cut and the same K angles as the Latin; the Κ stands on
-    the baseline, so it is taller. The Γ's inner corner is crisp (ri, smaller than the channel), as in
-    every Greek sans, so the Γ never reads as a lower-case r and the Κ's stem gets a square top.
+               ri=5, br=None, toe=False, Rg=None, parts=False):
+    """Same block, same top-right corner, same bias cut and the same K angles as the Latin; the Κ stands on
+    the baseline, so it is taller. The Γ's shoulder is a near-square corner (outer radius Rg, default the
+    channel c; inner radius ri, smaller than the channel), as in every Greek sans, so the Γ never reads as
+    a lower-case r, a hook or a pipe elbow, and the Κ's stem gets a square top.
     Bottom-right corner: with toe=True the Κ's leg ends in the Latin's square cut, tangent to a corner of
     radius br (default R), so both silhouettes soften that corner the same way; with toe=False the block
     corner itself is rounded to br. Only the Γ's foot stays square."""
     br = R if br is None else br
-    block = rrect(0, 0, S, S, (R, R, 0 if toe else br, 0))
-    shoulder = rrect(0, 0, S + BIG, S + BIG, (R, 0, 0, 0))
+    Rg = c if Rg is None else Rg
+    block = rrect(0, 0, S, S, (Rg, R, 0 if toe else br, 0))
+    shoulder = rrect(0, 0, S + BIG, S + BIG, (Rg, 0, 0, 0))
     Wh = W if Wh is None else Wh
     inner = rrect(W, Wh, S + BIG, S + BIG, (ri, 0, 0, 0))
     gam = gk.intersect(gk.subtract(shoulder, inner), block)
@@ -194,22 +205,27 @@ def mono_greek(S=100, W=17, Wh=None, c=8, R=36, ws=15, wd=13, q=4, vk=0.53, arm=
 
 # ------------------------------------------------------------------ wordmark
 
-WM = dict(font='Syne', var={'wght': 700}, tracking=0.14)
+# the surname: Syne 600 with open letter-spacing (the client's «ανοιχτό letter-spacing»). Lighter and more
+# spaced than the mark on purpose: a heavy emblem with a calm, wide name reads as a house, not a team badge.
+WM = dict(font='Syne', var={'wght': 600}, tracking=0.20)
 FN = dict(font='Syne', var={'wght': 600}, tracking=0.42)
-# optical kerning, units of 1/100 cap, index = glyph before the gap (judged at cap 100, then at 38/26 px)
+# optical kerning at 0.20 em, units of 1/100 cap, index = glyph before the gap. Started from the white area
+# between each pair (scanlines over the cap height, depth clipped at 0.25 cap) against the straight pairs
+# M-I / I-D, applied at 60 %, then judged by eye at cap 100 and at 38 / 26 px. Δ-Α (two parallel
+# diagonals) is opened a touch; the straight pairs stay as set.
 KERN = {
-    'KERAMIDAS': {0: -4, 1: -8, 2: -3, 3: -6, 4: -3, 5: -3, 6: 0, 7: -2},
-    'ΚΕΡΑΜΙΔΑΣ': {0: -4, 1: -8, 2: -5, 3: -6, 4: -4, 5: -6, 6: -2, 7: -9},
+    'KERAMIDAS': {0: -5, 1: -5, 2: -4, 3: -4, 4: 0, 5: 0, 6: -4, 7: -4},
+    'ΚΕΡΑΜΙΔΑΣ': {0: -5, 1: -5, 2: -6, 3: -4, 4: 0, 5: -5, 6: 2, 7: -5},
 }
-# desktop header: the surname a little over half the mark's height, Syne 700 so its stem holds up
-# beside the mark, and a wide gap so the mark reads as an emblem, not as typed initials
+# desktop header: the surname a little over half the mark's height and a wide gap, so the mark reads as an
+# emblem, not as typed initials (about 8:1)
 LOCK = dict(H=100, cap=55.5, gap=44)
-# 26 px mobile header: the sturdier small-cut mark (wider channel); the cap stays at 13 px, the gap opens
-# and the width comes back from the tracking, so the logo still fits the 190 px slot (≤ 7.3:1)
-COMPACT = dict(H=100, cap=50, gap=36, tracking=0.13)
+# 26 px mobile header: the sturdier small-cut mark (heavier ring, larger K); the cap stays at 13 px with the
+# same 0.20 em tracking, and the logo still fits the 190 px slot (≤ 7.3:1)
+COMPACT = dict(H=100, cap=50, gap=36)
 
 
-def word(s, cap, font='Syne', var=None, tracking=0.14, kern=None):
+def word(s, cap, font='Syne', var=None, tracking=0.20, kern=None):
     """Outlined text with its left ink edge at x=0 and the baseline at y=0. kern: {index: units of
     1/100 cap} added after glyph `index`."""
     m = gk.font_metrics(font, 100, var)
@@ -251,12 +267,11 @@ def stacked(mono, sur, first, H=140, cap=40, fcap=14, g1=38, g2=18, nudge=0.0):
 CONCEPT = {
     'key': 'a3-glypti',
     'name': 'Αγκαλιά · Γλυπτή',
-    'idea_el': ('Ένα βαρύ, γλυπτό G (ή Γ) τυλίγει το Κ σαν παλτό που κλείνει γύρω από το σώμα, με ένα '
-                'ίσιο κανάλι ανάμεσά τους· το χέρι του Κ βγαίνει από τη γωνία και η άκρη του πρώτου '
-                'γράμματος κόβεται λοξά, παράλληλα με αυτό. Μένει καθαρό από το μικρό εικονίδιο της '
-                'καρτέλας ως την ταμπέλα.'),
+    'idea_el': ('Ένα βαρύ, γλυπτό G (ή Γ) τυλίγει το Κ σαν παλτό που κλείνει γύρω από το σώμα, με το ίδιο '
+                'κενό παντού ανάμεσά τους. Είναι η πιο συμπαγής από τις τρεις εκδοχές και διαβάζεται καθαρά '
+                'από το μικρό εικονίδιο της καρτέλας ως την ταμπέλα.'),
     'fonts': [
-        {'family': 'Syne', 'settings': 'wght 700, tracking 0.14 em (desktop lock-up) / 0.13 em (26 px compact), '
+        {'family': 'Syne', 'settings': 'wght 600, tracking 0.20 em (desktop lock-up and 26 px compact), '
                                        'optical kerning per pair (surname)', 'license': 'OFL'},
         {'family': 'Syne', 'settings': 'wght 600, tracking 0.42 em (first name, stacked version only)',
          'license': 'OFL'},
@@ -267,41 +282,57 @@ CONCEPT = {
         'stroke 17 (horizontals 15.6 for optical balance). The K stands inside: stem 15, arm and leg 13, '
         'vertex at 53 % of the inner height. The K is drawn whole and then cut back by the G grown by '
         'the channel c = 8, so the gap between the letters is the same everywhere. The K\'s arm leaves '
-        'through the top-right corner and ends on the block\'s outline; the G\'s top bar is cut on the '
-        'bias, parallel to the arm, one channel away (the one diagonal signature). The G\'s bar (15) is a '
-        'plain rectangle that runs in from the right and ends in a vertical face placed so that both its '
-        'corners sit exactly one channel from the K\'s arm and leg. The K\'s leg ends in a square cut, '
-        'perpendicular to the leg and tangent to the G\'s inner curve grown by the channel. '
-        'Greek: the same block and outer shoulder (R 36), the same bias cut and the same K angles. The Γ\'s '
-        'inner corner is crisp (radius 5, smaller than the channel), so the Κ\'s stem gets a square top; '
-        'the Κ stands on the baseline (vertex at 48 %, a touch higher, so its arm leaves the corner close to '
-        'where the Latin\'s does), '
-        'and its leg ends in the same square cut, tangent to an R 36 corner, so the bottom-right of both '
-        'silhouettes is softened the same way; only the Γ\'s foot is square. A -small cut for 16-32 px '
-        'opens the channel to 11 and thickens the strokes (W 18). Lock-up (desktop): surname in Syne 700, '
-        'cap 0.555 of the mark, gap 0.44, ratio about 8:1. Compact (26 px): the -small mark, cap 0.5 '
-        '(13 px), gap 0.36, tracking 0.13 em, ratio 7.1-7.3:1. Pair-by-pair optical kerning '
-        '(K-E, E-R, R-A, A-M, I-D, D-A, A-S; Ρ-Α, Α-Μ, Δ-Α, Α-Σ). Stacked Greek: the mark is shifted '
-        '2.5 % of its width to the right for optical centring.'
+        'through the top-right corner and ends on the block\'s outline; the G\'s top bar is cut parallel '
+        'to the arm, one channel away. The G\'s bar (15) is a plain rectangle that runs in from the right '
+        'and ends in a vertical face placed so that both its corners sit exactly one channel from the K\'s '
+        'arm and leg. The K\'s leg ends in a square cut, perpendicular to the leg and tangent to the G\'s '
+        'inner curve grown by the channel. '
+        'Greek: the same stroke, channel, top-right corner (R 36), top-bar cut and K angles. The Γ\'s '
+        'shoulder is a near-square corner (outer radius 8, the width of the channel; inner radius 5), so '
+        'the Γ reads as Γ and never as a lower-case r, a hook or a pipe elbow, and the Κ\'s stem gets a '
+        'square top; the Κ stands on the baseline (vertex at 48 %, a touch higher, so its arm leaves the '
+        'corner close to where the Latin\'s does), and its leg ends in the same square cut, tangent to an '
+        'R 36 corner, so the bottom-right of both silhouettes is softened the same way; the Γ\'s foot is '
+        'square. '
+        '-small cut for 16-32 px, drawn on the pixel grid: a 14 px mark in a 16 px square (1 px margin, so '
+        'the ivory mark keeps a dark rim on espresso; 1 px = 7.14 units). Ring 3 px, the G\'s horizontals '
+        '2 px, channel 1 px (crisp because it sits on the grid), K stem 2 px, the G\'s bar 2 px on whole '
+        'pixel rows at mid-height, and the K\'s notch on its stem, so at 16 px the bar shows as a 2 px stub '
+        '(a G, not a C) and the K gets 8 of the 14 px. Greek -small: the Γ\'s arm 3 px, its shoulder radius '
+        '1 px. '
+        'Lock-up (desktop): surname in Syne 600 at 0.20 em, cap 0.555 of the mark, gap 0.44, ratio about '
+        '8:1. Compact (26 px): the -small mark, cap 0.5 (13 px), gap 0.36, the same 0.20 em, ratio 7.1-7.3:1. '
+        'Pair-by-pair optical kerning at 0.20 em, started from the white area of each pair against the '
+        'straight pairs and judged by eye (K-E, E-R, R-A, A-M, D-A, A-S; Κ-Ε, Ε-Ρ, Ρ-Α, Α-Μ, Ι-Δ, Α-Σ '
+        'closed, Δ-Α opened a touch). Stacked Greek: the mark is shifted 2.5 % of its width to the right '
+        'for optical centring.'
     ),
     'weaknesses': [
-        'A heavy rounded square with a parallel diagonal can still lean sporty or 1970s rather than couture. '
-        'The arrow-tipped bar is gone, which removes most of that; the premium feel rests on the espresso '
-        'colour, the restraint and the wide, calm Syne wordmark.',
-        'Latin and Greek share the top half and the K anatomy (arm exit, toe cut, channel), but not the '
-        'bottom half: the G is a closed ring, the Γ stands open on a square foot, and the Greek Κ is taller '
-        '(about 76 % of the mark against 53 % in the Latin). One family, not one shape.',
-        'In the Latin mark the K is only about half the mark\'s height (42 % in the -small cut), so at 16 px '
-        'the G dominates and the K reads by its stem and notch.',
+        'A heavy rounded square crossed by a parallel diagonal can still lean sporty: an unlabelled cold read '
+        'also saw a gaming or car badge in the Latin mark (and, by shape, a «6»). The lighter, wide-spaced '
+        'Syne 600 wordmark and the espresso colour calm it, but the emblem keeps its heavy, compact '
+        'character: that is what makes it the strongest at 16 px.',
+        'Latin and Greek share the stroke, the channel, the top-right corner and the K anatomy (arm exit, '
+        'toe cut), but not the shoulder or the bottom half: the G is a rounded, closed ring, the Γ has a '
+        'near-square shoulder (needed so it reads as Γ and not r) and stands open on a square foot, and the '
+        'Greek Κ is taller (about 76 % of the mark against 53 % in the Latin). One family, not one shape.',
+        'The near-square Γ shoulder brings the Greek mark a little closer to a right-angle corner; the heavy '
+        'weight, the rounded top-right exit of the Κ and the rounded Latin G keep it in this direction.',
+        'In the Latin mark the K is only about half the mark\'s height. The -small cut gives it a crisp 2 px '
+        'stem and 8 of the 14 px on the pixel grid, but at 16 px the G still leads and the K reads by its '
+        'stem and diagonals. The 1 px channel of the -small cut is crisp on screen but will close in print '
+        'at that size: print uses the full mark from about 15 mm up.',
         'In the header the mark\'s K still sits next to the surname\'s K (GK KERAMIDAS / ΓΚ ΚΕΡΑΜΙΔΑΣ). The '
-        'wider gap makes the mark read as an emblem rather than initials, but the double K remains.',
-        'The mark is still heavier than the wordmark (stroke 17 % of its height against a Syne 700 stem of '
-        'about 11 %); at 38 px the emblem leads. Syne above 700 widens sharply, so the word cannot get much '
-        'heavier without breaking the 9:1 header ratio.',
-        'The bias-cut terminals are acute and will fill in slightly in embroidery or very small print.',
-        'The surname letters are stock Syne 700, kerned by hand but not redrawn.',
-        'No cold-read test with real people yet; GK and ΓΚ reading was judged by eye only. A 5-second test '
-        'with 3-4 Greek speakers (32 px marks and the 26 px header) is still to do.',
+        'wide gap makes the mark read as an emblem rather than initials, but the double K remains.',
+        'The mark is much heavier than the wordmark (stroke 17 % of its height against a Syne 600 stem of '
+        'about 10 % of it in the lock-up). This is deliberate, a heavy emblem with a calm, spaced name, but '
+        'at 38 px the emblem leads.',
+        'The cut ends of the G\'s and Γ\'s top bar are acute and will fill in slightly in embroidery or very '
+        'small print.',
+        'The surname letters are stock Syne 600, kerned by hand but not redrawn.',
+        'One unlabelled cold read so far: it read GK at 240 and 32 px but mostly G at 16 px, and the old '
+        'rounded Γ as r, F or I. The Γ shoulder and both -small cuts were redrawn after it and have not been '
+        're-tested; a 5-second test with 3-4 Greek speakers (32 px marks and the 26 px header) is still to do.',
     ],
 }
 
@@ -311,8 +342,10 @@ def main():
     sl, sg = mono_latin(**SMALL), mono_greek(**GREEK_SMALL)
     gk.write(f'{OUT}/monogram-latin.svg', gk.square_svg([(ml, ESP)], pad_ratio=0.04))
     gk.write(f'{OUT}/monogram-greek.svg', gk.square_svg([(mg, ESP)], pad_ratio=0.04))
-    gk.write(f'{OUT}/monogram-latin-small.svg', gk.square_svg([(sl, ESP)], pad_ratio=0.02))
-    gk.write(f'{OUT}/monogram-greek-small.svg', gk.square_svg([(sg, ESP)], pad_ratio=0.02))
+    # the -small files: a square viewBox of 16 px, the 14 px mark plus a 1 px margin, so the pixel grid holds
+    sbox = (-PX, -PX, 100 + 2 * PX, 100 + 2 * PX)
+    gk.write(f'{OUT}/monogram-latin-small.svg', gk.svg([(sl, ESP)], viewbox=sbox))
+    gk.write(f'{OUT}/monogram-greek-small.svg', gk.svg([(sg, ESP)], viewbox=sbox))
     gk.write(f'{OUT}/primary-latin.svg', gk.svg(lockup(ml, 'KERAMIDAS', **LOCK)))
     gk.write(f'{OUT}/primary-greek.svg', gk.svg(lockup(mg, 'ΚΕΡΑΜΙΔΑΣ', **LOCK)))
     gk.write(f'{OUT}/stacked-latin.svg', gk.svg(stacked(ml, 'KERAMIDAS', 'GIORGOS')))

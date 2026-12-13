@@ -5,16 +5,19 @@ G / Γ and the K are drawn here (no font glyphs) in a humanist sans that shares 
 Office): a wide round G with thinner top and bottom, an angled upper terminal and a bar that drops into a jaw;
 a Γ and a K whose arm ends flare slightly; a thin neck where the K's arm leaves the stem. No container.
 
-One brush stroke in berry does two things. It is pressed in behind the first letter (under the G's upper
-terminal, or in the Γ's inner corner), so its start is hidden and the first visible part is already at full
-width; it comes out of the G's mouth / the Γ's corner, passes BEHIND the K's stem and comes out as the K's leg,
-then lifts off in a long taper to a fine rounded tip on the baseline. The espresso letters sit in front: a
-narrow gap (the halo) around them cuts the stroke, so the K's stem stays whole and the mark reads the same in
-one colour (the -mono files). The upper edge of the stroke meets the K's stem at the same point as the lower
-edge of the arm: a true K vertex.
+One brush stroke in berry does two things. It touches down lightly, with a small rounded start, in the open
+space of the first letter: inside the G's mouth, below its upper terminal (never touching it), or under the end
+of the Γ's arm (well clear of the Γ's stem, so the Γ can never read as F). It swells as it runs down to the K,
+passes BEHIND the K's stem at full width and comes out as the K's leg, then lifts off to a rounded tip on the
+baseline. Lead-in and leg lie on one gentle curve, so it reads as one stroke and as the K's leg, not as a line
+crossing the letters. The espresso letters sit in front: the stroke never touches the first letter, and a
+narrow knock-out gap (the halo) cuts it where it passes behind the K, so the K's stem stays whole and the mark
+reads the same in one colour (the -mono files). The upper edge of the stroke meets the K's stem at the same
+point as the lower edge of the arm: a true K vertex. The leg is the same in both scripts.
 
-16-32 px (-small): the same letters, heavier, cut out of a softly rounded espresso tile, with the stroke in
-dusty rose (the free mark's dark-background pair), so the favicon is a solid shape.
+16-32 px (-small): the same letters, heavier, cut out of a softly rounded espresso tile, with a heavier stroke.
+-small-dark (for dark tabs and avatars): the same drawing as an ivory tile with the letters cut out and the
+stroke in berry, used as it is instead of the automatic swap.
 
 `python3 build.py` regenerates every SVG and concept.json."""
 import json, math, os, sys
@@ -292,59 +295,86 @@ def K_letter(S, xk):
     return gk.union(st, arm), V
 
 def sp(S, key, script):
-    """a stroke parameter, with an optional per-script override (key_greek / key_latin)."""
-    return S.get(f'{key}_{script}', S[key])
+    """a per-script stroke parameter (key_latin / key_greek)."""
+    return S[f'{key}_{script}']
 
 def stroke_segs(S, A, V, xk, script='latin'):
-    """the brush's centreline: from A (hidden behind the first letter) through C, the point whose upper edge is
-    the K vertex V (direction am there), to the tip T on the baseline (direction a1)."""
-    pr = S['prof']
-    a0, am_, a1 = sp(S, 'a0', script), sp(S, 'am', script), sp(S, 'a1', script)
-    k0, kc, kc2, k1 = (sp(S, k, script) for k in ('k0', 'kc', 'kc2', 'k1'))
-    hw = max(wd for _, wd in pr) / 2
+    """the brush's centreline: from its visible start A (in the first letter's open space) through C, the point
+    whose upper edge is the K vertex V (direction am there), to the tip T on the baseline (direction a1).
+    am, a1 and the leg are shared by both scripts, so the K's leg is the same; only the lead-in differs."""
+    pf = S['prof']
+    a0, am_, a1 = sp(S, 'a0', script), S['am'], S['a1']
+    k0, kc, kc2, k1 = (S[k] for k in ('k0', 'kc', 'kc2', 'k1'))
+    hw = pf['wmax'] / 2
     am = math.radians(am_)
     C = add(V, mul((-math.sin(am), math.cos(am)), hw))
-    tip = pr[-1][1]
-    T = (xk + S['leg'], -tip / 2)
+    T = (xk + S['leg'], -pf['tip'] / 2)
     L1, L2 = dist(A, C), dist(C, T)
     return [(A, add(A, mul(dirdeg(a0), L1 * k0)), sub(C, mul(dirdeg(am_), L1 * kc)), C),
             (C, add(C, mul(dirdeg(am_), L2 * kc2)), sub(T, mul(dirdeg(a1), L2 * k1)), T)]
+
+def stroke_profile(S, segs):
+    """width keyframes (fraction of the run, width): a light rounded touch-down (w0) at the start, swelling to
+    the full press (wmax) just before the K's stem, held through the stem into the leg, then the lift to the
+    rounded tip. The leg's keyframes are fractions of the leg's own run, so the leg is the same in both scripts."""
+    pf = S['prof']
+    L, Lc = Curve(segs).L, Curve(segs[:1]).L
+    c = Lc / L
+    kf = [(0.0, pf['w0']), (c * pf['swell'], pf['wmax'])]
+    kf += [(c + (1 - c) * f, w) for f, w in pf['leg']] + [(1.0, pf['tip'])]
+    return kf, c
+
+def stroke_start(S, script, fi):
+    """the visible start: Latin inside the G's mouth, set from the terminal's inner corner; Greek under the end
+    of the Γ's arm, set from the arm's lower end corner."""
+    if script == 'latin':
+        return add(fi['term_in'], S['A_latin'])
+    return add((fi['right'], -H + S['h_arm'] * S['gam_flare']), S['A_greek'])
 
 def pair(script, S):
     """-> (espresso letters, berry stroke, info)."""
     if script == 'latin':
         first, fi = G_letter(S)
         xk = fi['right'] + S['g']['latin']
-        A = add(mul(add(fi['term'], fi['term_in']), 0.5), S['A_latin'])
     else:
         first, fi = Gamma_letter(S)
         xk = fi['right'] + S['g']['greek']
-        A = add(fi[S.get('greek_from', 'corner')], S['A_greek'])
+    A = stroke_start(S, script, fi)
     K, V = K_letter(S, xk)
     segs = stroke_segs(S, A, V, xk, script)
-    B = brush(segs, S['prof'])
+    prof, c = stroke_profile(S, segs)
+    B = brush(segs, prof)
+    # the stroke never touches the first letter (no chipped G, no F / Π): it starts in the open, clear of its halo
+    assert gk.area(gk.intersect(B, offset(first, S['halo'] + S['clear']))) < 0.01, f'{script}: stroke touches the first letter'
     E = gk.union(first, K)
     Bv = gk.subtract(B, offset(E, S['halo']))
     Bv = drop_crumbs(Bv, 4.0)
-    return E, Bv, dict(xk=xk, V=V, segs=segs, A=A, first=fi, B=B)
+    return E, Bv, dict(xk=xk, V=V, segs=segs, A=A, first=fi, B=B, prof=prof, c=c)
 
 
 # ================================================================ monogram specs (cap height 100)
 
-REG = dict(w=11.8, h=9.4, W=84.0, o=1.5, k_out=0.565, k_in=0.60, term=38.0, term_cut=62.0,
-           y_bar=-44.0, bar_h=9.6, bar_len=0.36, w_jaw=11.8,
+# The stroke: A_* places its visible start (Latin: from the G terminal's inner corner, inside the mouth; Greek:
+# from the lower end corner of the Γ's arm), a0_* is its direction there; am at the K's stem and a1 at the tip
+# are shared, so the leg is the same in both scripts. clear: the start's extra distance beyond the halo.
+REG = dict(w=11.8, h=9.4, W=84.0, o=1.5, k_out=0.565, k_in=0.60, term=42.0, term_cut=62.0,
+           y_bar=-40.0, bar_h=9.6, bar_len=0.36, w_jaw=11.8,
            h_arm=9.8, gam_arm=44.0, gam_flare=1.10, gam_cut=80.0,
            kw=52.0, arm_neck=7.6, arm_top=12.6, yV=-55.0,
-           g={'latin': 9.0, 'greek': 21.0}, halo=3.2,
-           A_latin=(-4.0, -6.0), A_greek=(-6.0, 6.0),
-           a0=40.0, a0_greek=22.0, am=38.0, a1=58.0, k0=0.40, kc=0.40, kc2=0.38, k1=0.34, leg=52.0,
-           prof=[(0, 9.0), (0.10, 13.0), (0.56, 13.0), (0.74, 10.4), (0.9, 5.8), (1.0, 2.3)])
-SMALL = dict(REG, w=16.0, h=13.0, W=82.0, term=36.0, y_bar=-41.0, bar_h=12.8, w_jaw=16.0,
+           g={'latin': 9.0, 'greek': 21.0}, halo=3.2, clear=1.0,
+           A_latin=(-1.2, 7.2), A_greek=(-5.0, 10.2), a0_latin=24.0, a0_greek=41.0,
+           am=38.0, a1=48.0, k0=0.35, kc=0.35, kc2=0.36, k1=0.30, leg=52.0,
+           prof=dict(w0=6.5, wmax=14.0, swell=0.83, tip=4.6,
+                     leg=[(0.375, 14.0), (0.69, 11.4), (0.89, 7.6)]))
+SMALL = dict(REG, w=16.0, h=13.0, W=82.0, term=42.0, y_bar=-40.0, bar_h=12.8, w_jaw=16.0,
              h_arm=13.2, gam_arm=40.0, kw=50.0, arm_neck=10.6, arm_top=16.0, yV=-57.0,
-             g={'latin': 8.0, 'greek': 24.0}, halo=4.6, leg=50.0, A_latin=(-6.0, -8.0), A_greek=(-6.0, 9.0),
-             prof=[(0, 12.0), (0.10, 16.5), (0.56, 16.5), (0.74, 13.4), (0.9, 7.8), (1.0, 3.8)])
+             g={'latin': 8.0, 'greek': 24.0}, halo=4.6, clear=0.6, leg=50.0,
+             A_latin=(0.0, 8.0), A_greek=(-4.0, 11.0), a0_latin=24.0, a0_greek=41.0,
+             prof=dict(w0=8.0, wmax=17.5, swell=0.8, tip=6.6,
+                       leg=[(0.45, 17.5), (0.74, 14.6), (0.91, 10.0)]))
 PAD = 0.05
 TILE = dict(fill=0.86, radius=0.22)    # letters' width (or height) share of the tile, corner radius / side
+SMALL_STROKE = ROSE                    # the stroke's colour on the espresso tile (berry's dark-background pair)
 
 
 # ================================================================ wordmark
@@ -439,15 +469,15 @@ def rounded_square(cx, cy, side, r):
             f"L{P((x0, y0 + r))}C{P((x0, y0 + r - k))} {P((x0 + r - k, y0))} {P((x0 + r, y0))}Z")
 
 def tile(E, B, fill=None, radius=None):
-    """the -small favicon: a softly rounded espresso tile with the letters cut out of it (they show the page,
-    so the automatic dark version is an ivory tile) and the stroke on it in dusty rose. -> (tile, stroke, side)"""
+    """the -small favicon's tile: a softly rounded square with the letters cut out of it.
+    -> (tile with the letters cut out, the plain square, side)"""
     fill = TILE['fill'] if fill is None else fill
     radius = TILE['radius'] if radius is None else radius
     b = gk.bbox(gk.union(E, B))
     side = max(b[2] - b[0], b[3] - b[1]) / fill
     cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-    T = gk.subtract(rounded_square(cx, cy, side, radius * side), E)
-    return T, B, side
+    sq = rounded_square(cx, cy, side, radius * side)
+    return gk.subtract(sq, E), sq, side
 
 def monogram_files(script, spec, suffix='', side=None):
     """side: a common square side, so GK and ΓΚ show at the same letter size (regular files)."""
@@ -458,10 +488,17 @@ def monogram_files(script, spec, suffix='', side=None):
            f'monogram-{script}{suffix}-mono.svg': square([(gk.union(E, B), ESP)], side)}
     return out, (E, B, info)
 
-def small_files(script, spec, side_letters=None):
+def small_files(script, spec):
+    """-small: espresso tile, letters cut out (they show the page), stroke on the tile in SMALL_STROKE.
+    -small-dark: the same drawing for dark tabs and avatars, used as it is instead of the automatic swap (which
+    would put a dusty-rose stroke on an ivory tile, about 1.9:1): ivory tile, letters cut out (they show the
+    dark page), stroke in berry, 8.4:1 on ivory.
+    -small-mono: one colour, the tile with the letters and the stroke cut out; the knock-out gap left between
+    the stroke and the K's stem keeps the stroke apart where it passes behind the stem."""
     E, B, info = pair(script, spec)
-    T, Bt, side = tile(E, B)
-    out = {f'monogram-{script}-small.svg': square([(T, ESP), (Bt, ROSE)], side),
+    T, sq, side = tile(E, B)
+    out = {f'monogram-{script}-small.svg': square([(T, ESP), (B, SMALL_STROKE)], side),
+           f'monogram-{script}-small-dark.svg': square([(T, IVORY), (B, BERRY)], side),
            f'monogram-{script}-small-mono.svg': square([(gk.subtract(T, B), ESP)], side)}
     return out, (E, B, info, side)
 

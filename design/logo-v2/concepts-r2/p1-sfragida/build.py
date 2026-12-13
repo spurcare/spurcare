@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """p1-sfragida «Πινελιά · Σφραγίδα»: a solid berry seal with GK / ΓΚ cut out as negative space.
 
-The letters are drawn here (not typed): one stroke system (stem S, horizontals T, arm A at cap 100), one
-cut direction (every cut runs parallel to the K's arm), and one brush-tip leg: the exact envelope of a disc
-moving along a straight axis (about 45 degrees, mirroring the arm), its radius swelling a little and then
-narrowing into a round tip that sits on the axis and dips just under the baseline. Both sides are
-mirror-symmetric, so the tip points along the stroke.
+The letters are drawn here (not typed): one stroke system (stem S, horizontals T, arm A at cap 100), square
+cut ends, and one brush-tip leg: the exact envelope of a disc moving along a straight axis (about 45 degrees,
+mirroring the arm), its radius swelling a little and then narrowing into a round tip that sits on the axis and
+dips just under the baseline. Both sides are mirror-symmetric, so the tip points along the stroke.
 
-The link: the first letter takes over the K's stem.
+The link: in both scripts a stroke of the first letter runs on, through the K's stem, into the brush leg.
   * GK: the K's stem is the G's jaw. The G's bar runs into it with its lower edge on the K's crotch line, and
     the leg's lower edge leaves the stem on that same line: through the stem the bar runs on into the brush.
-  * ΓΚ: the Γ's arm runs on over the K, and the K's stem gives way under it: the stem's top is sliced off
-    on the line of the K's arm, far below the arm (a wedge, never a thin cut), and the arm's end stops one
-    channel short of the K's arm, cut parallel to it. If that channel ever fills in, the arm meets the K's
-    arm (a "7"), never the stem, so the pair cannot close into a Π. ΓΚ is drawn 6% taller than GK with the
-    same stroke widths, so the two marks look the same size in the seal.
+  * ΓΚ: a shared line. Both letters are whole; the Γ's arm ends in a slant cut on the axis of the K's brush
+    leg, so one straight line runs from the end of the arm, behind the K's stem, out to the round tip. Nothing
+    touches, so nothing can close into a Π (an earlier draft, the Γ's arm running on over a sliced K stem, was
+    read as rK, FK or TK by a cold reader).
 
 Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Commissioner (FLAR 60: a light flare, halfway between the flared font and
 the square-cut seal letters), the K / Κ leg rebuilt as the same brush stroke; optical kerning per pair.
@@ -188,16 +186,15 @@ def leg_stroke(E, ang, ov, w0, wm, r, tm, q, back):
     S = (E[0] + d[1] * w0 / 2, E[1] - d[0] * w0 / 2)              # up-right normal: from the lower edge to the axis
     L = (ov - r - S[1]) / d[1]
     C = (S[0] + d[0] * L, S[1] + d[1] * L)
-    return brush(S, C, w0, wm, r, tm=tm, bow=0.0, q=q, back=back), C
+    return brush(S, C, w0, wm, r, tm=tm, bow=0.0, q=q, back=back), C, (S, d)
 
 
 # ------------------------------------------------------------------ the letters
 
-def K(x0, sp, sliced=False):
+def K(x0, sp):
     """The K. Stem at x0 (S wide). Arm A wide; its lower-right edge runs from the stem's right edge at the
     crotch line y=sp['cr'] to the cap line at arm_w right of the stem. Leg: the brush stroke, its lower edge
-    leaving the stem `drop` arm-widths below the crotch, its tip leg_x right of the stem, on the baseline.
-    sliced: the stem's top is cut off on the line of the arm's upper-left edge (the Greek tuck)."""
+    leaving the stem on the crotch line, its round tip on its own axis, just under the baseline."""
     S, A = sp['S'], sp['A']
     xs = x0 + S
     p1 = (xs + sp['arm_w'], -H)                         # the arm's outer corner on the cap line
@@ -209,19 +206,16 @@ def K(x0, sp, sliced=False):
     arm = gk.polygon([(line_x(p2, v, -H), -H), p1, (xs - 0.5, line_y(p1, v, xs - 0.5)),
                       (xs - 0.5, line_y(p2, v, xs - 0.5))])
     stem = gk.rect(x0, -H, S, H)
-    if sliced:
-        # the slice: the line of the arm's upper-left edge, dropped by `slice_drop` (a small shoulder then
-        # shows where the arm meets the stem; used only in the 16-32 px cut, to keep the gap 1.5 px open)
-        stem = gk.intersect(stem, halfplane(add(p2, (0, sp.get('slice_drop', 0.0))), v, (x0 + 1, -1)))
     lg = sp['leg']
     # the leg's lower edge leaves the stem on the crotch line (where the arm's lower edge leaves it), so the
     # leg springs from the arm: the notch between them sits right of the stem, near half height
     E = (xs, sp['cr'] + lg.get('e', 0.0))
-    leg, C = leg_stroke(E, lg['ang'], lg['ov'], S * lg['w0'], S * lg['wm'], lg['r'], lg['tm'], lg['q'], S * 1.6)
+    leg, C, axis = leg_stroke(E, lg['ang'], lg['ov'], S * lg['w0'], S * lg['wm'], lg['r'], lg['tm'], lg['q'],
+                              S * 1.6)
     leg = gk.intersect(leg, gk.rect(x0 + 0.5, -H - 50, 400, H + 60))
     leg = gk.subtract(leg, halfplane(p2, v, (x0 - 100, -H - 100)))
     return dict(d=gk.union(stem, arm, leg), stem=stem, arm=arm, leg=leg, xs=xs, p1=p1, p2=p2, v=v,
-                up=(-v[0], -v[1]), x_right=max(p1[0], C[0] + lg['r']), tip=C)
+                up=(-v[0], -v[1]), x_right=max(p1[0], C[0] + lg['r']), tip=C, axis=axis)
 
 
 def pair_latin(sp):
@@ -264,21 +258,26 @@ def pair_latin(sp):
 
 
 def pair_greek(sp):
-    """ΓΚ: the Γ's arm runs on over the K, whose stem is sliced off on the line of its arm; the arm stops one
-    channel short of the K's arm, cut parallel to it."""
+    """ΓΚ: a whole Γ and a whole K that share one line: the Γ's arm ends in a slant cut on the axis of the K's
+    brush leg, so one straight line runs from the end of the arm, behind the K's stem, out to the round tip.
+    Nothing touches, so nothing can close into a Π: the narrowest opening is the arm's lower corner to the
+    K's stem (`gap`, reported). gm['arm']: the arm's length on its centre line, from the stem's left edge."""
     S, T = sp['S'], sp['T']
     gm = sp['Gamma']
-    xk = S + gm['counter']
-    k = K(xk, sp, sliced=True)
-    # the channel: parallel to the K's arm, ch wide (measured square to it), left of the arm's upper edge
-    nrm = unit((k['p1'][0] - k['p2'][0], k['p1'][1] - k['p2'][1]))     # from the upper edge into the arm
-    edge = add(k['p2'], nrm, -gm['ch'])
-    arm = gk.intersect(gk.rect(0, -H, 400, T), halfplane(edge, k['up'], (-50, -H + T / 2)))
-    d = gk.union(gk.rect(0, -H, S, H), arm, k['d'])
-    # the gap under the arm: from the arm's lower edge to the sliced stem top (at its right and left edges)
-    top_r = line_y(k['p2'], k['v'], xk + S) + sp.get('slice_drop', 0.0)
-    top_l = line_y(k['p2'], k['v'], xk) + sp.get('slice_drop', 0.0)
-    return d, dict(k=k, gap_r=top_r - (-H + T), gap_l=top_l - (-H + T), ch=gm['ch'])
+    ym = -H + T / 2
+
+    def x_on_axis(k, y):
+        (ax, ay), d = k['axis']
+        return ax + (y - ay) * d[0] / d[1]
+
+    dx = gm.get('cut_dx', 0.0)                          # small cut only: the cut line moved left, off the axis
+    xk = gm['arm'] - dx - x_on_axis(K(0.0, sp), ym)     # the axis moves with the K: place the K for the arm
+    k = K(xk, sp)
+    (ax, ay), d = k['axis']
+    arm = gk.intersect(gk.rect(0, -H, 400, T), halfplane((ax + dx, ay), d, (-50, ym)))
+    d_ = gk.union(gk.rect(0, -H, S, H), arm, k['d'])
+    return d_, dict(k=k, gap=xk - x_on_axis(k, -H + T) - dx, arm_top=x_on_axis(k, -H) + dx,
+                    arm_low=x_on_axis(k, -H + T) + dx, xk=xk)
 
 
 # ------------------------------------------------------------------ the seal
@@ -299,17 +298,16 @@ def reach(pair):
 
 
 def pair_greek_sized(sp):
-    """ΓΚ drawn `greek_k` times taller than GK (a flat-topped, narrower pair looks smaller than the round, wider
-    GK at one cap height), with every stroke, the channel and the tip kept at GK's absolute widths."""
+    """ΓΚ drawn `greek_k` times taller than GK, with every stroke and the tip kept at GK's absolute widths (1.0
+    now: the whole Γ makes the pair as wide as GK, so one cap height looks the same size)."""
     k = sp.get('greek_k', 1.0)
     g = copy.deepcopy(sp)
     for key in ('S', 'T', 'A'):
         g[key] = sp[key] / k
-    g['Gamma']['ch'] = sp['Gamma']['ch'] / k
     g['leg']['r'] = sp['leg']['r'] / k
     g['leg']['ov'] = sp['leg']['ov'] / k
     d, info = pair_greek(g)
-    for key in ('gap_r', 'gap_l', 'ch'):
+    for key in ('gap', 'arm_top', 'arm_low', 'xk'):
         info[key] *= k
     return gk.scale(d, k), info
 
@@ -391,17 +389,19 @@ def first_name(s, spec, kern=None):
 # ------------------------------------------------------------------ specs
 
 LEG = dict(ang=46.0, ov=1.25, w0=0.92, wm=1.04, tm=0.30, r=3.3, q=1.2)
-REG = dict(S=18.5, T=15.5, A=16.5, cr=-40.0, arm_w=51.0, leg=LEG,
+# the regular cut (38 px and up): light enough to sit with the light wordmark and to read as a seal rather than a
+# bold badge
+REG = dict(S=16.3, T=13.6, A=14.5, cr=-40.0, arm_w=51.0, leg=LEG,
            G=dict(W=94.0, ov=1.5, round=1.04, gap=14.0, cut='vertical', bar_in=2.0, foot=None),
-           Gamma=dict(counter=34.0, ch=11.0), greek_k=1.06,
-           clear=0.09, centre=0.45, dy=0.0, D=None)
-# the optical cut for 16-32 px: heavier strokes, a wider G mouth and a thinner G bar, a wider channel, a blunter
-# tip, bigger letters (ΓΚ: the channel, 13, is the first opening to fill in; the gap under the arm is 20-46, so
-# a filled channel gives a "7", and only far heavier fill-in reaches the stem)
+           Gamma=dict(arm=60.0), greek_k=1.0,
+           clear=0.105, centre=0.45, dy=0.0, D=None)
+# the optical cut for 16-32 px: heavier strokes, a wider G mouth and a thinner G bar, a blunter tip, bigger
+# letters; the Γ's arm cut moved 5 off the leg's axis (invisible at that size) to keep its corner 1.3 px clear of
+# the K's stem at 16 px
 SMALL = dict(S=23.0, T=17.5, A=19.0, cr=-34.0, arm_w=56.0,
              leg=dict(ang=42.0, ov=1.25, w0=0.95, wm=1.08, tm=0.30, r=5.0, q=1.1),
              G=dict(W=100.0, ov=1.0, round=1.03, gap=24.0, cut='vertical', bar_in=2.0, foot=None, bar_T=15.5),
-             Gamma=dict(counter=30.0, ch=13.0), greek_k=1.06,
+             Gamma=dict(arm=62.0, cut_dx=-5.0), greek_k=1.0,
              clear=0.07, centre=0.45, dy=0.0, D=None)
 
 
@@ -464,37 +464,39 @@ def lockups(seals, small):
     return out
 
 
-IDEA_EL = ("Μια βυσσινί σφραγίδα με τα αρχικά σκαμμένα μέσα της, σαν αποτύπωμα σε βουλοκέρι· το πόδι του Κ "
-           "είναι μια πινελιά που ξεκινά γεμάτη και λεπταίνει σε στρογγυλή μύτη, σαν πινέλο που σηκώνεται από το "
-           "χαρτί. Το G μοιράζεται τον κορμό του Κ και η μπάρα του συνεχίζει στην πινελιά, ενώ το Γ απλώνει το "
-           "μπράτσο του πάνω από το Κ, ώστε τα δύο γράμματα να γίνονται ένα σημάδι.")
+IDEA_EL = ("Μια μπορντό σφραγίδα με τα αρχικά χαραγμένα μέσα της, σαν αποτύπωμα σε βουλοκέρι· το πόδι του Κ "
+           "είναι μια πινελιά που ξεκινά γεμάτη και λεπταίνει σε στρογγυλή μύτη, σαν πινέλο μακιγιάζ που σηκώνεται "
+           "από το δέρμα. Το G μοιράζεται τον κορμό του Κ και η μπάρα του συνεχίζει στην πινελιά, ενώ το μπράτσο "
+           "του Γ κόβεται λοξά πάνω στη γραμμή της ίδιας πινελιάς, ώστε τα δύο γράμματα να γίνονται ένα ενιαίο "
+           "σήμα.")
 CONSTRUCTION = (
     "A solid berry seal with GK / ΓΚ cut out of it as negative space (on dark grounds the seal turns dusty rose "
     "and the letters show the ground). The letters are drawn in build.py, not typed: one stroke system at cap 100 "
-    "(stems 18.5, horizontals 15.5, the K's arm 16.5, round strokes 4% heavier than straight ones), square cut "
+    "(stems 16.3, horizontals 13.6, the K's arm 14.5, round strokes 4% heavier than straight ones), square cut "
     "ends, and one brush leg for the K: the exact envelope of a disc moving along a straight axis at 46 degrees "
     "(the arm runs at 50), mirror-symmetric about it: 0.92 of the stem wide where it leaves the stem, swelling to "
     "1.04 of the stem at 30% of its length, then narrowing (cos^1.2, sides very slightly concave near the end) "
     "into a round tip (radius 3.3) centred on the axis, its lowest point 1.25 under the baseline. Its edges are "
     "smooth cubics. The leg's lower edge leaves the stem on the crotch line (40% of the cap height up), where the "
-    "arm's lower edge leaves it too, so the leg springs from the arm: the notch between arm and leg sits 11 right "
-    "of the stem at 53% of the cap height. The arm reaches 51 right of the stem, the leg's tip 52. "
+    "arm's lower edge leaves it too, so the leg springs from the arm: the notch between arm and leg sits 10 right "
+    "of the stem at about half the cap height. The arm reaches 51 right of the stem, the leg's tip 50. "
     "Link, Latin: the K's stem is the G's jaw. The G (a near-circular bowl, 94 wide) closes on the K's stem; its "
     "bar's lower edge is the K's crotch line, so through the stem the bar runs on into the brush leg. The G's "
     "upper terminal is cut vertically, parallel to the stem and 14 away from it (24 in the small cut), so the "
     "mouth never closes on the stem. "
-    "Link, Greek: the Γ's arm runs on over the K. The K's stem is sliced off on the line of its own arm's "
-    "upper-left edge, so under the Γ arm there is a wedge, 23 high at the stem's right edge and 44 at its left, "
-    "never a thin cut; the Γ arm stops one channel (11, square to the arm) short of the K's arm, cut parallel to "
-    "it. The channel is the narrowest opening: if it fills in, the arm meets the K's arm and the top reads as a "
-    "\"7\", while the stem is still clear. ΓΚ is drawn 1.06x taller than GK with the same absolute stroke widths, "
-    "channel and tip (a flat-topped, narrower pair looks smaller than the round, wider GK at one cap height). "
-    "Seal: both pairs at one diameter, D 217 at cap 100 (GK letters 0.46 of the seal, ΓΚ 0.49), centred between "
-    "their ink box and ink centroid, at least 9% of D from the rim. "
+    "Link, Greek: a shared line. The Γ and the K are both whole letters (the Γ's arm 60 long on its centre line, "
+    "the K's stem full height). The Γ's arm ends in a slant cut that lies on the axis of the K's brush leg, so one "
+    "straight line runs from the end of the arm, behind the K's stem, out to the round tip: the same move as the "
+    "Latin bar running on into the leg. Nothing touches, so the pair cannot close into a Π, and the Γ keeps its "
+    "own silhouette (a cold read of the earlier draft, where the Γ's arm ran on over a sliced K stem, gave rK, FK "
+    "or TK). The narrowest opening is the arm's lower corner to the K's stem: 18. "
+    "Seal: both pairs at one diameter, D 234 at cap 100 (the letters 0.43 of the seal), centred between their ink "
+    "box and ink centroid, at least 10.5% of D from the rim. "
     "Small cut (monogram-*-small.svg, 16-32 px): stems 23, horizontals 17.5, the G's bar 15.5 (keeps the lower "
     "counter open), arm 19, crotch 34% up, G 100 wide with its mouth 24 from the stem, the leg at 42 degrees "
-    "(1.08 of the stem, cos^1.1) with a blunter tip (radius 5), channel 13 and stem wedge 23-50, D 218. At 16 px "
-    "the G's mouth is 1.8 px, the channel about 1 px and the wedge 1.7-3.7 px; at 32 px 3.5, 1.9 and 3.4-7.4 px. "
+    "(1.08 of the stem, cos^1.1) with a blunter tip (radius 5), the Γ's arm 62 with its cut moved 5 left of the "
+    "leg's axis (opening 19.5), D 233. At 16 px the G's mouth is 1.6 px and the Γ-K opening 1.3 px; at 32 px 3.3 "
+    "and 2.7 px. "
     "Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Commissioner wght 360 with FLAR 60 (a light flare at the terminals, "
     "halfway between the font's full flare and the square-cut seal letters), tracking +0.20 em, the K / Κ leg "
     "rebuilt as the same brush stroke: a straight axis from the font's arm-leg link to a round tip (0.2 of the "
@@ -510,23 +512,26 @@ CONSTRUCTION = (
     "6.3:1: 165 px wide, surname caps 13 px, seal 26 px. stacked-*.svg = seal (4 caps across) over first name "
     "and surname, for labels and packaging.")
 WEAKNESSES = [
-    "Two initials in a solid circle is still a familiar seal format. What makes it ours is the shared stem in GK "
-    "(with the G's bar running on into the brush leg), the arm over the sliced stem in ΓΚ, and the brush leg; at "
-    "a glance it is still 'a monogram in a circle'.",
-    "The leg is now a straight, mirror-symmetric stroke at 46 degrees that tapers to a round tip (no flat edge on "
+    "Two initials in a solid circle is still a familiar format: a cold reader also named a round app icon, a badge "
+    "or a sports-club roundel next to 'seal'. The letters are now lighter (stems 16% of the cap height) and "
+    "smaller in the seal (0.43 of it), which moves it towards a couture seal and away from a bold badge; what "
+    "makes it ours is the shared stem in GK, the shared line in ΓΚ and the brush leg, but at a glance it is "
+    "still 'a monogram in a circle'.",
+    "ΓΚ: the link is a line, not a join. The Γ's arm is cut on the axis of the brush leg, so the two letters share "
+    "one line through the K's stem, but nothing connects them, and at a glance the pair can look like two "
+    "separate letters in a seal. It was chosen for reading: the earlier draft (the Γ's arm over a sliced K stem) "
+    "was read as rK, FK or TK; now both letters are whole and the pair reads ΓΚ at 240, 32 and 16 px.",
+    "The leg is a straight, mirror-symmetric stroke at 46 degrees that tapers to a round tip (no flat edge on "
     "the baseline, no knife profile). Seen very large and out of context, a long tapered stroke with a round end "
     "can still suggest a thorn or a quill rather than a brush: the reference stays abstract.",
-    "GK at 16 px: the mouth is now 1.8 px and the bar thinner, so the G and the lower counter stay open on ivory, "
-    "but on espresso the bar, stem, arm and leg still meet in one dense knot; the favicon reads as a compact GK "
-    "block more than two clean letters.",
-    "ΓΚ at 16 px: the channel between the Γ arm and the K's arm is about 1 px, so in the favicon the two arms often "
-    "merge into one top line with a diagonal (a '7', by design). The stem stays clear (wedge 1.7-3.7 px), but "
-    "under heavy, even spread (every stroke about 1.8x wider, e.g. bleeding embroidery or thick foil) the wedge "
-    "closes too and the pair turns Π-like. Use the small file at 16-32 px and keep the cuts open in production.",
-    "GK and ΓΚ are siblings, not twins: GK is round with a full-height K, while ΓΚ is angular with a long flat "
-    "top and a K whose stem is sliced under the Γ arm. ΓΚ is drawn 6% taller (same stroke widths) so both marks "
-    "look the same size in the seal; the shared seal, strokes and brush leg carry the system. Show the two side "
+    "GK at 16 px: the mouth is 1.6 px and the bar thinner, so the G and the lower counter stay open on ivory, but "
+    "on espresso the bar, stem, arm and leg still meet in one dense knot; the favicon reads as a compact GK block "
+    "more than two clean letters.",
+    "GK and ΓΚ are siblings, not twins: GK is round, with the K's stem shared; ΓΚ is two whole, straight letters "
+    "with one shared line. The same strokes, cap height, seal and brush leg carry the system. Show the two side "
     "by side at the same size.",
+    "The regular seal (38 px and up, stems 16.3) is lighter than the 16-32 px cut (stems 23), so the two files "
+    "look different side by side; use the small file only at 16-32 px.",
     "The seal letters have square cut ends, while the wordmark keeps a light flare (FLAR 60, toned down from 100 "
     "so the two meet halfway). The flare is not carried into the monogram, to keep it clean at 16 px.",
     "Desktop header: the first name is about 9 px tall at 38 px. On phones use header-compact (surname only, caps "
