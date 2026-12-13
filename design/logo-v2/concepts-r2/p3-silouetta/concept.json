@@ -1,0 +1,30 @@
+{
+  "key": "p3-silouetta",
+  "name": "Πινελιά · Σιλουέτα",
+  "idea_el": "Το πρώτο γράμμα γίνεται ένα γεμάτο σχήμα, G ή Γ, και το Κ είναι κομμένο μέσα του σαν κενό. Το Κ ξεφεύγει από το άνοιγμα του γράμματος και το πόδι του λεπταίνει σε στρογγυλή μύτη πινέλου, την ίδια που έχει και το Κ στο επώνυμο.",
+  "fonts": [
+    {
+      "family": "Commissioner",
+      "settings": "wordmark: wght 430, FLAR 100; surname tracking +0.22 em in primary-*.svg and stacked-*.svg, +0.17 em in header-compact-*.svg; optical kerning per pair (KERAMIDAS K-E -3, E-R -1.5, R-A -5, A-M -4, I-D -2, D-A -2.5, A-S -4; ΚΕΡΑΜΙΔΑΣ Κ-Ε -3, Ε-Ρ -1.5, Ρ-Α -5, Α-Μ -4, Ι-Δ -4, Δ-Α -4, Α-Σ -3; units at cap 71.3); K / Κ leg redrawn as the brush stroke. First name wght 600, FLAR 100, 0.42 of the surname size, tracking +0.50 em, 0.40 cap above the surname (R-G -3, Γ-Ι -6, Ρ-Γ -2, Γ-Ο -6, Ο-Σ -2). The monogram letters are drawn geometry, not font glyphs.",
+      "license": "OFL"
+    }
+  ],
+  "colors": {
+    "main": "#2B2220",
+    "accent": "#7A2E44"
+  },
+  "construction": "Figure and ground: the berry shape is the first letter and the K is cut out of it, the same drawn K in both scripts (cap 116, one stroke width 19, arm at 50 deg leaving the stem at 0.46 of the cap, leg a brush-tip stroke). Brush stroke: clean cubics, root width = the stroke, swelling to 1.18x at 40% of its length, then narrowing with convex sides into a domed tip (radius 0.32 of the stroke) that stands on the baseline 2 units past the arm's end. Latin: a disc (R 100) is the G. The K's arm runs on through the rim and opens the G's mouth: the mouth is everything right of the arm's lower edge and above a flat floor at y -34 (the top of the G's bar), so the bar is the solid wedge between the K's arm and leg, and the G's upper terminal is the solid above the arm, its lower edge the arm's 50 deg line and its end cut square (vertical, 20 units tall). The leg and its brush tip stay inside the bowl, so the tip shows as negative space. Greek: a solid Γ (200 tall). The same K is tucked under the Γ's arm: its top sits inside the arm band (its arm reaches into the Γ's arm), the stem's inner edge is placed where the brush leg has narrowed to 0.55 of the stroke, so the leg slips out under the arm there; the arm's underside is 10 units below the K's arm at that edge (arm 56 deep, 50 units of overhang), and the arm's end is cut at 50 deg, parallel to the K's arm, for its lower 65% and square for the top 35% (the same edge-and-square end as the G's terminal, and no acute point). -small versions for 16-32 px: stroke 25 (Latin cap 122, floor -30), a shorter, fuller brush (1.12x at 36%, tip radius 0.38) and in Greek a wider exit (0.60 of the stroke). Wordmark in espresso: Commissioner 430 FLAR 100, kerned by eye pair by pair at large size; the K / Κ keeps the font's stem, arm and junction and its leg is replaced by the same brush stroke (1.1x the font's leg width, its lower edge leaving the font's own counter top, tip on the baseline just inside the arm's end). primary-*.svg: first name above the surname, 5.55:1 (at 38 px: surname cap 21 px, first name cap 8.8 px, 211 px wide). header-compact-*.svg: surname only at +0.17 em (9.35:1 Latin, 9.54:1 Greek) for the 26 px mobile header, where it fills the 190 px slot at about 20 px tall, so nothing is under 9 px. stacked-*.svg: monogram (3.4 caps tall, optically centred) above first name and surname.",
+  "weaknesses": [
+    "Latin deviates from the brief's wording: it is the K's arm, not its leg, that leaves through the G's mouth; the brush leg stays inside the bowl. A leg that leaves the G (sketch 3 and earlier tests) read as a glitch and lost the G's bar.",
+    "The G is read from a disc with a wedge-shaped mouth and a flat bar, not from a drawn bowl. At a glance some viewers may see a pie chart or a Pac-Man disc with a K in it rather than a G; at 16 px it reads as \"round berry mark with a K and a notch\".",
+    "Greek: the brush tip leaves the Γ under its arm, so in ΓΚ only the narrowing of the leg at the exit is visible, not the round tip itself. The brush idea is weaker in Greek than in Latin.",
+    "Greek: the Γ stem is very wide (about half the mark's height) because it holds the whole K, so the mark is closer to \"a K in a block with an overhanging arm\" than to a slim Γ; the chamfered arm end may read as a tag or flag to some viewers.",
+    "The two scripts have two different outlines (a disc and a rectilinear Γ). They share the K, the 50 deg line and the brush leg, but side by side they are less of one family than a seal in both scripts would be.",
+    "The brush tip disappears at 16 px and is only a few pixels at 32 px (small version); it reads clearly from about 48 px up.",
+    "In the wordmark the brush K is subtle: at header sizes (surname cap about 20-21 px) it reads as a plain K with a slightly rounded foot. The K / Κ is a hybrid of the font's stem, arm and junction and a drawn leg.",
+    "The first name in primary-*.svg is about 8.8 px tall at the 38 px desktop height. On mobile the presentation must use header-compact-*.svg (surname only); proof.js's mobile mock uses primary-*.svg, where the first name would be about 6 px.",
+    "header-compact-*.svg is wider than 9:1 (9.35:1 Latin, 9.54:1 Greek) to keep the spaced capitals, and in the 390 px mobile mock it fills the 190 px logo slot, about 22 px clear of the icons.",
+    "A solid berry round shape may at first glance recall round-1 «Πινελιά» or p1's seal; here the disc is broken open by the mouth and the K's arm, but the colour and size are the same family.",
+    "Kerning was judged by eye at large size for the +0.22 em setting; the +0.17 em compact cut reuses the same pairs."
+  ]
+}
