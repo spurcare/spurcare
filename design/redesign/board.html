@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GK — Παλέτα & τυπογραφία</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#FAF6F1; --espresso:#2B2220; --muted:#6B5D57;
+    --rose:#D9A9A0; --rose-tint:#F6EAE6;
+    --gold:#C6A76E; --gold-ink:#7D5F28;
+    --taupe:#D8CEC4; --greige-tint:#F1ECE6; --line:#E6DED5; --control:#8C7D73;
+    --berry:#7A2E44; --berry-hover:#5F2235;
+    --terra:#A9533A;
+    --serif:"Noto Serif Display", Georgia, serif;
+    --sans:"Manrope", system-ui, sans-serif;
+    --r:6px; --r-lg:14px;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--ivory);color:var(--espresso);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:430px;margin:0 auto;padding:0 0 40px}
+  .ann{background:var(--espresso);color:var(--ivory);font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:11px 12px}
+  .ann b{color:var(--gold);font-weight:600}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .logo{font:400 22px/1 var(--serif);letter-spacing:.04em}
+  .logo small{display:block;font:600 8.5px/1 var(--sans);letter-spacing:.32em;color:var(--gold-ink);margin-top:5px;text-transform:uppercase}
+  .cart{position:relative;width:26px;height:26px}
+  .cart i{position:absolute;top:-6px;right:-8px;background:var(--berry);color:#fff;font:700 10px/18px var(--sans);width:18px;height:18px;border-radius:50%;text-align:center;font-style:normal}
+  h1{font:300 34px/1.12 var(--serif);letter-spacing:-.01em;padding:28px 20px 6px}
+  h1 em{font-style:italic;font-weight:300}
+  .lead{padding:0 20px 18px;color:var(--muted);font-size:15px}
+  .eyebrow{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink)}
+  .sec{padding:22px 20px 6px}
+  .sec h2{font:400 22px/1.2 var(--serif);margin:8px 0 14px}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:6px 20px 0}
+  .sw{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .sw .c{width:56px;height:56px;border-radius:var(--r);border:1px solid rgba(43,34,32,.08)}
+  .sw .n{font-weight:700;font-size:14px}
+  .sw .h{font:500 12px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-left:6px}
+  .sw .d{font-size:12.5px;line-height:1.4;color:var(--muted)}
+  .pct{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+  .pct span{display:block}
+  .legend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .worlds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .world{border-radius:var(--r-lg);padding:14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+  .world h3{font:400 19px/1.15 var(--serif)}
+  .world p{font-size:12px;line-height:1.4;color:var(--muted)}
+  .card{background:#fff;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line)}
+  .img{aspect-ratio:4/5;background:linear-gradient(160deg,#EADBD3,#D9A9A0 70%,#C99A90);position:relative}
+  .badge{position:absolute;top:10px;left:10px;background:var(--terra);color:#fff;font:700 10px/1 var(--sans);letter-spacing:.1em;padding:6px 8px;border-radius:99px;text-transform:uppercase}
+  .new{position:absolute;top:10px;right:10px;border:1px solid var(--gold);color:var(--gold-ink);background:rgba(250,246,241,.92);font:700 10px/1 var(--sans);letter-spacing:.1em;padding:5px 8px;border-radius:99px;text-transform:uppercase}
+  .meta{padding:12px 12px 14px}
+  .meta .t{font:400 17px/1.25 var(--serif)}
+  .meta .p{margin-top:4px;font-weight:600;font-size:14px}
+  .meta .p s{color:var(--muted);font-weight:500;margin-left:6px}
+  .meta .p .sale{color:var(--terra)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:block;width:100%;text-align:center;border-radius:var(--r);padding:15px 18px;font:700 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;border:0}
+  .btn.cta{background:var(--berry);color:#fff;box-shadow:0 6px 18px -8px rgba(122,46,68,.55)}
+  .btn.sec2{background:transparent;color:var(--espresso);border:1px solid var(--espresso);margin-top:10px}
+  .bar{margin-top:14px;background:var(--rose-tint);border-radius:var(--r);padding:12px}
+  .bar p{font-size:13px}
+  .track{height:6px;background:#fff;border-radius:99px;margin-top:8px;overflow:hidden}
+  .track span{display:block;height:100%;width:68%;background:linear-gradient(90deg,var(--rose),var(--berry));border-radius:99px}
+  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .trust div{background:var(--greige-tint);border-radius:var(--r);padding:10px 8px;text-align:center;font-size:11.5px;line-height:1.3}
+  .trust svg{display:block;margin:0 auto 6px;stroke:var(--gold-ink)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+  td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+  .chip{display:inline-block;padding:3px 7px;border-radius:4px;font-weight:700;font-size:11.5px}
+  .ok{color:#2f6b3a}.no{color:var(--terra)}
+  .type .s1{font:300 30px/1.1 var(--serif)}
+  .type .s2{font:400 21px/1.2 var(--serif);margin-top:8px}
+  .type .s3{font:400 15.5px/1.6 var(--sans);margin-top:8px}
+  .type .s4{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-top:10px;color:var(--gold-ink)}
+  footer{margin-top:26px;padding:18px 20px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ann">Δωρεάν αποστολή από <b>50€</b> · Επιστροφές 14 ημερών</div>
+  <header>
+    <div class="logo">George Keramidas<small>Athens · Fashion & Brushes</small></div>
+    <svg class="cart" viewBox="0 0 24 24" fill="none" stroke="#2B2220" stroke-width="1.4"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+  </header>
+  <h1>Η μικρή πολυτέλεια <em>της καθημερινότητας</em></h1>
+  <p class="lead">Πρόταση παλέτας για το redesign: ivory βάση, dusty rose ατμόσφαιρα, berry μόνο για τις ενέργειες.</p>
+  <div class="rule"></div>
+
+  <div class="sec">
+    <span class="eyebrow">Design tokens</span>
+    <h2>Παλέτα & ρόλοι</h2>
+    <div class="sw"><div class="c" style="background:#FAF6F1"></div><div><span class="n">Ivory</span><span class="h">#FAF6F1</span><div class="d">Φόντο σελίδας (≈60%)</div></div></div>
+    <div class="sw"><div class="c" style="background:#2B2220"></div><div><span class="n">Espresso</span><span class="h">#2B2220</span><div class="d">Κείμενο, τίτλοι, εικονίδια</div></div></div>
+    <div class="sw"><div class="c" style="background:#D9A9A0"></div><div><span class="n">Dusty rose</span><span class="h">#D9A9A0</span><div class="d">Φόντα & διακόσμηση (ποτέ κείμενο) · tint #F6EAE6 για τα πινέλα</div></div></div>
+    <div class="sw"><div class="c" style="background:#D8CEC4"></div><div><span class="n">Taupe / greige</span><span class="h">#D8CEC4</span><div class="d">Κάρτες, ενότητες · tint #F1ECE6 για τα ρούχα · γραμμές #E6DED5</div></div></div>
+    <div class="sw"><div class="c" style="background:#C6A76E"></div><div><span class="n">Champagne gold</span><span class="h">#C6A76E</span><div class="d">Λεπτές γραμμές, badges, icons · για μικρό κείμενο: gold ink #7D5F28</div></div></div>
+    <div class="sw"><div class="c" style="background:#7A2E44"></div><div><span class="n">Berry (CTA)</span><span class="h">#7A2E44</span><div class="d">ΜΟΝΟ actions: Προσθήκη, Αγορά, Εγγραφή · hover #5F2235</div></div></div>
+    <div class="sw"><div class="c" style="background:#A9533A"></div><div><span class="n">Terracotta</span><span class="h">#A9533A</span><div class="d">Εκπτώσεις (badge & τιμή), αντί για κόκκινο</div></div></div>
+    <div class="sw"><div class="c" style="background:#6B5D57"></div><div><span class="n">Muted</span><span class="h">#6B5D57</span><div class="d">Δευτερεύον κείμενο, παλιές τιμές</div></div></div>
+    <div class="pct"><span style="width:58%;background:#FAF6F1;border:1px solid #E6DED5"></span><span style="width:16%;background:#F1ECE6"></span><span style="width:12%;background:#F6EAE6"></span><span style="width:8%;background:#2B2220"></span><span style="width:4%;background:#7A2E44"></span><span style="width:2%;background:#C6A76E"></span></div>
+    <div class="legend"><span>ivory</span><span>greige / rose tints</span><span>espresso</span><span>berry · gold</span></div>
+  </div>
+
+  <div class="sec">
+    <span class="eyebrow">Δύο κόσμοι, ένα σύστημα</span>
+    <h2>Πινέλα & Ρούχα</h2>
+    <div class="worlds">
+      <div class="world" style="background:#F6EAE6"><h3>Πινέλα</h3><p>Πιο ζεστό, ροζ φόντο, rose λεπτομέρειες</p></div>
+      <div class="world" style="background:#F1ECE6"><h3>Ρούχα</h3><p>Ουδέτερο greige, editorial, περισσότερο λευκό</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="eyebrow">Components</span>
+    <h2>Κάρτα, CTA, καλάθι</h2>
+    <div class="grid2">
+      <div class="card"><div class="img"><span class="badge">Έκπτωση</span></div><div class="meta"><div class="t">E01 Blending Brush</div><div class="p"><span class="sale">30€</span><s>38€</s></div></div></div>
+      <div class="card"><div class="img" style="background:linear-gradient(160deg,#EFEAE3,#D8CEC4 70%,#C9BDB1)"><span class="new">Νέο</span></div><div class="meta"><div class="t">Asymmetric Wrap Blazer</div><div class="p">520€</div></div></div>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn cta">Προσθήκη στο καλάθι</button>
+      <button class="btn sec2">Γρήγορη ματιά</button>
+    </div>
+    <div class="bar"><p>Σου λείπουν <b>12€</b> για δωρεάν μεταφορικά</p><div class="track"><span style="width:76%"></span></div></div>
+    <div class="trust">
+      <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>Δωρεάν από 50€</div>
+      <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Επιστροφές 14 ημ.</div>
+      <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Ασφαλής πληρωμή</div>
+    </div>
+  </div>
+
+  <div class="sec type">
+    <span class="eyebrow">Τυπογραφία</span>
+    <h2>Noto Serif Display + Manrope</h2>
+    <div class="s1">Ολοκλήρωσε το look</div>
+    <div class="s2">Χειροποίητα πινέλα, ραμμένα ρούχα</div>
+    <div class="s3">Κάθε πινέλο φτιάχνεται για την καθημερινή σου ιεροτελεστία. Τα ρούχα κόβονται για να κρατήσουν χρόνια — άνετα, κομψά, ελληνικά.</div>
+    <div class="s4">Νέες αφίξεις · ΑΘΗΝΑ</div>
+  </div>
+
+  <div class="sec">
+    <span class="eyebrow">WCAG AA</span>
+    <h2>Έλεγχος contrast</h2>
+    <table>
+      <tr><td>Espresso σε ivory</td><td class="ok">14.4 : 1 ✓</td></tr>
+      <tr><td>Espresso σε rose tint / greige tint</td><td class="ok">13.2 : 1 ✓</td></tr>
+      <tr><td>Espresso σε dusty rose</td><td class="ok">7.5 : 1 ✓</td></tr>
+      <tr><td>Λευκό σε berry (CTA)</td><td class="ok">9.1 : 1 ✓</td></tr>
+      <tr><td>Muted σε ivory</td><td class="ok">5.9 : 1 ✓</td></tr>
+      <tr><td>Gold ink σε ivory</td><td class="ok">5.5 : 1 ✓</td></tr>
+      <tr><td>Λευκό σε terracotta (badge)</td><td class="ok">5.3 : 1 ✓</td></tr>
+      <tr><td>Terracotta σε ivory (τιμή)</td><td class="ok">4.9 : 1 ✓</td></tr>
+      <tr><td>Dusty rose / gold / taupe ως κείμενο</td><td class="no">1.4–2.1 ✗ μόνο διακόσμηση</td></tr>
+      <tr><td>Λευκό σε dusty rose / gold</td><td class="no">2.1–2.3 ✗ ποτέ</td></tr>
+      <tr><td>Πλαίσιο πεδίων #8C7D73 σε ivory</td><td class="ok">3.7 : 1 ✓ (UI ≥3)</td></tr>
+    </table>
+  </div>
+  <footer>GK redesign · πρόταση για έγκριση · πραγματικές τιμές & όριο 50€ από το κατάστημα · το badge «Έκπτωση» είναι μόνο δείγμα στυλ (σήμερα δεν υπάρχουν εκπτώσεις)</footer>
+</div>
+</body>
+</html>
