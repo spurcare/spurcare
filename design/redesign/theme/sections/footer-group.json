@@ -103,7 +103,7 @@
         "gk_footer_care": {
           "type": "text",
           "settings": {
-            "text": "<h4>Customer care</h4><p>Free standard shipping in Greece on orders over €50.</p><p>Returns within 14 days.</p><p><a href=\"/pages/contact\" title=\"Contact\">Contact us</a></p>",
+            "text": "<h4>Customer care</h4><p>Free standard shipping in Greece on orders of €50 or more.</p><p>Returns within 14 days.</p><p><a href=\"/pages/contact\" title=\"Contact\">Contact us</a></p>",
             "type_preset": "rte"
           }
         },

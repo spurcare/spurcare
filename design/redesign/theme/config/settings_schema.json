@@ -1220,7 +1220,7 @@
         "id": "gk_hide_prices",
         "label": "Hide prices (demo mode)",
         "default": true,
-        "info": "Turn off to show prices and cart totals everywhere."
+        "info": "Turn off to show cart totals, sorting by price, the price filter and social price tags again. Card and product-page prices were removed from the templates: add the price blocks back in the theme editor."
       },
       {
         "type": "header",

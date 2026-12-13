@@ -74,6 +74,7 @@
                 {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
               </p>
             {%- endif -%}
+            {%- if shop.privacy_policy -%}<p class="gk-welcome__privacy"><a href="{{ shop.privacy_policy.url }}">{{ 'gk.privacy_note' | t }}</a></p>{%- endif -%}
             <button type="button" class="gk-modal__quiet" data-gk-close>{{ 'gk.no_thanks' | t }}</button>
           </div>
           {%- if form.posted_successfully? -%}

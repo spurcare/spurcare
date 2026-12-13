@@ -364,7 +364,7 @@
                     "text_hYWKPd": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Free standard shipping in Greece on orders over €50. Every order ships from Athens.</p><p>Returns within 14 days. <a href=\"/pages/shipping-returns\">Shipping & returns</a></p>",
+                        "text": "<p>Free standard shipping in Greece on orders of €50 or more. Every order ships from Athens.</p><p>Returns within 14 days. <a href=\"/pages/shipping-returns\">Shipping & returns</a></p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",
@@ -400,7 +400,7 @@
             "gk_badges": {
               "type": "gk-trust-badges",
               "settings": {
-                "shipping": "Free shipping in Greece over €50",
+                "shipping": "Free shipping in Greece from €50",
                 "returns": "Returns within 14 days",
                 "checkout": "Secure checkout by Shopify",
                 "origin": "Ships from Athens"

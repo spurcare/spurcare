@@ -615,7 +615,7 @@
           "settings": {
             "icon": "truck",
             "title": "Free shipping in Greece",
-            "text": "Standard delivery is free on orders over €50."
+            "text": "Standard delivery is free on orders of €50 or more."
           }
         },
         "t_return": {

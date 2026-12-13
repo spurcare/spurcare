@@ -74,7 +74,7 @@
             "letter_spacing": "loose",
             "case": "uppercase",
             "text_color": "#FAF6F1",
-            "text": "Free shipping in Greece over €50",
+            "text": "Free shipping in Greece from €50",
             "link": "shopify://pages/shipping-returns"
           }
         },

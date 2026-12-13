@@ -1,14 +1,16 @@
 # Redesign theme export
 
 This folder is a text export of the redesigned working theme. It holds only the files
-that differ from the original Fabric theme the redesign started from. Files are copied
-byte for byte from Shopify. Nothing on Shopify was changed.
+that differ from the original Fabric theme the redesign started from. 34 of the 36
+files are byte-for-byte copies of what Shopify stores. The other two differ only in
+form (see Notes). The export itself changed nothing on Shopify.
 
 - Theme: `gid://shopify/OnlineStoreTheme/206029488463` ("Fabric", Fabric 4.5.0, unpublished)
-- Exported: 2026-12-13
-- 36 text files: 16 new, 20 changed Fabric files
+- Exported: 2026-12-13, updated the same day after theme commit 95555873 (11 files)
+- 36 text files: 15 new design files, 1 leftover template, 19 changed Fabric files
+  and `AGENTS.md` (touched, change not shown)
 - 6 binary font files are listed below but not exported
-- No Fabric files were removed
+- No removed Fabric files were found (this cannot be fully proven, see below)
 
 ## How "changed" was decided
 
@@ -20,10 +22,11 @@ everything as changed, so it was not used as the baseline.
 The baseline is the original Fabric install instead. Shopify's file timestamps show
 which files were created or edited after the theme was installed
 (2026-12-12 19:48 UTC). That list was checked against Shopify's public source for
-Horizon 4.5.0, which Fabric is built on. The assets, snippets and layout files match
-Horizon exactly, except for the files listed here, and the file paths match too.
+Horizon 4.5.0, which Fabric is built on. For assets, snippets and layout, every file
+not listed here matches Horizon exactly. Fabric ships its own config, locale and
+template files, so for those the timestamps are the only evidence.
 
-## New files (16)
+## New files (16: 15 design files and 1 leftover)
 
 - assets/gk-motion.css
 - assets/gk-motion.js
@@ -40,11 +43,13 @@ Horizon exactly, except for the files listed here, and the file paths match too.
 - snippets/gk-motion.liquid
 - snippets/gk-tokens.liquid
 - snippets/gk-ui.liquid
-- templates/product.gk-restore.json
+- templates/product.gk-restore.json (leftover temporary template, not part of the
+  design; delete it in the admin)
 
-## Changed Fabric files (20)
+## Changed Fabric files (19, plus AGENTS.md)
 
-- AGENTS.md
+- AGENTS.md (touched at 09:36:11 UTC, but it contains nothing from the redesign and
+  there is no Horizon original to compare with, so the change is unverified)
 - config/settings_data.json
 - config/settings_schema.json
 - layout/theme.liquid
@@ -78,7 +83,8 @@ All are new web fonts. Sizes are in bytes.
 
 ## Removed files
 
-None. Every Fabric file is still in the working theme.
+None found. This cannot be fully proven: Shopify's timestamps only cover files that
+still exist. For assets, snippets and layout the file paths match Horizon.
 
 For reference only: 91 files exist in the live theme but not in the working theme.
 They belong to the other theme, so they were never part of Fabric and were not
@@ -121,12 +127,15 @@ templates/password.liquid, templates/product.liquid, templates/search.liquid
 
 - `config/settings_data.json` is saved pretty-printed (9,262 bytes), the way the theme
   file tools show it. Shopify stores the same data in compact form (7,794 bytes).
-  Re-compacting this copy gives exactly Shopify's stored checksum, so the content is
-  identical.
+  Shopify's stored checksum is reproduced with `jq -cj . | sed 's#/#\\/#g'`
+  (compact JSON, no trailing newline, every `/` written as `\/`), so the content is
+  identical. Plain re-compacting is not enough.
 - `templates/product.gk-restore.json` was not visible in the theme file tools, so it
-  was read through the Shopify Admin API. It starts with Shopify's 9-line
-  "auto-generated" comment header. Everything after that header matches Shopify's
-  stored checksum exactly.
+  was read through the Shopify Admin API. This copy starts with a 9-line comment
+  header that is not in Shopify's stored file. From line 10 on (`tail -n +10`) it
+  matches Shopify's stored checksum exactly.
 - Privacy check: no email addresses, API keys or tokens were found in the exported
   files, so nothing was redacted.
-- Every exported file was checked by MD5 against the copy on Shopify.
+- MD5 check: 34 files match Shopify's stored MD5 as they are. The two files above
+  match after the steps described. The 11 files changed in theme commit 95555873
+  were checked again by MD5 against the theme after that commit.

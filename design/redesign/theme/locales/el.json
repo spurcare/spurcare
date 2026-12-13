@@ -377,7 +377,7 @@
     "close": "Κλείσιμο",
     "free_shipping_remaining": "Σου λείπουν {{ amount }} για δωρεάν μεταφορικά στην Ελλάδα",
     "free_shipping_reached": "Κέρδισες δωρεάν μεταφορικά στην Ελλάδα",
-    "free_shipping_info": "Δωρεάν αποστολή στην Ελλάδα για παραγγελίες άνω των {{ amount }}",
+    "free_shipping_info": "Δωρεάν αποστολή στην Ελλάδα για παραγγελίες από {{ amount }} και πάνω",
     "free_shipping_progress": "Πρόοδος προς δωρεάν μεταφορικά",
     "complete_look_heading": "Ολοκλήρωσε το look",
     "complete_look_text": "Κομμάτια που ταιριάζουν με αυτό που μόλις πρόσθεσες.",

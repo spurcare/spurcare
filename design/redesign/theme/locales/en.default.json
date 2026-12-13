@@ -377,7 +377,7 @@
     "close": "Close",
     "free_shipping_remaining": "You're {{ amount }} away from free shipping in Greece",
     "free_shipping_reached": "You've unlocked free shipping in Greece",
-    "free_shipping_info": "Free standard shipping in Greece on orders over {{ amount }}",
+    "free_shipping_info": "Free standard shipping in Greece on orders of {{ amount }} or more",
     "free_shipping_progress": "Progress towards free shipping",
     "complete_look_heading": "Complete the look",
     "complete_look_text": "Pieces that pair well with what you just added.",
