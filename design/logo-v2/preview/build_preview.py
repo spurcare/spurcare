@@ -71,6 +71,7 @@ VARIANTS = ["primary-latin", "primary-greek", "primary-latin-header", "primary-g
             "header-compact-latin", "header-compact-greek",
             "primary-latin-header-small", "primary-greek-header-small",
             "monogram-latin", "monogram-greek", "monogram-latin-small", "monogram-greek-small",
+            "monogram-latin-small-dark", "monogram-greek-small-dark",
             "stacked-latin", "stacked-greek"]
 
 
@@ -202,6 +203,13 @@ def small_name(key, sc):
     return n if has(key, n) else f"monogram-{sc}"
 
 
+def small_dark(key, sc):
+    """The small mark for dark backgrounds: the designer's own -small-dark file when there is
+    one (for marks that carry their own tile), else the automatic colour swap."""
+    n = f"monogram-{sc}-small-dark"
+    return n if has(key, n) else small_name(key, sc) + "-inv"
+
+
 def favicons(img, key):
     tabs = ""
     for sc in ("latin", "greek"):
@@ -211,7 +219,7 @@ def favicons(img, key):
     for sc in ("latin", "greek"):
         sizes += f'''<div style="display: flex; gap: 12px; align-items: center">
 {img(key, small_name(key, sc), "32px, " + TXT[sc]["label"], "width: 32px; height: 32px")}
-<div style="width: 32px; height: 32px; background: {ESP}; border-radius: 6px; display: grid; place-items: center">{img(key, small_name(key, sc) + "-inv", "32px σε σκούρο, " + TXT[sc]["label"], "width: 24px; height: 24px")}</div>
+<div style="width: 32px; height: 32px; background: {ESP}; border-radius: 6px; display: grid; place-items: center">{img(key, small_dark(key, sc), "32px σε σκούρο, " + TXT[sc]["label"], "width: 24px; height: 24px")}</div>
 {img(key, small_name(key, sc), "16px, " + TXT[sc]["label"], "width: 16px; height: 16px")}
 </div>'''
     return f'''<div style="display: flex; flex-direction: column; gap: 20px">
@@ -227,7 +235,7 @@ def avatars(img, key):
 <div style="width: 120px; height: 120px; border-radius: 50%; background: {IVORY}; border: 1px solid #E2D9D0; display: grid; place-items: center">{img(key, "monogram-" + sc, "Avatar, " + TXT[sc]["label"], "width: 60px; height: 60px")}</div>
 <p style="margin: 0; font: 600 13px/1.2 {SANS}; color: {ESP}">keramidas</p>
 <div style="display: flex; gap: 10px; align-items: center">
-<div style="width: 40px; height: 40px; border-radius: 50%; background: {ESP}; display: grid; place-items: center">{img(key, small_name(key, sc) + "-inv", "Μικρό avatar, " + TXT[sc]["label"], "width: 22px; height: 22px")}</div>
+<div style="width: 40px; height: 40px; border-radius: 50%; background: {ESP}; display: grid; place-items: center">{img(key, small_dark(key, sc), "Μικρό avatar, " + TXT[sc]["label"], "width: 22px; height: 22px")}</div>
 <div style="width: 40px; height: 40px; border-radius: 50%; background: {IVORY}; border: 1px solid #E2D9D0; display: grid; place-items: center">{img(key, small_name(key, sc), "Μικρό avatar ανοιχτό, " + TXT[sc]["label"], "width: 22px; height: 22px")}</div>
 </div></div>'''
     return f'<div style="display: flex; gap: 24px">{out}</div>'

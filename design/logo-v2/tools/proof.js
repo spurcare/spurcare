@@ -62,6 +62,8 @@ async function conceptProof(dir) {
   const P = { latin: read('primary-latin.svg'), greek: read('primary-greek.svg') };
   const M = { latin: read('monogram-latin.svg'), greek: read('monogram-greek.svg') };
   const Msmall = { latin: read('monogram-latin-small.svg') || M.latin, greek: read('monogram-greek-small.svg') || M.greek };
+  // optional designer-made dark-background small marks, used instead of the automatic swap
+  const Mdark = { latin: read('monogram-latin-small-dark.svg'), greek: read('monogram-greek-small-dark.svg') };
   const browser = await chromium.launch();
   const small = {};
   for (const k of ['latin', 'greek']) {
@@ -69,8 +71,8 @@ async function conceptProof(dir) {
     small[k] = {
       f16: await rasterSmall(browser, Msmall[k], 16, '#FFFFFF'),
       f32: await rasterSmall(browser, Msmall[k], 32, '#FFFFFF'),
-      t16: await rasterSmall(browser, inverse(Msmall[k]), 16, '#2B2220'),
-      t32: await rasterSmall(browser, inverse(Msmall[k]), 32, '#2B2220'),
+      t16: await rasterSmall(browser, Mdark[k] || inverse(Msmall[k]), 16, '#2B2220'),
+      t32: await rasterSmall(browser, Mdark[k] || inverse(Msmall[k]), 32, '#2B2220'),
     };
   }
   const css = `body{margin:0;background:#EFE9E2;font:13px/1.4 system-ui;color:#2B2220}

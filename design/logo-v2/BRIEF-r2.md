@@ -103,6 +103,10 @@ As in `BRIEF.md`, plus two optional header files that the presentation uses when
 - `primary-latin.svg`, `primary-greek.svg`: the desktop header logo (shown about 38 px tall).
 - `header-compact-latin.svg`, `header-compact-greek.svg` (optional): a cut for the 26 px
   mobile header, when the primary logo gets too small there (for example surname only).
+- `monogram-latin-small-dark.svg`, `monogram-greek-small-dark.svg` (optional): the small mark
+  for dark backgrounds, used as it is instead of the automatic colour swap (espresso to
+  ivory, berry to dusty rose). Supply it only when the automatic swap does not work, for
+  example for a mark that carries its own tile.
 
 `concept.json` as in `BRIEF.md`; its `name` is the client-facing name, for example
 `"Αγκαλιά · Κύκλος"`, and `idea_el` is 1–2 plain Greek sentences on what is special about

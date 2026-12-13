@@ -2,20 +2,24 @@
 """p1-sfragida «Πινελιά · Σφραγίδα»: a solid berry seal with GK / ΓΚ cut out as negative space.
 
 The letters are drawn here (not typed): one stroke system (stem S, horizontals T, arm A at cap 100), one
-cut direction (every cut runs parallel to the K's arm), and one brush-tip leg (the exact envelope of a disc
-whose radius swells and then narrows along a gently bowed axis, ending in a round tip).
+cut direction (every cut runs parallel to the K's arm), and one brush-tip leg: the exact envelope of a disc
+moving along a straight axis (about 45 degrees, mirroring the arm), its radius swelling a little and then
+narrowing into a round tip that sits on the axis and dips just under the baseline. Both sides are
+mirror-symmetric, so the tip points along the stroke.
 
 The link: the first letter takes over the K's stem.
-  * GK: the K's stem is the G's jaw. The G's bar runs into it on the K's crotch line, so the bar's top and
-    the K's arm's lower edge are one line broken only by the stem.
+  * GK: the K's stem is the G's jaw. The G's bar runs into it with its lower edge on the K's crotch line, and
+    the leg's lower edge leaves the stem on that same line: through the stem the bar runs on into the brush.
   * ΓΚ: the Γ's arm runs on over the K, and the K's stem gives way under it: the stem's top is sliced off
     on the line of the K's arm, far below the arm (a wedge, never a thin cut), and the arm's end stops one
     channel short of the K's arm, cut parallel to it. If that channel ever fills in, the arm meets the K's
-    arm (a "7"), never the stem, so the pair cannot close into a Π.
+    arm (a "7"), never the stem, so the pair cannot close into a Π. ΓΚ is drawn 6% taller than GK with the
+    same stroke widths, so the two marks look the same size in the seal.
 
-Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Commissioner (FLAR 100: flared, glyphic terminals, like letters cut
-in a seal), the K / Κ leg rebuilt as the same brush stroke; optical kerning per pair. Header: a lock-up
-with the seal (primary), and a seal + surname cut for the 26 px mobile header (header-compact).
+Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Commissioner (FLAR 60: a light flare, halfway between the flared font and
+the square-cut seal letters), the K / Κ leg rebuilt as the same brush stroke; optical kerning per pair.
+Header: a lock-up with the seal (primary), and a seal + surname cut for the 26 px mobile header
+(header-compact).
 
 `python3 build.py` regenerates every SVG and concept.json."""
 import copy, json, math, os, sys
@@ -84,7 +88,7 @@ def bez(c, t):
 
 # ------------------------------------------------------------------ the brush stroke
 
-def brush(S, C, w0, wm, r, tm=0.42, bow=0.0, q=1.0, back=20.0, n=14):
+def brush(S, C, w0, wm, r, tm=0.42, bow=0.0, q=1.0, back=20.0, n=24):
     """The brush-tip stroke: the exact envelope of a disc moving along a gently bowed axis from S to C, its
     radius swelling from w0/2 to wm/2 (at fraction tm of the axis) and then narrowing (convex, cos^q) to r.
     The last disc, centred on C, is the round tip. Sides are Hermite cubics with exact tangents; the start
@@ -386,7 +390,7 @@ def first_name(s, spec, kern=None):
 
 # ------------------------------------------------------------------ specs
 
-LEG = dict(ang=46.0, ov=1.25, w0=0.92, wm=1.04, tm=0.30, r=3.3, q=1.5)
+LEG = dict(ang=46.0, ov=1.25, w0=0.92, wm=1.04, tm=0.30, r=3.3, q=1.2)
 REG = dict(S=18.5, T=15.5, A=16.5, cr=-40.0, arm_w=51.0, leg=LEG,
            G=dict(W=94.0, ov=1.5, round=1.04, gap=14.0, cut='vertical', bar_in=2.0, foot=None),
            Gamma=dict(counter=34.0, ch=11.0), greek_k=1.06,
@@ -395,18 +399,19 @@ REG = dict(S=18.5, T=15.5, A=16.5, cr=-40.0, arm_w=51.0, leg=LEG,
 # tip, bigger letters (ΓΚ: the channel, 13, is the first opening to fill in; the gap under the arm is 20-46, so
 # a filled channel gives a "7", and only far heavier fill-in reaches the stem)
 SMALL = dict(S=23.0, T=17.5, A=19.0, cr=-34.0, arm_w=56.0,
-             leg=dict(ang=42.0, ov=1.25, w0=0.95, wm=1.08, tm=0.30, r=5.0, q=1.2),
+             leg=dict(ang=42.0, ov=1.25, w0=0.95, wm=1.08, tm=0.30, r=5.0, q=1.1),
              G=dict(W=100.0, ov=1.0, round=1.03, gap=24.0, cut='vertical', bar_in=2.0, foot=None, bar_T=15.5),
              Gamma=dict(counter=30.0, ch=13.0), greek_k=1.06,
              clear=0.07, centre=0.45, dy=0.0, D=None)
 
 
-# the wordmark: Commissioner, flared (FLAR 100), light, spaced; the first name small, bolder, wider spaced
-LEG_WM = dict(w0=0.96, wm=1.06, tm=0.30, r=0.2, q=1.5, ov=1.0, inset=2.5)    # r: fraction of the font's leg width
-WM = dict(font='Commissioner', var={'wght': 360, 'FLAR': 100}, track=0.20, leg=LEG_WM)
-FIRST = dict(font='Commissioner', var={'wght': 520, 'FLAR': 100}, track=0.50, scale=0.45)
+# the wordmark: Commissioner with a light flare (FLAR 60: halfway between the flared font and the square-cut seal
+# letters), light, spaced; the first name small, bolder, wider spaced
+LEG_WM = dict(w0=0.96, wm=1.06, tm=0.30, r=0.2, q=1.2, ov=1.0, inset=2.5)    # r: fraction of the font's leg width
+WM = dict(font='Commissioner', var={'wght': 360, 'FLAR': 60}, track=0.20, leg=LEG_WM)
+FIRST = dict(font='Commissioner', var={'wght': 520, 'FLAR': 60}, track=0.50, scale=0.45)
 # the 26 px mobile cut (surname caps 13 px): a touch heavier so the hairline-light strokes hold next to the seal
-WM_COMPACT = dict(WM, var={'wght': 400, 'FLAR': 100})
+WM_COMPACT = dict(WM, var={'wght': 400, 'FLAR': 60})
 NAMES = {'latin': ('GIORGOS', 'KERAMIDAS'), 'greek': ('ΓΙΩΡΓΟΣ', 'ΚΕΡΑΜΙΔΑΣ')}
 # optical kerning, units at cap 100 (space added after glyph i); judged by eye at 900 px
 KERN = {
@@ -460,63 +465,76 @@ def lockups(seals, small):
 
 
 IDEA_EL = ("Μια βυσσινί σφραγίδα με τα αρχικά σκαμμένα μέσα της, σαν αποτύπωμα σε βουλοκέρι· το πόδι του Κ "
-           "είναι μια πινελιά που φουσκώνει και κλείνει σε μύτη. Το G μοιράζεται τον κορμό του Κ και το Γ απλώνει "
-           "το μπράτσο του πάνω από το Κ, ώστε τα δύο γράμματα να γίνονται ένα σημάδι.")
+           "είναι μια πινελιά που ξεκινά γεμάτη και λεπταίνει σε στρογγυλή μύτη, σαν πινέλο που σηκώνεται από το "
+           "χαρτί. Το G μοιράζεται τον κορμό του Κ και η μπάρα του συνεχίζει στην πινελιά, ενώ το Γ απλώνει το "
+           "μπράτσο του πάνω από το Κ, ώστε τα δύο γράμματα να γίνονται ένα σημάδι.")
 CONSTRUCTION = (
     "A solid berry seal with GK / ΓΚ cut out of it as negative space (on dark grounds the seal turns dusty rose "
     "and the letters show the ground). The letters are drawn in build.py, not typed: one stroke system at cap 100 "
     "(stems 18.5, horizontals 15.5, the K's arm 16.5, round strokes 4% heavier than straight ones), square cut "
-    "ends, and one brush leg for the K: the exact envelope of a disc moving along a gently bowed axis (bow 2% of "
-    "its length), 0.92 of the stem wide where it leaves the K, swelling to 1.2 of the stem at 40% of its length, "
-    "then narrowing with convex sides into a round tip (radius 3.3) that sits on the baseline. Its edges are "
-    "smooth cubics that leave the junction without a kink. The K has a low crotch (40% of the cap height up) and its "
-    "arm reaches 54 right of the stem. "
+    "ends, and one brush leg for the K: the exact envelope of a disc moving along a straight axis at 46 degrees "
+    "(the arm runs at 50), mirror-symmetric about it: 0.92 of the stem wide where it leaves the stem, swelling to "
+    "1.04 of the stem at 30% of its length, then narrowing (cos^1.2, sides very slightly concave near the end) "
+    "into a round tip (radius 3.3) centred on the axis, its lowest point 1.25 under the baseline. Its edges are "
+    "smooth cubics. The leg's lower edge leaves the stem on the crotch line (40% of the cap height up), where the "
+    "arm's lower edge leaves it too, so the leg springs from the arm: the notch between arm and leg sits 11 right "
+    "of the stem at 53% of the cap height. The arm reaches 51 right of the stem, the leg's tip 52. "
     "Link, Latin: the K's stem is the G's jaw. The G (a near-circular bowl, 94 wide) closes on the K's stem; its "
-    "bar runs into the stem with its lower edge on the K's crotch line, so through the stem the bar turns into the "
-    "K's arm. The G's upper terminal is cut vertically, parallel to the stem and 14 away from it (19 in the small "
-    "cut), so the mouth never closes on the stem. "
+    "bar's lower edge is the K's crotch line, so through the stem the bar runs on into the brush leg. The G's "
+    "upper terminal is cut vertically, parallel to the stem and 14 away from it (24 in the small cut), so the "
+    "mouth never closes on the stem. "
     "Link, Greek: the Γ's arm runs on over the K. The K's stem is sliced off on the line of its own arm's "
-    "upper-left edge, so under the Γ arm there is a wedge, 20 high at the stem's right edge and 40 at its left, "
+    "upper-left edge, so under the Γ arm there is a wedge, 23 high at the stem's right edge and 44 at its left, "
     "never a thin cut; the Γ arm stops one channel (11, square to the arm) short of the K's arm, cut parallel to "
     "it. The channel is the narrowest opening: if it fills in, the arm meets the K's arm and the top reads as a "
-    "\"7\", while the stem is still clear. "
-    "Seal: both pairs at one diameter (D 232 at cap 100, letters 0.43 of the seal), centred between their ink box "
-    "and ink centroid, at least 11% of D from the rim. "
-    "Small cut (monogram-*-small.svg, 16-32 px): stems 23, horizontals 17.5, arm 19, crotch 34% up, G gap 19, "
-    "channel 13 and stem gap 20-46, a blunter tip (radius 5), D 216 (letters 0.46 of the seal). At 16 px the "
-    "channel is about 1 px and the wedge 1.5-3.4 px; at 32 px 1.9 and 3.0-6.7 px. "
-    "Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Commissioner wght 360 with FLAR 100 (flared, glyphic terminals, like "
-    "letters cut into a seal), tracking +0.20 em, the K / Κ leg rebuilt as the same brush stroke (the font's leg "
-    "width, round tip 0.2 of it); first name GIORGOS / ΓΙΩΡΓΟΣ in Commissioner wght 520, FLAR 100, 0.45 of the "
-    "surname's cap height, +0.50 em, centred 0.40 cap above it. Optical kerning by eye at 900 px (units at cap "
-    "100): K-E -3.5, E-R -5.5, R-A -2, A-M -2, I-D +1, D-A -1, A-S -4.5; Κ-Ε -3.5, Ε-Ρ -5.5, Ρ-Α -6.5, Α-Μ -2, "
-    "Ι-Δ -3, Δ-Α -0.5, Α-Σ -2.5; first names Γ-Ι -5.5, Ρ-Γ -2.5, Γ-Ο -5.5, Ο-Σ -2, G-I -0.6, R-G -0.8, G-O -1, "
-    "O-S -1.2. Espresso. "
-    "Lock-ups: primary-*.svg = seal (1.04 x the text block's height) + first name over surname, 6.6:1; at the "
+    "\"7\", while the stem is still clear. ΓΚ is drawn 1.06x taller than GK with the same absolute stroke widths, "
+    "channel and tip (a flat-topped, narrower pair looks smaller than the round, wider GK at one cap height). "
+    "Seal: both pairs at one diameter, D 217 at cap 100 (GK letters 0.46 of the seal, ΓΚ 0.49), centred between "
+    "their ink box and ink centroid, at least 9% of D from the rim. "
+    "Small cut (monogram-*-small.svg, 16-32 px): stems 23, horizontals 17.5, the G's bar 15.5 (keeps the lower "
+    "counter open), arm 19, crotch 34% up, G 100 wide with its mouth 24 from the stem, the leg at 42 degrees "
+    "(1.08 of the stem, cos^1.1) with a blunter tip (radius 5), channel 13 and stem wedge 23-50, D 218. At 16 px "
+    "the G's mouth is 1.8 px, the channel about 1 px and the wedge 1.7-3.7 px; at 32 px 3.5, 1.9 and 3.4-7.4 px. "
+    "Wordmark: KERAMIDAS / ΚΕΡΑΜΙΔΑΣ in Commissioner wght 360 with FLAR 60 (a light flare at the terminals, "
+    "halfway between the font's full flare and the square-cut seal letters), tracking +0.20 em, the K / Κ leg "
+    "rebuilt as the same brush stroke: a straight axis from the font's arm-leg link to a round tip (0.2 of the "
+    "leg width) on that axis, its lowest point 1.0 under the baseline, 0.96 to 1.06 of the font's leg width; the "
+    "font's stem, with its flared foot, is kept whole. First name GIORGOS / ΓΙΩΡΓΟΣ in Commissioner wght 520, "
+    "FLAR 60, 0.45 of the surname's cap height, +0.50 em, centred 0.40 cap above it. Optical kerning by eye at "
+    "900 px (units at cap 100): K-E -3.5, E-R -8, R-A -2, A-M -2, I-D -1, D-A -1, A-S -4.5; Κ-Ε -3.5, Ε-Ρ -8, "
+    "Ρ-Α -6.5, Α-Μ -2, Ι-Δ -3, Δ-Α -2.5, Α-Σ -2.5; first names Γ-Ι -5.5, Ρ-Γ -2.5, Γ-Ο -5.5, Ο-Σ -2, G-I -0.6, "
+    "R-G -0.8, G-O -1, O-S -1.2. Espresso. "
+    "Lock-ups: primary-*.svg = seal (1.04 x the text block's height) + first name over surname, 6.5:1; at the "
     "38 px desktop header it is 250 px wide, surname caps 19.5 px, first name caps 9 px. header-compact-*.svg "
-    "(26 px mobile) = the small-cut seal + surname alone in wght 400, 6.3:1: 165 px wide, surname caps 13 px, "
-    "seal 26 px. stacked-*.svg = seal (4 caps across) over first name and surname, for labels and packaging.")
+    "(the 26 px mobile header: use this, not the primary) = the small-cut seal + surname alone in wght 400, "
+    "6.3:1: 165 px wide, surname caps 13 px, seal 26 px. stacked-*.svg = seal (4 caps across) over first name "
+    "and surname, for labels and packaging.")
 WEAKNESSES = [
-    "Two initials in a solid circle is still a familiar seal format. What makes it ours is the shared stem in GK, "
-    "the arm over the sliced stem in ΓΚ and the brush leg; at a glance it is still 'a monogram in a circle'.",
-    "The leg is a swelling stroke that narrows to a small round tip. Most people will see a brush stroke, but at "
-    "large sizes some may see a leaf or a blade.",
-    "GK at 16 px: the G's counter and the G-K joint partly fill in (the G's mouth is 1.4 px), so the favicon reads "
-    "as one compact GK block rather than two clean letters.",
+    "Two initials in a solid circle is still a familiar seal format. What makes it ours is the shared stem in GK "
+    "(with the G's bar running on into the brush leg), the arm over the sliced stem in ΓΚ, and the brush leg; at "
+    "a glance it is still 'a monogram in a circle'.",
+    "The leg is now a straight, mirror-symmetric stroke at 46 degrees that tapers to a round tip (no flat edge on "
+    "the baseline, no knife profile). Seen very large and out of context, a long tapered stroke with a round end "
+    "can still suggest a thorn or a quill rather than a brush: the reference stays abstract.",
+    "GK at 16 px: the mouth is now 1.8 px and the bar thinner, so the G and the lower counter stay open on ivory, "
+    "but on espresso the bar, stem, arm and leg still meet in one dense knot; the favicon reads as a compact GK "
+    "block more than two clean letters.",
     "ΓΚ at 16 px: the channel between the Γ arm and the K's arm is about 1 px, so in the favicon the two arms often "
-    "merge into one top line with a diagonal (a '7', by design). The stem stays clear (wedge 1.5-3.4 px), but "
+    "merge into one top line with a diagonal (a '7', by design). The stem stays clear (wedge 1.7-3.7 px), but "
     "under heavy, even spread (every stroke about 1.8x wider, e.g. bleeding embroidery or thick foil) the wedge "
     "closes too and the pair turns Π-like. Use the small file at 16-32 px and keep the cuts open in production.",
-    "The two monograms have different characters: GK is round and compact, ΓΚ is angular, with a long flat top and "
-    "a K whose stem is shorter than the Γ's.",
-    "The seal letters have square, sharp cut ends, while the wordmark has Commissioner's flared terminals: related "
-    "(both 'cut'), but the flare is not carried into the monogram.",
-    "Desktop header: the first name is about 9 px tall at 38 px. On phones the compact header shows the surname "
-    "only (first name dropped), and its surname is a touch heavier (wght 400 vs 360) to hold at 13 px caps, so "
-    "there are two weights of the surname. Where the primary is used very small (about 20 px tall) the first name "
-    "becomes texture; use the compact or stacked version there.",
+    "GK and ΓΚ are siblings, not twins: GK is round with a full-height K, while ΓΚ is angular with a long flat "
+    "top and a K whose stem is sliced under the Γ arm. ΓΚ is drawn 6% taller (same stroke widths) so both marks "
+    "look the same size in the seal; the shared seal, strokes and brush leg carry the system. Show the two side "
+    "by side at the same size.",
+    "The seal letters have square cut ends, while the wordmark keeps a light flare (FLAR 60, toned down from 100 "
+    "so the two meet halfway). The flare is not carried into the monogram, to keep it clean at 16 px.",
+    "Desktop header: the first name is about 9 px tall at 38 px. On phones use header-compact (surname only, caps "
+    "13 px, seal 26 px): the generic proof's mobile rows show the primary lock-up, whose first name is too small "
+    "there. The compact surname is a touch heavier (wght 400 vs 360) to hold at 13 px caps, so there are two "
+    "weights of the surname.",
     "The brush K in the wordmark is subtle: its round tip shows from about a 30 px cap height up; in the header "
-    "(caps 13-20 px) it reads as a plain K with a slightly curved leg.",
+    "(caps 13-20 px) it reads as a plain K with a slightly tapered leg.",
 ]
 
 
@@ -524,8 +542,8 @@ def concept_json():
     return json.dumps(dict(
         key='p1-sfragida', name='Πινελιά · Σφραγίδα', idea_el=IDEA_EL,
         fonts=[dict(family='Commissioner',
-                    settings=('wordmark: surname wght 360, FLAR 100 (flared terminals), tracking +0.20 em, optical '
-                              'kerning per pair, K / Κ leg redrawn as the brush stroke; first name wght 520, FLAR 100, '
+                    settings=('wordmark: surname wght 360, FLAR 60 (light flare), tracking +0.20 em, optical '
+                              'kerning per pair, K / Κ leg redrawn as the brush stroke; first name wght 520, FLAR 60, '
                               '0.45 of the surname cap height, tracking +0.50 em, centred above; 26 px mobile cut: surname wght 400. Monogram letters are '
                               'drawn in build.py, not taken from a font'),
                     license='OFL')],
