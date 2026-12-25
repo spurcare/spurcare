@@ -4,19 +4,21 @@ Describe a website or app, watch it get built, and keep changing it by chatting.
 
 ## Start it
 
-You need [Node.js](https://nodejs.org) 22 or newer. In this folder, install once:
+1. Install [Node.js](https://nodejs.org) 22 or newer.
+2. If you downloaded Maketa as a ZIP, extract it first (on Windows: right-click, **Extract All**), and put the `maketa` folder somewhere it can stay, such as Documents.
+3. Open the `maketa` folder and double-click **Start Maketa** (`.bat` on Windows, `.command` on a Mac).
 
-```bash
-npm install
-```
+The first start takes about a minute, puts a **Maketa** icon on your desktop, and opens Maketa in your browser. From then on, use the icon. A small window stays open while Maketa runs: close it to stop.
 
-Then, each time you want to use it:
+Your computer may warn you, because the start file was downloaded and isn't signed. On Windows choose **More info**, then **Run anyway**. On a Mac open **System Settings, Privacy & Security** and choose **Open Anyway**.
+
+The first time, open **Settings** in Maketa and paste an API key from [openrouter.ai/keys](https://openrouter.ai/keys).
+
+If you prefer the terminal, this does the same from the `maketa` folder:
 
 ```bash
 npm start
 ```
-
-Your browser opens Maketa at `http://localhost:5180`. The first time, open **Settings** and paste an API key from [openrouter.ai/keys](https://openrouter.ai/keys).
 
 ## Use it
 

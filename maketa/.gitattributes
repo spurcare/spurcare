@@ -1,0 +1,3 @@
+# Windows needs CRLF in batch files, Macs need LF: keep the bytes as committed.
+*.bat -text
+*.command -text

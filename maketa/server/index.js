@@ -44,14 +44,30 @@ async function openPair(store, ui) {
   throw new Error('No free port found. Close other copies of Maketa and try again.');
 }
 
+function openBrowser(url) {
+  if (process.env.MAKETA_NO_OPEN) return;
+  const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
+
+/** The address of a Maketa already using these projects. Two at once could overwrite each other's work. */
+async function alreadyRunning(root) {
+  const url = `http://localhost:${Number(process.env.PORT) || 5180}`;
+  const running = await fetch(`${url}/api/ping`, { signal: AbortSignal.timeout(1500) }).then((r) => r.json(), () => null);
+  return running?.maketa === root ? url : null;
+}
+
 const store = new Store();
+const other = await alreadyRunning(store.root);
+if (other) {
+  console.log(`\n  Maketa is already running. Opening ${other}\n`);
+  openBrowser(other);
+  process.exit(0);
+}
 const ui = path.join(HOME, '.ui-build');
 await fs.mkdir(store.root, { recursive: true });
 await buildUi(ui);
 const url = `http://localhost:${await openPair(store, ui)}`;
-console.log(`\n  Maketa is running at ${url}\n  Projects are saved in ${store.root}\n  Press Ctrl+C to stop.\n`);
+console.log(`\n  Maketa is running at ${url}\n  Projects are saved in ${store.root}\n  Keep this window open while you use Maketa. Close it to stop.\n`);
 
-if (!process.env.MAKETA_NO_OPEN) {
-  const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
-  spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
-}
+openBrowser(url);

@@ -84,6 +84,7 @@ export function createApp({ store, ui, previewPort, runs = new Runs(store) }) {
     return out.files;
   }
 
+  on('GET', '/api/ping', () => ({ maketa: store.root }));
   on('GET', '/api/state', async () => ({ projects: (await store.list()).map(summary), settings: await publicSettings(), previewPort }));
   on('PUT', '/api/settings', async ({ body }) => {
     const patch = {};
