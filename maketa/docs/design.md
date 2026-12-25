@@ -24,7 +24,7 @@ It is an original product with its own name, look and code.
 
 ## Decisions
 
-- **Model:** DeepSeek V4.1 Flash through OpenRouter (the owner's choice), default revision `deepseek/deepseek-v4.1-flash-1214`. Changeable in Settings.
+- **Model:** DeepSeek V4.1 Flash through OpenRouter (the owner's choice), default revision `deepseek/deepseek-v4.1-flash-1214` with quick thinking: in side-by-side builds it looked as good as careful thinking and was faster. Changeable in Settings.
 - **Generated apps:** React, TypeScript and Tailwind from a fixed set of libraries. They export as an ordinary Vite project, so nothing ties them to Maketa.
 - **Where it runs:** Node on the owner's computer, listening on 127.0.0.1 only. Projects live in `~/Maketa`.
 

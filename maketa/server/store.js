@@ -43,7 +43,7 @@ export class Store {
     try { saved = JSON.parse(await fs.readFile(path.join(this.root, 'settings.json'), 'utf8')); } catch {}
     return {
       model: DEFAULT_MODEL,
-      effort: 'high',
+      effort: 'low',
       ...saved,
       apiKey: saved.apiKey || process.env.OPENROUTER_API_KEY || '',
     };
