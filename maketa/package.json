@@ -1,0 +1,34 @@
+{
+  "name": "maketa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turn ideas into working websites and apps by chatting.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test --test-concurrency=4 test/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/commissioner": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "@tailwindcss/oxide": "^4.3.5",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9",
+    "zustand": "^5.1.1"
+  }
+}
