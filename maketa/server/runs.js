@@ -44,7 +44,7 @@ export class Runs {
   async start(id, { text, request = text, images = [], pick = null, kind = 'ask' }) {
     if (this.active.has(id)) throw new Busy('Maketa is still working on your last request.');
     const abort = new AbortController();
-    const state = { status: 'running', phase: 'thinking', parts: [], live: null, cost: 0, startedAt: Date.now() };
+    const state = { status: 'running', phase: 'thinking', parts: [], live: null, notes: '', cost: 0, startedAt: Date.now() };
     const run = { state, abort };
     this.active.set(id, run);
     let project;
@@ -123,7 +123,8 @@ function makeView(state, changed) {
   };
   const find = (key) => state.parts.flatMap((p) => p.files ?? []).find((f) => f.key === key);
   return {
-    phase(p) { state.phase = p; if (p === 'building') state.live = null; changed(); },
+    phase(p) { state.phase = p; if (p === 'building') state.live = null; if (p === 'thinking' || p === 'fixing') state.notes = ''; changed(); },
+    note(t) { state.notes = (state.notes + t).slice(-3000); changed(); }, // shows the model is at work while it plans
     text(t) { const p = last('text') ?? state.parts[state.parts.push({ type: 'text', text: '' }) - 1]; p.text += t; state.phase = 'writing'; changed(); },
     writing(key, tool, file, code) {
       if (tool === 'read_file') return;

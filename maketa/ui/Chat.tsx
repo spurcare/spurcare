@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Crosshair, FilePen, Trash2, X } from 'lucide-react';
-import { money, type Ask, type Message, type Part, type Pick, type Project, type RunState } from './api';
+import { money, type Ask, type FileItem, type Message, type Part, type Pick, type Project, type RunState } from './api';
 import { Composer } from './Composer';
 
 const PHASE = { thinking: 'Working out how to build it', writing: 'Writing', building: 'Putting it together', fixing: 'Fixing an error it found', waiting: 'The model is busy, trying again' };
@@ -30,7 +30,7 @@ export function Chat({ project, run, error, pick, picking, canPick, hasKey, wait
         {run && (
           <article className="reply">
             <Parts parts={run.parts} />
-            <p className="phase" role="status"><i aria-hidden="true" /> {PHASE[run.phase]}{run.phase === 'writing' && run.live ? ` ${short(run.live.path)}` : ''}</p>
+            <p className="phase" role="status"><i aria-hidden="true" /> {run.phase === 'thinking' && run.parts.some((p) => p.type === 'files') ? 'Working out the next part' : PHASE[run.phase]}{run.phase === 'writing' && run.live ? ` ${short(run.live.path)}` : ''}</p>
           </article>
         )}
         {interrupted && <div className="notice">This request was interrupted. <button className="link" onClick={retry}>Try again</button></div>}
@@ -53,6 +53,16 @@ export function Chat({ project, run, error, pick, picking, canPick, hasKey, wait
   );
 }
 
+/** One row per file, however many times it was edited. */
+function perFile(files: FileItem[]) {
+  const rows = new Map<string, FileItem>();
+  for (const f of files) {
+    const old = rows.get(f.path);
+    const lines = f.action === 'write' ? f.lines : old?.lines ?? 0;
+    rows.set(f.path, { ...f, key: f.path, lines, action: old?.action === 'write' && f.action === 'edit' ? 'write' : f.action });
+  }
+  return [...rows.values()];
+}
 const short = (p: string) => p.replace(/^src\//, '');
 const paragraphs = (t: string) => t.trim().split(/\n{2,}/).map((p, i) => <p key={i}>{p.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((s, n) => (s.startsWith('**') ? <strong key={n}>{s.slice(2, -2)}</strong> : s.startsWith('`') && s.length > 2 ? <code key={n}>{s.slice(1, -1)}</code> : s))}</p>);
 
@@ -60,9 +70,10 @@ function Parts({ parts, done }: { parts: Part[]; done?: boolean }) {
   return parts.map((p, i) => {
     if (p.type === 'text') return <div key={i} className="says">{paragraphs(p.text)}</div>;
     if (p.type === 'note') return <p key={i} className="aside">{p.text}</p>;
+    const rows = perFile(p.files);
     const list = (
       <ul className="files">
-        {p.files.map((f) => (
+        {rows.map((f) => (
           <li key={f.key} className={f.state}>
             {f.state === 'done' ? (f.action === 'delete' ? <Trash2 size={14} /> : f.action === 'edit' ? <FilePen size={14} /> : <Check size={14} />) : f.state === 'failed' ? <X size={14} /> : <i aria-hidden="true" />}
             <span>{short(f.path)}</span>
@@ -71,7 +82,7 @@ function Parts({ parts, done }: { parts: Part[]; done?: boolean }) {
         ))}
       </ul>
     );
-    return done ? <details key={i}><summary>{p.files.length === 1 ? 'Changed 1 file' : `Changed ${p.files.length} files`}</summary>{list}</details> : <div key={i}>{list}</div>;
+    return done ? <details key={i}><summary>{rows.length === 1 ? 'Changed 1 file' : `Changed ${rows.length} files`}</summary>{list}</details> : <div key={i}>{list}</div>;
   });
 }
 

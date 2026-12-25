@@ -57,6 +57,7 @@ export async function runAgent({ store, project, request, images = [], settings,
         ...(settings.effort ? { reasoning: { effort: settings.effort } } : {}),
       },
       onText: (t) => view.text(t),
+      onReasoning: (t) => view.note(t),
       onTool: (call, index) => {
         const file = partialString(call.args, 'path');
         if (!file) return;

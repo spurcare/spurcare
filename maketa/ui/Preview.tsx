@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function Preview({ id, port, built, nonce, run, picking, crash, onPick, onPickCancel, onCrash, fix, dismiss }: Props) {
-  const [size, setSize] = useState<Size>('desktop');
+  const [size, setSize] = useState<Size>(() => (innerWidth <= 820 ? 'phone' : 'desktop'));
   const [reload, setReload] = useState(0);
   const [route, setRoute] = useState('');
   const [room, setRoom] = useState({ w: 0, h: 0 });
@@ -110,10 +110,11 @@ function Drawing({ run }: { run: RunState | null }) {
   const box = useRef<HTMLPreElement>(null);
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [run]);
   if (!run) return <p className="drawing-idle">Your project will appear here once the first version is built.</p>;
+  const planning = run.phase === 'thinking' || run.phase === 'fixing';
   return (
     <div className="drawing-sheet">
-      <p>{run.live ? run.live.path : run.phase === 'building' ? 'Putting it together' : 'Working out how to build it'}</p>
-      <pre ref={box} aria-hidden="true">{run.live?.code.slice(-4000)}</pre>
+      <p>{run.phase === 'building' ? 'Putting it together' : run.phase === 'waiting' ? 'The model is busy, trying again' : planning || !run.live ? 'Planning' : run.live.path}</p>
+      <pre ref={box} aria-hidden="true" className={planning ? 'notes' : ''}>{planning ? run.notes : run.live?.code.slice(-4000)}</pre>
     </div>
   );
 }

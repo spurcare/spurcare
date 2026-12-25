@@ -156,9 +156,12 @@ svg { flex: none; }
 .drawing-sheet p { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .drawing-sheet pre { overflow: hidden; font: 13px/1.65 'JetBrains Mono Variable', monospace; color: #dcebe5; white-space: pre-wrap; overflow-wrap: anywhere; mask-image: linear-gradient(transparent, #000 35%); }
 
+.drawing-sheet .notes { max-width: 70ch; font: 400 16px/1.6 'Commissioner Variable', sans-serif; }
+
 /* Code */
 .code { height: 100%; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: var(--paper); }
 .code nav { overflow: auto; padding: 10px 6px; border-right: 1px solid var(--line); font: 13px 'JetBrains Mono Variable', monospace; }
+.code nav h3 { padding: 12px 10px 3px; font-size: 13px; font-weight: 700; }
 .code nav button, .code nav span { display: block; width: 100%; padding: 7px 10px; text-align: left; border: 0; border-radius: 3px; background: none; overflow-wrap: anywhere; }
 .code nav button:disabled { opacity: 1; }
 .code nav button:hover { background: var(--board); }

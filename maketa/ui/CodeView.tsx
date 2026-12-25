@@ -17,12 +17,20 @@ export function CodeView({ id, live, stamp }: { id: string; live: { path: string
 
   const shown = live?.path ?? (open in files ? open : Object.keys(files)[0]);
   const text = live ? live.code : files[shown] ?? '';
-  const names = [...new Set([...Object.keys(files), ...(live ? [live.path] : [])])].sort();
+  const names = [...new Set([...Object.keys(files), ...others, ...(live ? [live.path] : [])])].sort();
+  const folderOf = (f: string) => f.split('/').slice(0, -1).join('/');
+  const folders = [...new Set(names.map(folderOf))].sort().map((d) => [d, names.filter((f) => folderOf(f) === d)] as const);
   return (
     <div className="code">
       <nav aria-label="Files">
-        {names.map((f) => <button key={f} aria-current={f === shown} onClick={() => setOpen(f)} disabled={!!live}>{f}</button>)}
-        {others.map((f) => <span key={f}>{f}</span>)}
+        {folders.map(([folder, list]) => (
+          <section key={folder} aria-label={folder || 'Project'}>
+            {folder && <h3>{folder}</h3>}
+            {list.map((f) => (others.includes(f)
+              ? <span key={f}>{f.split('/').pop()}</span>
+              : <button key={f} aria-current={f === shown} onClick={() => setOpen(f)} disabled={!!live}>{f.split('/').pop()}</button>))}
+          </section>
+        ))}
       </nav>
       <div className="code-main">
         <header><strong>{shown}</strong>

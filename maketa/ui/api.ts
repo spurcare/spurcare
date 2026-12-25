@@ -13,7 +13,7 @@ export type Project = {
 export type Summary = Pick2<Project, 'id' | 'name' | 'updatedAt' | 'current' | 'cost' | 'published'>;
 type Pick2<T, K extends keyof T> = { [P in K]: T[P] };
 export type Settings = { hasKey: boolean; keyEnd: string; model: string; effort: string; hasNetlify: boolean; hasSupabaseToken: boolean };
-export type RunState = { status: string; phase: 'thinking' | 'writing' | 'building' | 'fixing' | 'waiting'; parts: Part[]; live: { path: string; code: string } | null; cost: number; startedAt: number };
+export type RunState = { status: string; phase: 'thinking' | 'writing' | 'building' | 'fixing' | 'waiting'; parts: Part[]; live: { path: string; code: string } | null; notes: string; cost: number; startedAt: number };
 export type Ask = { text: string; images?: string[]; pick?: Pick | null; kind?: 'ask' | 'fix' };
 
 export async function api<T = any>(method: string, path: string, body?: unknown): Promise<T> {
